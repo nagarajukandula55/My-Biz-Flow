@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { registerPage } from "@/lib/designer/registry";
 import { getCurrentCustomer } from "@/lib/fieldForce/customerAuth";
 import { listBookingsForCustomer } from "@/lib/fieldForce/bookingsData";

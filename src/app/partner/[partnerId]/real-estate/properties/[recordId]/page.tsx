@@ -1,6 +1,6 @@
 import { AppShell } from "@/components/AppShell";
 import { registerPage } from "@/lib/designer/registry";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { notFound } from "next/navigation";
 import { RecordDetail } from "@/components/RecordDetail";
 import { getPropertyDetailFields, propertyToRow } from "@/lib/sample-data/properties";

@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/AppShell";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { getModule } from "@/lib/designer/moduleRegistry";
 import { registerPage } from "@/lib/designer/registry";
 import { WholesaleB2bClientTable } from "./WholesaleB2bClientTable";

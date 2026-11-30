@@ -6,7 +6,7 @@ import { DataTable } from "@/components/DataTable";
 import { requirePartnerSessionForPage } from "@/lib/requirePartnerSession";
 import { listAttendanceHistory, listEmployees } from "@/lib/hrms";
 import { formatDateTime } from "@/lib/format";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { LinkedRecordTable } from "@/components/LinkedRecordTable";
 import { RecordForm } from "@/components/RecordForm";
 import { attendanceAudit } from "@/lib/hrms";

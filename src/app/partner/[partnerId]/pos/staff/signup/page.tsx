@@ -1,5 +1,5 @@
 import { requireSessionPartnerId } from "@/lib/requirePartnerSession";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { registerPage } from "@/lib/designer/registry";
 import { prisma } from "@/lib/prisma";
 import { signupPosStaffAction } from "../actions";

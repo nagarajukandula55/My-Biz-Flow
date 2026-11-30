@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "./NoPrefetchLink";
 import { Lock } from "lucide-react";
 import { TIER_LABEL, type PlanTier } from "@/lib/designer/pageTiers";
 

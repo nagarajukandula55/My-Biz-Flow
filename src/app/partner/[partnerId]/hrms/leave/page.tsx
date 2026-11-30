@@ -2,7 +2,7 @@ import { AppShell } from "@/components/AppShell";
 import { renderTierGate } from "@/lib/pageTierGate";
 import { getModule } from "@/lib/designer/moduleRegistry";
 import { registerPage } from "@/lib/designer/registry";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { StatusChip } from "@/components/StatusChip";
 import { requirePartnerSessionForPage } from "@/lib/requirePartnerSession";
 import { listLeaveRequestsPaginated } from "@/lib/hrms";

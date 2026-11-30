@@ -1,5 +1,5 @@
 import { requireTelecallingManager } from "@/lib/telecalling/authorization";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { AppShell } from "@/components/AppShell";
 import { registerPage } from "@/lib/designer/registry";
 import { listLeadsForPartner, listLeadLocationFilters, getLeadStats } from "@/lib/telecalling/leadsData";

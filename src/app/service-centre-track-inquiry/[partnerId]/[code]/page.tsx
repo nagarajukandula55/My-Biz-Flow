@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { notFound } from "next/navigation";
 import { registerPage } from "@/lib/designer/registry";
 import { getBusinessRecord } from "@/lib/businessRecords";

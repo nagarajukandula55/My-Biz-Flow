@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import type { Row } from "@/components/DataTable";
 import { StatusChip } from "@/components/StatusChip";
 import { cancelInquiryAction, convertInquiryToWorkorderAction, convertInquiryToSalesInvoiceAction } from "../actions";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { StatusChip, type StatusVariant } from "@/components/StatusChip";
 import { Modal } from "@/components/Modal";
 import { completeAppointmentAction, createInvoiceFromAppointmentAction } from "../actions";

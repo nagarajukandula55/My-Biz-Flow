@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { useState, useTransition } from "react";
 import { StatusChip, type StatusVariant } from "@/components/StatusChip";
 import { logCallAction, sendTemplateAction, assignLeadAction } from "@/lib/telecalling/actions";

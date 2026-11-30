@@ -1,6 +1,6 @@
 import { AppShell } from "@/components/AppShell";
 import { registerPage } from "@/lib/designer/registry";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 
 registerPage({
   id: "billing.reports.index",

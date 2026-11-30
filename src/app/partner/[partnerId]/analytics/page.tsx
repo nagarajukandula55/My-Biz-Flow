@@ -20,7 +20,7 @@ import { formatTatHours } from "@/lib/sample-data/service-centre";
 import { getTelecallingAnalyticsSummary } from "@/lib/telecalling/analyticsData";
 import { requirePartnerSessionForPage } from "@/lib/requirePartnerSession";
 import { redirect } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { registerPage } from "@/lib/designer/registry";
 import { ModuleWorkspace, ModuleSummarySections } from "@/components/ModuleWorkspace";
 import { getFieldForceReport } from "@/lib/fieldForce/reportsData";

@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
 
 const read = (path) => fs.readFileSync(path, 'utf8');
 
@@ -31,4 +32,17 @@ test('middleware skips public assets and public configuration reads are cached',
   assert.match(read('src/lib/designer/partnerAdminNav.ts'), /partner-admin-navigation[\s\S]*revalidate: 600/);
   assert.match(read('src/lib/shellUsageCache.ts'), /partner-telegram-settings-shell[\s\S]*revalidate: 600/);
   assert.match(read('next.config.mjs'), /manifest\.webmanifest[\s\S]*s-maxage=2592000/);
+});
+
+test('page links do not start background page renders and the worker is static', () => {
+  const visit = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    const name = path.join(dir, entry.name);
+    return entry.isDirectory() ? visit(name) : /\.tsx?$/.test(name) ? [name] : [];
+  });
+  for (const file of visit('src/app')) {
+    assert.doesNotMatch(read(file), /import Link from ["']next\/link["']/, file);
+  }
+  assert.match(read('src/components/NoPrefetchLink.tsx'), /prefetch = false/);
+  assert.ok(!fs.existsSync('src/app/sw.js/route.ts'));
+  assert.match(read('public/sw.js'), /Never cache partner\/admin pages or API responses/);
 });

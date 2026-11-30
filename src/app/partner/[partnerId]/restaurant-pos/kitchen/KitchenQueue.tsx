@@ -11,9 +11,21 @@ export function KitchenQueue({ partnerId, orders }: { partnerId: string; orders:
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState("");
   useEffect(() => {
-    const timer = window.setInterval(() => router.refresh(), 15000);
-    return () => window.clearInterval(timer);
-  }, [router]);
+    // Only refresh an open, visible kitchen screen. Empty queues need fewer
+    // checks, while a busy kitchen still updates without a manual reload.
+    const interval = orders.length ? 30_000 : 60_000;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible" && navigator.onLine) router.refresh();
+    }, interval);
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && navigator.onLine) router.refresh();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [orders.length, router]);
 
   function markServed(orderId: string) {
     setError("");
@@ -27,9 +39,9 @@ export function KitchenQueue({ partnerId, orders }: { partnerId: string; orders:
     });
   }
 
-  if (orders.length === 0) return <p className="mt-5 text-sm text-text-muted">No kitchen tickets are waiting right now. This screen refreshes every 15 seconds.</p>;
+  if (orders.length === 0) return <div className="mt-5 flex flex-wrap items-center gap-3"><p className="text-sm text-text-muted">No kitchen tickets are waiting. This screen checks every minute while visible.</p><button type="button" className="btn-outline min-h-11" onClick={() => router.refresh()}>Refresh now</button></div>;
   return <div className="mt-5">
-    <p className="text-sm text-text-muted">Automatically refreshed every 15 seconds.</p>
+    <div className="flex flex-wrap items-center gap-3"><p className="text-sm text-text-muted">Automatically refreshed every 30 seconds while visible.</p><button type="button" className="btn-outline min-h-11" onClick={() => router.refresh()}>Refresh now</button></div>
     {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
     <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
       {orders.map(order => <article key={order.id} className="rounded-lg border border-border bg-bg-raised p-4">

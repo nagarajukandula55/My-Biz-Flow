@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "./NoPrefetchLink";
 
 /**
  * Standing, non-dismissible top-of-page banners for states that need the

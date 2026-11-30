@@ -1,6 +1,6 @@
 import { AppShell } from "@/components/AppShell";
 import { registerPage } from "@/lib/designer/registry";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { PropertiesClientTable } from "./PropertiesClientTable";
 import { applyCustomizations } from "@/lib/designer/customizations";
 import { propertyColumns, propertyToRow } from "@/lib/sample-data/properties";

@@ -2,7 +2,7 @@ import { AppShell } from "@/components/AppShell";
 import { RecordDetail } from "@/components/RecordDetail";
 import { RecordForm } from "@/components/RecordForm";
 import { DataTable } from "@/components/DataTable";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { LinkedRecordTable } from "@/components/LinkedRecordTable";
 import { getHotelStay, getHotelGroup, listHotelRooms } from "@/lib/hotel";
 import { getPartner } from "@/lib/partnerData";

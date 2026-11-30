@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 
 /**
  * Demo checkout — no payment gateway account/keys exist for this project.

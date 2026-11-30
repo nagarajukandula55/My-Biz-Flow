@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { StatusChip } from "@/components/StatusChip";
 import type { ProviderRecord } from "@/lib/fieldForce/providersData";
 import { findEligibleProviders } from "@/lib/fieldForce/matching";

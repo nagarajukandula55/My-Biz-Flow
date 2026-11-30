@@ -1,6 +1,6 @@
 import { AppShell } from "@/components/AppShell";
 import { registerPage } from "@/lib/designer/registry";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { type Column, type Row } from "@/components/DataTable";
 import { listBatches } from "@/lib/education";
 import { BatchesClientTable } from "./BatchesClientTable";

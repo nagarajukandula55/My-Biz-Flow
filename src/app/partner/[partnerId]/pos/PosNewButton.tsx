@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 
 /** Links to the real cart-based checkout (pos/checkout) — a multi-item sale
  * doesn't fit the generic RecordFormModal pattern other modules use. */

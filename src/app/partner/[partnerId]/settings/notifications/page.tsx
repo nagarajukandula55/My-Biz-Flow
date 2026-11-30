@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { requirePartnerSessionForPage } from "@/lib/requirePartnerSession";

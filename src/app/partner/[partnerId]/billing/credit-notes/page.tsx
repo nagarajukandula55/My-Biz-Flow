@@ -1,7 +1,7 @@
 import { AppShell } from "@/components/AppShell";
 import { renderTierGate } from "@/lib/pageTierGate";
 import { registerPage } from "@/lib/designer/registry";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { CreditNotesClientTable } from "./CreditNotesClientTable";
 import { applyCustomizations } from "@/lib/designer/customizations";
 import { creditNoteColumns } from "@/lib/sample-data/billing-credit-notes";

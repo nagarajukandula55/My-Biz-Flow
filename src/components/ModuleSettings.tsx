@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "./NoPrefetchLink";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/AppShell";

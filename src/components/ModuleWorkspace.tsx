@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "./NoPrefetchLink";
 import { AppShell } from "@/components/AppShell";
 import { DashboardWidget } from "@/components/DashboardWidget";
 import { getWorkspaceSummary } from "@/lib/workspaceSummary";

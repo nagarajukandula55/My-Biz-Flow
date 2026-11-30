@@ -1,7 +1,7 @@
 import { AppShell } from "@/components/AppShell";
 import { getModule } from "@/lib/designer/moduleRegistry";
 import { registerPage } from "@/lib/designer/registry";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { notFound } from "next/navigation";
 import { requirePartnerSessionForPage } from "@/lib/requirePartnerSession";
 import { getEventBooking } from "@/lib/eventBooking";

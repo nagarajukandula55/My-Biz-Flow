@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "./NoPrefetchLink";
 import { Bell } from "lucide-react";
 import type { Alert, AlertSeverity } from "@/lib/alerts";
 

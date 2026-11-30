@@ -2,7 +2,7 @@
 
 import { unwrapWorkorderResult, type WorkorderActionResult } from "@/lib/workorderActionResult";
 import { useState, useTransition, useEffect, useRef } from "react";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { Check, Trash2 } from "lucide-react";
 import { openPrintPopup } from "@/lib/openPrintPopup";
 import { StatusChip } from "@/components/StatusChip";

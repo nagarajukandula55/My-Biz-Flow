@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { RecordDetail, type RecordField, type TimelineEntry } from "@/components/RecordDetail";
 import { StatusChip } from "@/components/StatusChip";
 import { RazorpayCheckoutButton } from "@/components/RazorpayCheckoutButton";

@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/AppShell";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { registerPage } from "@/lib/designer/registry";
 import { BomClientTable } from "./BomClientTable";
 import { listBoms } from "@/lib/manufacturing";

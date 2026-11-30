@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import type { PartnerRecord } from "@/lib/partnerData";
 import { getTelegramSettings } from "@/lib/telegram";
 import { PRODUCT_DOMAIN_LABELS } from "@/lib/catalog/productDomains";

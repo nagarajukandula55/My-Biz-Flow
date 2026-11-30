@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { AppShell } from "@/components/AppShell";
 import { requirePartnerSessionForPage } from "@/lib/requirePartnerSession";
 import { prisma } from "@/lib/prisma";

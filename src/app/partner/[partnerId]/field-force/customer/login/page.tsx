@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { registerPage } from "@/lib/designer/registry";
 import { loginCustomerAction } from "@/lib/fieldForce/actions";
 import { getLocaleFromCookie } from "@/lib/i18n/cookie";

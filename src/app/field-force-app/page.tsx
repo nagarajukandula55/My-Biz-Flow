@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { env } from "@/lib/env";
 import { registerPage } from "@/lib/designer/registry";
 

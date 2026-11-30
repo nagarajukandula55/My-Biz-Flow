@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { AppShell } from "@/components/AppShell";
 import { LinkedRecordTable } from "@/components/LinkedRecordTable";
 import { RecordForm } from "@/components/RecordForm";

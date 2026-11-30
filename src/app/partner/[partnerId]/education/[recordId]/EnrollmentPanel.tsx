@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { StatusChip } from "@/components/StatusChip";
 import { computeAttendancePercent, type AttendanceEntry } from "@/lib/sample-data/education";
 import { recordFeePaymentAction, markAttendanceAction } from "./actions";

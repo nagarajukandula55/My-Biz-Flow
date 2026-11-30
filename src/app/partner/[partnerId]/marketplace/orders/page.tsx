@@ -1,6 +1,6 @@
 import { AppShell } from "@/components/AppShell";
 import { registerPage } from "@/lib/designer/registry";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { marketplaceOrderColumns, marketplaceOrderToRow } from "@/lib/sample-data/marketplaceOrders";
 import { applyCustomizations } from "@/lib/designer/customizations";
 import { listMarketplaceOrders } from "@/lib/marketplace";

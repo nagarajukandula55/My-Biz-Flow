@@ -1,7 +1,7 @@
 import { AppShell } from "@/components/AppShell";
 import { registerPage } from "@/lib/designer/registry";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { getBusinessRecord, listBusinessRecords } from "@/lib/businessRecords";
 import { formatCurrencyINR } from "@/lib/format";
 

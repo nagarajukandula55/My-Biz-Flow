@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { registerPage } from "@/lib/designer/registry";
 import { getFieldForceSettings } from "@/lib/fieldForce/settingsData";
 import { signupCustomerAction } from "@/lib/fieldForce/actions";

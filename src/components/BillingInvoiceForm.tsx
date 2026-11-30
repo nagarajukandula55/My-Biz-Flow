@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "./NoPrefetchLink";
 import { Landmark, QrCode, FileText, StickyNote, Plus, Check } from "lucide-react";
 import { LineItemsEditor, computeTotals, type ItemOption } from "./LineItemsEditor";
 import type { LineItem } from "@/lib/sample-data/billing";

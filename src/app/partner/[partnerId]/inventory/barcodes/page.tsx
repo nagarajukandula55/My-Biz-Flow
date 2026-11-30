@@ -3,7 +3,7 @@ import { renderTierGate } from "@/lib/pageTierGate";
 import { assertPosBarcodeAccess, getBarcodeSettings } from "@/lib/barcodeCatalog";
 import { BarcodeSettingsForm } from "./BarcodeSettingsForm";
 import { registerPage } from "@/lib/designer/registry";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { redirect } from "next/navigation";
 import { getVisibleModuleSlugs } from "@/lib/designer/entitlements";
 

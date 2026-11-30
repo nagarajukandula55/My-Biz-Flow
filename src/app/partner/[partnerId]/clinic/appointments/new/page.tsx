@@ -1,7 +1,7 @@
 import { AppShell } from "@/components/AppShell";
 import { getModule } from "@/lib/designer/moduleRegistry";
 import { registerPage } from "@/lib/designer/registry";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { RecordForm, type FormFieldDef } from "@/components/RecordForm";
 import { requirePartnerSessionForPage } from "@/lib/requirePartnerSession";
 import { listPatients, APPOINTMENT_STATUSES, DEFAULT_APPOINTMENT_DURATION_MINUTES } from "@/lib/clinic";

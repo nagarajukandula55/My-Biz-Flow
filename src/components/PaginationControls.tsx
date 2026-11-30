@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "./NoPrefetchLink";
 
 /**
  * Shared GET-form pagination footer for server-rendered list pages — same

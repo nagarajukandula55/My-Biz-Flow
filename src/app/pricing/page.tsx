@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import type { Metadata } from "next";
 import { PublicHeader } from "@/components/PublicHeader";
 import { StatusChip } from "@/components/StatusChip";

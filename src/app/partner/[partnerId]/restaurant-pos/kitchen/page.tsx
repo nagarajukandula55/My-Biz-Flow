@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { AppShell } from "@/components/AppShell";
 import { getModule } from "@/lib/designer/moduleRegistry";
 import { registerPage } from "@/lib/designer/registry";
@@ -13,7 +13,7 @@ registerPage({
   kind: "list",
   superAdminOnly: false,
   customizableRegions: [{ key: "kitchen-ticket-fields", label: "Kitchen tickets" }],
-  explanation: "Shows all sent kitchen tickets for active orders and refreshes every 15 seconds. Kitchen staff can mark completed tickets served from this screen.",
+  explanation: "Shows sent kitchen tickets for active orders. While visible, refreshes every 30 seconds with tickets or every minute when empty; kitchen staff can also refresh manually and mark tickets served.",
   sourceFile: "src/app/partner/[partnerId]/restaurant-pos/kitchen/page.tsx",
 });
 

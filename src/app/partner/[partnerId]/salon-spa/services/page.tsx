@@ -1,7 +1,7 @@
 import { AppShell } from "@/components/AppShell";
 import { getModule } from "@/lib/designer/moduleRegistry";
 import { registerPage } from "@/lib/designer/registry";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { salonServiceColumns, salonServiceToRow } from "@/lib/sample-data/salon-spa";
 import { listSalonServices } from "@/lib/salonSpa/servicesData";
 import { ServicesClientTable } from "./ServicesClientTable";

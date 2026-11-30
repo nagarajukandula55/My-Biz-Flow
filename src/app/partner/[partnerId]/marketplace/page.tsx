@@ -1,7 +1,7 @@
 import { AppShell } from "@/components/AppShell";
 import { getModule } from "@/lib/designer/moduleRegistry";
 import { registerPage } from "@/lib/designer/registry";
-import Link from "next/link";
+import Link from "@/components/NoPrefetchLink";
 import { MarketplaceClientTable } from "./MarketplaceClientTable";
 import { applyCustomizations } from "@/lib/designer/customizations";
 import { marketplaceListingColumns, marketplaceListingToRow } from "@/lib/sample-data/marketplaceListings";
