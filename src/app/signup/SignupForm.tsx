@@ -30,6 +30,9 @@ export function SignupForm({ partnerType, error, referralCode, selectedPlanId, d
         </p>
       )}
       {error === "registration_failed" && <p className="rounded-md border border-danger bg-danger-soft px-3 py-2 text-sm text-danger">Registration could not be completed. Please retry or contact support.</p>}
+      {error === "missing_required" && <p className="rounded-md border border-danger bg-danger-soft px-3 py-2 text-sm text-danger">Please complete all required fields, including city and state, and submit again.</p>}
+      {error === "invalid_plan" && <p className="rounded-md border border-danger bg-danger-soft px-3 py-2 text-sm text-danger">That plan is not available for this business type. Choose a current plan and try again.</p>}
+      {error === "invalid_choice" && <p className="rounded-md border border-danger bg-danger-soft px-3 py-2 text-sm text-danger">One of the selected options is no longer available. Review the form and try again.</p>}
       {error === "invalid_dealer_invite" && <p className="rounded-md border border-danger bg-danger-soft px-3 py-2 text-sm text-danger">This dealer invitation is invalid or expired. Ask the distributor for a new invitation.</p>}
 
       <div>

@@ -19,6 +19,14 @@ import { verifyDealerReferralToken } from "@/lib/dealerPortal";
 import { getWholesaleReferralProgram } from "@/lib/wholesaleReferrals";
 import { getWholesaleCustomer } from "@/lib/wholesaleData";
 
+function redirectSignupError(type: string, error: string, planId?: string, dealerInvite?: string, referralCode?: string): never {
+  const query = new URLSearchParams({ error });
+  if (planId) query.set("planId", planId);
+  if (dealerInvite) query.set("dealerInvite", dealerInvite);
+  if (referralCode) query.set("ref", referralCode);
+  redirect(`${type ? `/signup/${encodeURIComponent(type)}` : "/signup"}?${query.toString()}`);
+}
+
 /**
  * Real "register your business" action. No password is collected here — one
  * is generated internally and never shown; the new partner is signed
@@ -55,16 +63,16 @@ export async function registerBusiness(formData: FormData) {
   const productDomains = formData.getAll("productDomains").map((v) => String(v));
 
   if (!partnerTypeId || !businessName || !city || !state || !pincode || !businessEmail || !businessContact || !loginContact) {
-    throw new Error("Missing required signup fields");
+    redirectSignupError(partnerTypeId, "missing_required", selectedPlanId, dealerInviteToken, referralCode);
   }
 
   const partnerType = await getPartnerType(partnerTypeId);
   if (!partnerType || partnerType.status !== "Active") {
-    throw new Error("This business type is not accepting registrations.");
+    redirectSignupError("", "business_type_unavailable");
   }
   const selectedPlan = selectedPlanId ? await getPlan(selectedPlanId) : null;
   if (selectedPlanId && (!selectedPlan || !partnerType.planIds.includes(selectedPlanId))) {
-    throw new Error("Invalid plan for this business type.");
+    redirectSignupError(partnerTypeId, "invalid_plan", undefined, dealerInviteToken, referralCode);
   }
 
   let dealerInvite: Awaited<ReturnType<typeof verifyDealerReferralToken>> | undefined;
@@ -93,10 +101,10 @@ export async function registerBusiness(formData: FormData) {
   for (const field of partnerType?.customSignupFields ?? []) {
     const value = String(formData.get(`custom_${field.key}`) ?? "").trim();
     if (field.required && !value) {
-      throw new Error(`Missing required field: ${field.label}`);
+      redirectSignupError(partnerTypeId, "missing_required", selectedPlanId, dealerInviteToken, referralCode);
     }
     if (value && field.type === "select" && !field.options?.includes(value)) {
-      throw new Error(`Invalid choice for ${field.label}`);
+      redirectSignupError(partnerTypeId, "invalid_choice", selectedPlanId, dealerInviteToken, referralCode);
     }
     if (value) customFieldValues[field.key] = value;
   }

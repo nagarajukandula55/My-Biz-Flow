@@ -56,6 +56,7 @@ export default async function SignupPickerPage({
       <div className="w-full px-6 py-12">
         <h1 className="font-display text-3xl font-bold text-text">Register your business</h1>
         <p className="mt-2 max-w-xl text-sm text-text-muted">Choose the type of business you run to continue.</p>
+        {searchParams.error === "business_type_unavailable" && <p className="mt-4 rounded-md border border-danger bg-danger-soft px-3 py-2 text-sm text-danger">That business type is not accepting registrations. Choose one of the available types below.</p>}
         <Link href="/business-types" className="mt-3 inline-flex min-h-11 items-center text-teal underline">Explore features by business type</Link>
 
         <div className="mt-8"><BusinessOfferingDirectory offerings={offerings} referral={searchParams.ref} /></div>

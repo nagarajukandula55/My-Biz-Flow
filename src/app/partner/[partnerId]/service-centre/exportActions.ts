@@ -1,9 +1,18 @@
 "use server";
 
-import { requireSessionPartnerId } from "@/lib/requirePartnerSession";
+import { requirePartnerSessionForPage, requireSessionPartnerId, PartnerAuthorizationError } from "@/lib/requirePartnerSession";
 import { assertModuleAccess, assertPageTierAccess } from "@/lib/tenant";
 import { isCustomerDataUnlocked } from "@/lib/customerDataAccess";
 import { listBusinessRecords } from "@/lib/businessRecords";
+import { filterWorkorderExportRows, type WorkorderExportFilters } from "@/lib/serviceCentreExportFilters";
+
+export async function loadWorkorderExportRows(partnerId: string, filters: WorkorderExportFilters) {
+  const session = await requirePartnerSessionForPage(partnerId);
+  if (session.kind === "staff") throw new PartnerAuthorizationError("Workorder export requires an owner or admin session.");
+  await assertModuleAccess(partnerId, "service-centre");
+  const rows = await listBusinessRecords(partnerId, "service-centre");
+  return filterWorkorderExportRows(rows, filters);
+}
 
 export async function loadCustomerExportRows(partnerId: string) {
   await requireSessionPartnerId(partnerId);

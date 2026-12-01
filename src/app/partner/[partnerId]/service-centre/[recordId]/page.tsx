@@ -56,7 +56,18 @@ export default async function ServiceCentreDetailPage({
   const timeline = getServiceCentreTimeline(record);
   const recordLabel = String(record["id"] ?? params.recordId);
   const lifecycle = extractLifecycleFromRecord(record);
-  const bomRecords = await listBusinessRecords(params.partnerId, "inventory-bom");
+  // These are independent read-only inputs to the workorder panel. Loading
+  // them together avoids serial database round trips on every detail visit.
+  const [bomRecords, solutionRecords, partner, customerDataUnlocked, availabilityEntries, brandRecords, modelRecords, staffNameRecords] = await Promise.all([
+    listBusinessRecords(params.partnerId, "inventory-bom"),
+    listBusinessRecords(params.partnerId, "service-centre-solutions"),
+    getPartner(params.partnerId),
+    isCustomerDataUnlocked(params.partnerId),
+    getAvailabilityByMaterial(params.partnerId),
+    listBusinessRecords(params.partnerId, "service-centre-brands"),
+    listBusinessRecords(params.partnerId, "service-centre-models"),
+    listBusinessRecords(params.partnerId, "service-centre-staff-names"),
+  ]);
   const bomMaterials = bomRecords
     .filter((r) => isActiveMaterial(r))
     .map((r) => ({
@@ -68,19 +79,14 @@ export default async function ServiceCentreDetailPage({
       rate: typeof r["rate"] === "number" ? r["rate"] : undefined,
       taxPercent: typeof r["taxPercent"] === "number" ? r["taxPercent"] : undefined,
     }));
-  const solutionRecords = await listBusinessRecords(params.partnerId, "service-centre-solutions");
   const activeSolutions = solutionRecords.filter((r) => r["status"] === "Active");
   const solutionOptions = activeSolutions.map((r) => ({ value: String(r["id"]), label: String(r["title"] ?? r["id"]) }));
-  const partner = await getPartner(params.partnerId);
-  const customerDataUnlocked = await isCustomerDataUnlocked(params.partnerId);
-  const materialAvailability = Object.fromEntries(await getAvailabilityByMaterial(params.partnerId));
+  const materialAvailability = Object.fromEntries(availabilityEntries);
 
-  const brandRecords = await listBusinessRecords(params.partnerId, "service-centre-brands");
   const brandOptions = brandRecords
     .filter((r) => r["status"] === "Active")
     .map((r) => ({ value: String(r["id"]), label: String(r["name"] ?? r["id"]) }));
 
-  const modelRecords = await listBusinessRecords(params.partnerId, "service-centre-models");
   const modelOptions = modelRecords
     .filter((r) => r["status"] === "Active")
     .map((r) => ({ value: String(r["id"]), label: `${r["name"] ?? r["id"]} (${r["brandName"] ?? "—"})` }));
@@ -90,9 +96,7 @@ export default async function ServiceCentreDetailPage({
   // accounts and not an assignment: a workorder is never allocated to
   // anybody in this app. A Starter partner has no roster, so this is empty
   // and both fields render as plain free text.
-  const staffNameOptions = activeStaffNames(
-    await listBusinessRecords(params.partnerId, "service-centre-staff-names")
-  );
+  const staffNameOptions = activeStaffNames(staffNameRecords);
 
   // Same tier check as the New Workorder form's inline "+ Add new" — Brand
   // and Model catalogs are Pro+, so the button on this repair page must not

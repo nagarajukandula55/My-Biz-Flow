@@ -31,6 +31,7 @@ test('Deferred customer export rechecks session, module, tier and OTP before rea
       '@/lib/requirePartnerSession': { requireSessionPartnerId: async id => { assert.equal(id, 'owner'); check('session'); } },
       '@/lib/tenant': { assertModuleAccess: async (id, slug) => { assert.equal(slug, 'service-centre'); check('module'); }, assertPageTierAccess: async (id, page) => { assert.equal(page, 'service-centre.customers.list'); check('tier'); } },
       '@/lib/customerDataAccess': { isCustomerDataUnlocked: async () => { checks.push('otp'); return denied !== 'otp'; } },
+      '@/lib/serviceCentreExportFilters': { filterWorkorderExportRows: rows => rows },
       '@/lib/businessRecords': { listBusinessRecords: async (id, slug) => { reads++; assert.equal(id, 'owner'); assert.equal(slug, 'service-centre-customers'); return [{ id: 'one' }, { id: 'last' }]; } },
     });
     if (denied) { await assert.rejects(actions.loadCustomerExportRows('owner')); assert.equal(reads, 0); }
@@ -45,11 +46,38 @@ test('Deferred inquiry export rejects unauthorized sessions and revoked module a
       '@/lib/requirePartnerSession': { requireSessionPartnerId: async () => { if (denied === 'session') throw Error('Denied'); } },
       '@/lib/tenant': { assertModuleAccess: async () => { if (denied === 'module') throw Error('Denied'); } },
       '@/lib/customerDataAccess': {},
+      '@/lib/serviceCentreExportFilters': { filterWorkorderExportRows: rows => rows },
       '@/lib/businessRecords': { listBusinessRecords: async (id, slug) => { reads++; assert.equal(slug, 'service-centre-inquiry'); return [{ id: 'inquiry' }]; } },
     });
     if (denied) { await assert.rejects(actions.loadInquiryExportRows('owner')); assert.equal(reads, 0); }
     else { assert.equal((await actions.loadInquiryExportRows('owner')).length, 1); assert.equal(reads, 1); }
   }
+});
+
+test('Workorder CSV loads on demand with tenant and module checks and preserves list filters', async () => {
+  const filter = load('src/lib/serviceCentreExportFilters.ts').filterWorkorderExportRows;
+  const rows = [
+    { id: 'WO1', status: 'Open', brandName: 'A', customer: 'Anil', receivedDate: '2026-11-30' },
+    { id: 'WO2', status: 'Closed', brandName: 'B', customer: 'Bina', receivedDate: '2026-11-30' },
+  ];
+  let authorized = false;
+  let reads = 0;
+  const actions = load('src/app/partner/[partnerId]/service-centre/exportActions.ts', {
+    '@/lib/requirePartnerSession': {
+      requirePartnerSessionForPage: async () => { if (!authorized) throw Error('Unauthorized'); return { kind: 'owner' }; },
+      PartnerAuthorizationError: Error,
+    },
+    '@/lib/tenant': { assertModuleAccess: async (_, module) => assert.equal(module, 'service-centre') },
+    '@/lib/customerDataAccess': {},
+    '@/lib/serviceCentreExportFilters': { filterWorkorderExportRows: filter },
+    '@/lib/businessRecords': { listBusinessRecords: async () => { reads++; return rows; } },
+  });
+  await assert.rejects(actions.loadWorkorderExportRows('owner', { brandName: 'A' }));
+  assert.equal(reads, 0);
+  authorized = true;
+  const result = await actions.loadWorkorderExportRows('owner', { brandName: 'A', q: 'ANIL' });
+  assert.deepEqual(Array.from(result, row => row.id), ['WO1']);
+  assert.equal(reads, 1);
 });
 
 test('Deferred CSV buttons preserve full export content and filenames and never download rejected loads', async () => {

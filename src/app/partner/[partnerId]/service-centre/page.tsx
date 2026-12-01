@@ -21,6 +21,8 @@ import {
   DEFAULT_BUSINESS_RECORD_PAGE_SIZE,
 } from "@/lib/businessRecords";
 import { PaginationControls, buildPageQueryString } from "@/components/PaginationControls";
+import { filterWorkorderExportRows } from "@/lib/serviceCentreExportFilters";
+import { loadWorkorderExportRows } from "./exportActions";
 
 registerPage({
   id: "service-centre.list",
@@ -145,15 +147,26 @@ export default async function ServiceCentrePage({
     totalPages = Math.max(1, Math.ceil(total / pageSize));
     rows = filtered.slice((page - 1) * pageSize, page * pageSize);
   } else {
-    [{ rows, total, totalPages, pageSize }, allRows] = await Promise.all([
-      listBusinessRecordsPaginated(params.partnerId, "service-centre", {
-        page,
-        filters: { status, brandName, engineerName, paymentMode, warrantyStatus },
-        dateRange: { field: "receivedDate", from, to },
-        search: q ? { query: q, fields: SEARCH_FIELDS } : undefined,
-      }),
-      listBusinessRecords(params.partnerId, "service-centre"),
-    ]);
+    if (!brandName && !engineerName && !paymentMode && !warrantyStatus && !from && !to && !q) {
+      // Cards, filter options and export already need this complete, ordered
+      // set. Reuse it for the common unfiltered page instead of issuing a
+      // second SELECT plus COUNT against the same partner's workorders.
+      allRows = await listBusinessRecords(params.partnerId, "service-centre");
+      pageSize = DEFAULT_BUSINESS_RECORD_PAGE_SIZE;
+      total = allRows.length;
+      totalPages = Math.max(1, Math.ceil(total / pageSize));
+      rows = allRows.slice((page - 1) * pageSize, page * pageSize);
+    } else {
+      [{ rows, total, totalPages, pageSize }, allRows] = await Promise.all([
+        listBusinessRecordsPaginated(params.partnerId, "service-centre", {
+          page,
+          filters: { brandName, engineerName, paymentMode, warrantyStatus },
+          dateRange: { field: "receivedDate", from, to },
+          search: q ? { query: q, fields: SEARCH_FIELDS } : undefined,
+        }),
+        listBusinessRecords(params.partnerId, "service-centre"),
+      ]);
+    }
   }
 
   // The "Under Warranty" column reads `warrantyFlag` off each row, but that
@@ -197,18 +210,8 @@ export default async function ServiceCentrePage({
   // distinct from Closed, per explicit feedback that the two must not be
   // conflated. Filter dropdown OPTIONS below still draw from the full
   // unfiltered `allRows`, not `cardRows`, so they don't shrink.
-  const cardRows = allRows.filter((row) => {
-    if (status && String(row["status"] ?? "") !== status) return false;
-    if (brandName && String(row["brandName"] ?? "") !== brandName) return false;
-    if (engineerName && String(row["engineerName"] ?? "") !== engineerName) return false;
-    if (paymentMode && String(row["paymentMode"] ?? "") !== paymentMode) return false;
-    if (warrantyStatus && String(row["warrantyStatus"] ?? "") !== warrantyStatus) return false;
-    const receivedDate = String(row["receivedDate"] ?? "");
-    if (from && receivedDate < from) return false;
-    if (to && receivedDate > to) return false;
-    if (q && !SEARCH_FIELDS.some((f) => String(row[f] ?? "").toLowerCase().includes(q.toLowerCase()))) return false;
-    return true;
-  });
+  const exportFilters = { status, brandName, engineerName, paymentMode, warrantyStatus, from, to, q };
+  const cardRows = filterWorkorderExportRows(allRows, exportFilters);
   const milestoneCounts = cardRows.reduce<Record<string, number>>((acc, row) => {
     const { milestone } = computeDisplayStatus(row);
     acc[milestone] = (acc[milestone] ?? 0) + 1;
@@ -241,7 +244,7 @@ export default async function ServiceCentrePage({
         <div className="flex items-center gap-3">
           <RecordCsvExportButton
             columns={columns.map((c) => ({ key: c.key, type: c.type === "date" ? "date" : c.type === "datetime" ? "datetime" : undefined }))}
-            rows={cardRows}
+            loadRows={loadWorkorderExportRows.bind(null, params.partnerId, exportFilters)}
             filename={`workorders-${params.partnerId}-${new Date().toISOString().slice(0, 10)}.csv`}
           />
           <ServiceCentreNewButton partnerId={params.partnerId} fields={createFields} />
