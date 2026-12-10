@@ -41,7 +41,18 @@ export const env = {
    * redirects any /admin/* request here now that this app has no admin
    * pages of its own. Defaults to a placeholder subdomain; set
    * ADMIN_APP_URL once the admin app has a real domain. */
-  adminAppUrl: () => process.env.ADMIN_APP_URL || "https://admin.mybizflow.in",
+  /**
+ * Super Admin application URLs.
+ * The first URL is the primary destination.
+ * Additional URLs are retained as approved deployment addresses.
+ */
+  adminAppUrls: () =>
+    (process.env.ADMIN_APP_URLS ||
+      process.env.ADMIN_APP_URL ||
+      "https://mbf.angroup.in")
+      .split(",")
+      .map((url) => url.trim().replace(/\/+$/, ""))
+      .filter(Boolean),
   /** Signing secret for the partner session JWT (src/lib/partnerSession.ts).
    * Required — there is no insecure fallback. Without this set, every
    * partner login/session-check throws rather than silently issuing an
