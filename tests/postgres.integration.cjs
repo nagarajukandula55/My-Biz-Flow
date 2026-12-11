@@ -128,6 +128,6 @@ test('POS invoice failure rolls back stock; concurrent sales cannot oversell', a
  failInvoice=false;
  const result=await Promise.allSettled([actions.completeSaleAction(partnerId,input),actions.completeSaleAction(partnerId,input)]);
  assert.equal(result.length,2);
- assert.equal((await records.getBusinessRecord(partnerId,'inventory-stock',String(stock.id))).qtyOnHand,1);
+ assert.equal((await records.getBusinessRecord(partnerId,'inventory-stock',String(stock.id))).qtyOnHand,1,result.map(r=>r.status==='rejected'?(r.reason?.message||String(r.reason)):'fulfilled').join(' | '));
  assert.equal((await records.listBusinessRecords(partnerId,'pos')).length,1);
 });
