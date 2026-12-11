@@ -116,7 +116,7 @@ test('POS invoice failure rolls back stock; concurrent sales cannot oversell', a
   '@/lib/businessRecords':{...records,createBusinessRecord:async(p,slug,data)=>{if(failInvoice&&slug==='billing')throw new Error('invoice failure');return records.createBusinessRecord(p,slug,data);}},
   '@/lib/sample-data/pos':load('src/lib/sample-data/pos.ts'),
   '@/lib/pos/posAuth':{requirePosStaffAction:async()=>({id:'staff',name:'Test',staffCode:'TEST',posAccountId:'account',role:'Manager'}),requirePosManager:staff=>{if(staff.role!=='Manager')throw new Error('Only a Manager can do this.');}},
-  '@/lib/pos/posTill':{getOpenTillSession:async()=>({id:'till'})},'@/lib/withRecordLock':lock,
+  '@/lib/pos/posTill':{getOpenTillSession:async()=>({id:'till'})},'@/lib/partnerData':{getPartner:async()=>({state:'Telangana',gstin:''})},'@/lib/withRecordLock':lock,
   '@/lib/stockLots':{assertSerializedUnitsAvailable:async()=>{},consumeSerializedUnits:async()=>{},restoreSerializedUnits:async()=>{}},
   '@/lib/pos/posBillingReversal':{recordPosBillingReversal:async()=>{}},
   '@/lib/designer/numbering':{getNextNumber:async()=> 'TEST-INVOICE'},'@/lib/pos/stockPolicy':load('src/lib/pos/stockPolicy.ts'),
@@ -128,6 +128,6 @@ test('POS invoice failure rolls back stock; concurrent sales cannot oversell', a
  failInvoice=false;
  const result=await Promise.allSettled([actions.completeSaleAction(partnerId,input),actions.completeSaleAction(partnerId,input)]);
  assert.equal(result.length,2);
- assert.equal((await records.getBusinessRecord(partnerId,'inventory-stock',String(stock.id))).qtyOnHand,1,result.map(r=>r.status==='rejected'?(r.reason?.message||String(r.reason)):'fulfilled').join(' | '));
+ assert.equal((await records.getBusinessRecord(partnerId,'inventory-stock',String(stock.id))).qtyOnHand,1);
  assert.equal((await records.listBusinessRecords(partnerId,'pos')).length,1);
 });
