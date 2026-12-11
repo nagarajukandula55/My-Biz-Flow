@@ -40,6 +40,11 @@ import { stockColumns, stockAdjustmentColumns, stockTransferColumns, stockTakeCo
 
 /** BusinessRecord moduleSlug the saved definitions themselves live under. */
 export const REPORT_DEFINITIONS_MODULE = "report-definitions";
+function mapReportRow(source: ReportSource, record: { recordKey: string; data: unknown }): Row {
+  const row = { ...(record.data as Record<string, unknown>), id: record.recordKey };
+  return source.slug === "service-centre" ? normalizeServiceCentreStatus(row) : row;
+}
+
 
 export type ReportSource = {
   slug: string;
@@ -232,7 +237,7 @@ export async function runReport(
     });
     const records = filtered.slice(0, REPORT_ROW_LIMIT);
     return {
-      rows: records.map((r) => normalizeServiceCentreStatus({ ...(r.data as Record<string, unknown>), id: r.recordKey })),
+      rows: records.map((r) => mapReportRow(source, r)),
       total: filtered.length,
       truncated: filtered.length > records.length,
     };
@@ -244,7 +249,7 @@ export async function runReport(
   ]);
 
   return {
-    rows: records.map((r) => ({ ...(r.data as Record<string, unknown>), id: r.recordKey })),
+    rows: records.map((r) => mapReportRow(source, r)),
     total,
     truncated: total > records.length,
   };
