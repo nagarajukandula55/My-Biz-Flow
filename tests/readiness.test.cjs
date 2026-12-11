@@ -72,7 +72,7 @@ test('signup rejects unavailable types and invalid fields before provisioning; d
   '@/lib/wholesaleData':{getWholesaleCustomer:async()=>null},
  },{process:{env:{NODE_ENV:'test'}},URLSearchParams});
  const form=new FormData();for(const key of ['partnerTypeId','businessName','city','state','pincode','businessEmail','businessContact','loginContact'])form.set(key,'Test');
- await assert.rejects(api.registerBusiness(form),/not accepting/);assert.equal(writes,0);
+ await assert.rejects(api.registerBusiness(form),/business_type_unavailable/);assert.equal(writes,0);
  type={status:'Active',customSignupFields:[{key:'size',type:'select',label:'Size',options:['Small'],required:true}]};
  form.set('custom_size','Invalid');await assert.rejects(api.registerBusiness(form),/Invalid choice/);assert.equal(writes,0);
  form.set('custom_size','Small');signingFailure=true;await assert.rejects(api.registerBusiness(form),/signing unavailable/);assert.equal(writes,0);
