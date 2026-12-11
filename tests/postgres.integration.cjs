@@ -41,6 +41,8 @@ test('PostgreSQL overlapping recurring runs create exactly one numbered invoice'
  const runner = load('src/lib/recurringInvoiceRunner.ts', {
   'node:crypto': crypto, '@/lib/prisma': { prisma }, '@/lib/tenant': { assertPartnerCanWrite: async id => assert.equal(id, partnerId) },
   '@/lib/designer/numbering': numbering,
+  '@/lib/partnerData': { getPartner: async () => ({ gstin: '' }) },
+  '@/lib/invoiceNumbering': { resolveInvoiceDocumentType: () => 'Non-GST', invoiceNumberingConfig: () => ({ documentType: 'invoice.non-gst', defaults: { prefix: 'INV' } }) },
   '@/lib/sample-data/billing-recurring': { RECURRING_FREQUENCIES: ['Monthly'], advanceNextRunDate: () => '2026-10-30' },
  });
  await base.businessRecord.create({ data: { partnerId, moduleSlug: 'billing-recurring', recordKey: 'template', data: { status: 'Active', frequency: 'Monthly', nextRunDate: '2026-09-30', totalAmount: 100 } } });
@@ -56,6 +58,7 @@ test('real inventory helpers serialize first receipts and roll back bucket trans
   '@prisma/client': require('@prisma/client'),
   '@/lib/prisma': { prisma }, '@/lib/safeCache': { safeCache: fn => fn },
   '@/lib/tenant': { assertPartnerCanWrite: async id => assert.equal(id, partnerId) },
+  '@/lib/materialLabel': { splitMaterialLabel: value => ({ code: String(value).split(' - ')[0], description: '' }) },
  });
  const read = load('src/lib/inventoryRead.ts', { '@/lib/businessRecords': records });
  const stock = load('src/lib/inventoryStock.ts', { '@/lib/inventoryRead': read, '@/lib/businessRecords': records, '@/lib/withRecordLock': lock });
