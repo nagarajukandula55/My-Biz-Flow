@@ -21,7 +21,7 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import type { Column, Row } from "@/components/DataTable";
 
-import { serviceCentreColumns } from "@/lib/sample-data/service-centre";
+import { serviceCentreColumns, normalizeServiceCentreStatus } from "@/lib/sample-data/service-centre";
 import { scBrandColumns } from "@/lib/sample-data/service-centre-brands";
 import { scModelColumns } from "@/lib/sample-data/service-centre-models";
 import { scFaultCodeColumns } from "@/lib/sample-data/service-centre-fault-codes";
@@ -232,7 +232,7 @@ export async function runReport(
     });
     const records = filtered.slice(0, REPORT_ROW_LIMIT);
     return {
-      rows: records.map((r) => ({ ...(r.data as Record<string, unknown>), id: r.recordKey })),
+      rows: records.map((r) => normalizeServiceCentreStatus({ ...(r.data as Record<string, unknown>), id: r.recordKey })),
       total: filtered.length,
       truncated: filtered.length > records.length,
     };
