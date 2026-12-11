@@ -12,7 +12,7 @@ const hotel = load('src/lib/hotel.ts', {'node:crypto':crypto,'@/lib/prisma':{pri
   '@/lib/partnerData':{getPartner:async()=>null}, '@/lib/businessRecords':{createBusinessRecord:async()=>{}}, '@/lib/sample-data/geo':{INDIAN_STATES:[]},
 });
 test('Hotel group booking is atomic, tenant isolated and keeps independent room folios', async()=>{
-  const room = name => hotel.saveHotelRoom(partnerId,null,{name,roomType:'Standard',capacity:2,rateRupees:1000,status:'Ready'});
+  const room = name => hotel.saveHotelRoom(partnerId,null,{name,roomType:'Standard',capacity:2,rateRupees:1000,taxRatePercent:0,propertyState:'Telangana',status:'Ready'});
   const a = await room('A'), b = await room('B'), c = await room('C');
   const arrival = rules.hotelToday(), departure = new Date(Date.parse(arrival)+86400000).toISOString().slice(0,10);
   const values = {roomId:a,additionalRoomIds:[b],arrival,departure,guest:'Group lead',guests:2};
