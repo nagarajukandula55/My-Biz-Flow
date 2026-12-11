@@ -117,6 +117,7 @@ test('POS invoice failure rolls back stock; concurrent sales cannot oversell', a
   '@/lib/sample-data/pos':load('src/lib/sample-data/pos.ts'),
   '@/lib/pos/posAuth':{requirePosStaffAction:async()=>({id:'staff',name:'Test',staffCode:'TEST',posAccountId:'account',role:'Manager'}),requirePosManager:staff=>{if(staff.role!=='Manager')throw new Error('Only a Manager can do this.');}},
   '@/lib/pos/posTill':{getOpenTillSession:async()=>({id:'till'})},'@/lib/withRecordLock':lock,
+  '@/lib/stockLots':{restoreSerializedUnits:async()=>{}},
   '@/lib/designer/numbering':{getNextNumber:async()=> 'TEST-INVOICE'},'@/lib/pos/stockPolicy':load('src/lib/pos/stockPolicy.ts'),
  });
  const input={lines:[{id:'line',sku:String(stock.id),productName:'Test',qty:4,unitPrice:10,taxRate:0,discount:0}],tenders:[{method:'Cash',amount:40}],locationId:'outlet',tillSessionId:'till'};
