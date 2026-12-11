@@ -4,7 +4,7 @@ if(process.env.MBF_ISOLATED_TEST!=='1'||!['postgresql://ci:ci@127.0.0.1:55439/ci
 const {PrismaClient}=require('@prisma/client');const base=new PrismaClient();
 const db=load('src/lib/databaseTransaction.ts',{'node:async_hooks':require('node:async_hooks'),'@/lib/databaseClientContext':load('src/lib/databaseClientContext.ts')});
 const prisma=db.transactionAwareClient(base),lock=load('src/lib/withRecordLock.ts',{'@/lib/prisma':{prisma},'@/lib/databaseTransaction':db});
-const rules=load('src/lib/hotelRules.ts'),partnerId='hotel-test-'+crypto.randomUUID();
+const rules=load('src/lib/hotelRules.ts',{'@/lib/sample-data/geo':{INDIAN_STATES:[]}}),partnerId='hotel-test-'+crypto.randomUUID();
 let signedIn=true,enabled=true;
 const hotel=load('src/lib/hotel.ts',{'node:crypto':crypto,'@/lib/prisma':{prisma},'@/lib/withRecordLock':lock,'@/lib/hotelRules':rules,
  '@/lib/requirePartnerSession':{requireSessionPartnerId:async()=>{if(!signedIn)throw Error('owner required');}},
