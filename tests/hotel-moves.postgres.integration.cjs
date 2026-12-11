@@ -12,7 +12,7 @@ const hotel = load('src/lib/hotel.ts', {'node:crypto':crypto,'@/lib/prisma':{pri
   '@/lib/partnerData':{getPartner:async()=>null}, '@/lib/businessRecords':{createBusinessRecord:async()=>{}}, '@/lib/sample-data/geo':{INDIAN_STATES:[]},
 });
 test('Room moves preserve financial history and serialize availability safely',async()=>{
- const create=(name,capacity=2,status='Ready')=>hotel.saveHotelRoom(partnerId,null,{name,capacity,status,roomType:'Standard',rateRupees:2500});
+ const create=(name,capacity=2,status='Ready')=>hotel.saveHotelRoom(partnerId,null,{name,capacity,status,roomType:'Standard',rateRupees:2500,taxRatePercent:0,propertyState:'Telangana'});
  const a=await create('Move A'),b=await create('Move B'),c=await create('Small',1),d=await create('Dirty',2,'Dirty');
  const arrival=rules.hotelToday(),departure=new Date(Date.parse(arrival)+86400000).toISOString().slice(0,10);
  const id=await hotel.reserveHotelStay(partnerId,{roomId:a,guest:'Move guest',guests:2,arrival,departure});
