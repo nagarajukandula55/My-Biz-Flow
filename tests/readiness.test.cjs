@@ -74,7 +74,7 @@ test('signup rejects unavailable types and invalid fields before provisioning; d
  const form=new FormData();for(const key of ['partnerTypeId','businessName','city','state','pincode','businessEmail','businessContact','loginContact'])form.set(key,'Test');
  await assert.rejects(api.registerBusiness(form),/business_type_unavailable/);assert.equal(writes,0);
  type={status:'Active',customSignupFields:[{key:'size',type:'select',label:'Size',options:['Small'],required:true}]};
- form.set('custom_size','Invalid');await assert.rejects(api.registerBusiness(form),/Invalid choice/);assert.equal(writes,0);
+ form.set('custom_size','Invalid');await assert.rejects(api.registerBusiness(form),/invalid_choice/);assert.equal(writes,0);
  form.set('custom_size','Small');signingFailure=true;await assert.rejects(api.registerBusiness(form),/signing unavailable/);assert.equal(writes,0);
  signingFailure=false;failure={code:'P2002',meta:{target:['loginContact']}};await assert.rejects(api.registerBusiness(form),/contact_taken/);
  failure=new Error('database failure');await assert.rejects(api.registerBusiness(form),/registration_failed/);
