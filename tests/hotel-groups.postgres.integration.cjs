@@ -41,7 +41,7 @@ test('Hotel group booking is atomic, tenant isolated and keeps independent room 
 test('Split folios isolate payer payments and refunds and lock allocations after first entry',async()=>{
   const roomId=await hotel.saveHotelRoom(partnerId,null,{name:'Split',roomType:'Standard',capacity:2,rateRupees:1000,taxRatePercent:0,propertyState:'Telangana',status:'Ready'});
   const arrival=rules.hotelToday(),departure=new Date(Date.parse(arrival)+2*86400000).toISOString().slice(0,10);
-  const id=await hotel.reserveHotelStay(partnerId,{roomId,arrival,departure,guest:'Split guest',guests:1});
+  const id=await hotel.reserveHotelStay(partnerId,{roomId,arrival,departure,guest:'Split guest',contact:'9999999999',guests:1});
   await assert.rejects(hotel.splitHotelFolio(partnerId+'-foreign',id,{payerName:'Company',payerAmount:700}),/not found/);
   await assert.rejects(hotel.splitHotelFolio(partnerId,id,{payerName:'Guest',payerAmount:700}),/separate payer/);
   await assert.rejects(hotel.splitHotelFolio(partnerId,id,{payerName:'Company',payerAmount:2001}),/exceed/);
@@ -65,7 +65,7 @@ test('Split folios isolate payer payments and refunds and lock allocations after
   await hotel.transitionHotelStay(partnerId,id,'check-out');
   await assert.rejects(hotel.splitHotelFolio(partnerId,id,{payerName:'Company',payerAmount:700}),/closed/);
   const futureArrival=new Date(Date.parse(arrival)+3*86400000).toISOString().slice(0,10),futureDeparture=new Date(Date.parse(arrival)+5*86400000).toISOString().slice(0,10);
-  const future=await hotel.reserveHotelStay(partnerId,{roomId,arrival:futureArrival,departure:futureDeparture,guest:'Later guest',guests:1});
+  const future=await hotel.reserveHotelStay(partnerId,{roomId,arrival:futureArrival,departure:futureDeparture,guest:'Later guest',contact:'9999999999',guests:1});
   await hotel.splitHotelFolio(partnerId,future,{payerName:'Company',payerAmount:1500});
   await assert.rejects(hotel.rescheduleHotelStay(partnerId,future,futureArrival,new Date(Date.parse(futureArrival)+86400000).toISOString().slice(0,10)),/allocation/);
   await hotel.postHotelFolio(partnerId,future,{kind:'Payment',paymentMethod:'Cash',reference:'future-payment',label:'Company deposit',amount:100,payer:'Company'});
