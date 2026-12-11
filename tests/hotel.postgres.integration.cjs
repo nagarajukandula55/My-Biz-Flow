@@ -12,7 +12,7 @@ const hotel=load('src/lib/hotel.ts',{'node:crypto':crypto,'@/lib/prisma':{prisma
  '@/lib/partnerData':{getPartner:async()=>null}, '@/lib/businessRecords':{createBusinessRecord:async()=>{}}, '@/lib/sample-data/geo':{INDIAN_STATES:[]},
 });
 const today=rules.hotelToday(),day=n=>new Date(Date.parse(today)+n*86400000).toISOString().slice(0,10);
-const roomInput={name:'101',roomType:'Standard',capacity:2,rateRupees:1000,status:'Ready'};
+const roomInput={name:'101',roomType:'Standard',capacity:2,rateRupees:1000,taxRatePercent:0,propertyState:'Telangana',status:'Ready'};
 test('Hotel validates dates, scopes records, serializes reservations and retains rate snapshots',async()=>{
  signedIn=false;await assert.rejects(hotel.listHotelRooms(partnerId),/owner/);signedIn=true;
  enabled=false;await assert.rejects(hotel.saveHotelRoom(partnerId,null,roomInput),/disabled/);enabled=true;
