@@ -108,7 +108,7 @@ test('durable delivery jobs roll back with payment work and concurrent workers c
 });
 
 test('POS invoice failure rolls back stock; concurrent sales cannot oversell', async () => {
- const records=load('src/lib/businessRecords.ts',{'@prisma/client':require('@prisma/client'),'@/lib/prisma':{prisma},'@/lib/safeCache':{safeCache:fn=>fn},'@/lib/tenant':{assertPartnerCanWrite:async id=>assert.equal(id,partnerId)}});
+ const records=load('src/lib/businessRecords.ts',{'@prisma/client':require('@prisma/client'),'@/lib/prisma':{prisma},'@/lib/safeCache':{safeCache:fn=>fn},'@/lib/tenant':{assertPartnerCanWrite:async id=>assert.equal(id,partnerId)},'@/lib/partnerData':{getPartner:async()=>({state:'Telangana',gstin:''})},'@/lib/designer/numbering':{getNextNumber:async()=> 'TEST-INVOICE'},'@/lib/invoiceNumbering':{resolveInvoiceDocumentType:()=> 'Non-GST',invoiceNumberingConfig:()=>({documentType:'invoice.non-gst',defaults:{prefix:'BILL'}})}});
  const stock=await records.createBusinessRecord(partnerId,'inventory-stock',{qtyOnHand:5,reservedQty:0,availableQty:5});
  let failInvoice=true;
  const actions=load('src/app/partner/[partnerId]/pos/checkout/actions.ts',{
