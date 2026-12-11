@@ -15,7 +15,7 @@ test('Hotel group booking is atomic, tenant isolated and keeps independent room 
   const room = name => hotel.saveHotelRoom(partnerId,null,{name,roomType:'Standard',capacity:2,rateRupees:1000,taxRatePercent:0,propertyState:'Telangana',status:'Ready'});
   const a = await room('A'), b = await room('B'), c = await room('C');
   const arrival = rules.hotelToday(), departure = new Date(Date.parse(arrival)+86400000).toISOString().slice(0,10);
-  const values = {roomId:a,additionalRoomIds:[b],arrival,departure,guest:'Group lead',guests:2};
+  const values = {roomId:a,additionalRoomIds:[b],arrival,departure,guest:'Group lead',contact:'9999999999',guests:2};
   authorized=false;await assert.rejects(hotel.reserveHotelGroup(partnerId,values),/owner/);authorized=true;
   await assert.rejects(hotel.reserveHotelGroup(partnerId,{...values,additionalRoomIds:[a]}),/different rooms/);
   await assert.rejects(hotel.reserveHotelGroup(partnerId,{...values,additionalRoomIds:['foreign-room']}),/not found/);
@@ -39,7 +39,7 @@ test('Hotel group booking is atomic, tenant isolated and keeps independent room 
   assert.equal((await hotel.listHotelStays(partnerId)).stays.length,3,'Retry cannot duplicate existing group');
 });
 test('Split folios isolate payer payments and refunds and lock allocations after first entry',async()=>{
-  const roomId=await hotel.saveHotelRoom(partnerId,null,{name:'Split',roomType:'Standard',capacity:2,rateRupees:1000,status:'Ready'});
+  const roomId=await hotel.saveHotelRoom(partnerId,null,{name:'Split',roomType:'Standard',capacity:2,rateRupees:1000,taxRatePercent:0,propertyState:'Telangana',status:'Ready'});
   const arrival=rules.hotelToday(),departure=new Date(Date.parse(arrival)+2*86400000).toISOString().slice(0,10);
   const id=await hotel.reserveHotelStay(partnerId,{roomId,arrival,departure,guest:'Split guest',guests:1});
   await assert.rejects(hotel.splitHotelFolio(partnerId+'-foreign',id,{payerName:'Company',payerAmount:700}),/not found/);
