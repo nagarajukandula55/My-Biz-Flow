@@ -9,6 +9,7 @@ let authorized = true;
 const hotel = load('src/lib/hotel.ts', {'node:crypto':crypto,'@/lib/prisma':{prisma},'@/lib/withRecordLock':lock,'@/lib/hotelRules':rules,
   '@/lib/requirePartnerSession':{requireSessionPartnerId:async()=>{if (!authorized) throw Error('owner required');}},
   '@/lib/tenant':{assertModuleAccess:async()=>{},assertPartnerCanWrite:async()=>{}},
+  '@/lib/partnerData':{getPartner:async()=>null}, '@/lib/businessRecords':{createBusinessRecord:async()=>{}}, '@/lib/sample-data/geo':{INDIAN_STATES:[]},
 });
 test('Hotel group booking is atomic, tenant isolated and keeps independent room folios', async()=>{
   const room = name => hotel.saveHotelRoom(partnerId,null,{name,roomType:'Standard',capacity:2,rateRupees:1000,status:'Ready'});
