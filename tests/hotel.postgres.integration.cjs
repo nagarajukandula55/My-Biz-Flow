@@ -9,7 +9,7 @@ let signedIn=true,enabled=true;
 const hotel=load('src/lib/hotel.ts',{'node:crypto':crypto,'@/lib/prisma':{prisma},'@/lib/withRecordLock':lock,'@/lib/hotelRules':rules,
  '@/lib/requirePartnerSession':{requireSessionPartnerId:async()=>{if(!signedIn)throw Error('owner required');}},
  '@/lib/tenant':{assertModuleAccess:async()=>{if(!enabled)throw Error('module disabled');},assertPartnerCanWrite:async()=>{}},
- '@/lib/partnerData':{getPartner:async()=>null}, '@/lib/businessRecords':{createBusinessRecord:async()=>{}}, '@/lib/sample-data/geo':{INDIAN_STATES:['Telangana']},
+ '@/lib/partnerData':{getPartner:async()=>({state:'Telangana',gstin:''})}, '@/lib/businessRecords':{createBusinessRecord:async()=>{}}, '@/lib/sample-data/geo':{INDIAN_STATES:['Telangana']},
 });
 const today=rules.hotelToday(),day=n=>new Date(Date.parse(today)+n*86400000).toISOString().slice(0,10);
 const roomInput={name:'101',roomType:'Standard',capacity:2,rateRupees:1000,taxRatePercent:0,propertyState:'Telangana',status:'Ready'};
