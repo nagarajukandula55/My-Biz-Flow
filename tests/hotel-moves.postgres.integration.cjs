@@ -23,7 +23,7 @@ test('Room moves preserve financial history and serialize availability safely',a
  await hotel.transitionHotelStay(partnerId,id,'check-in');
  await assert.rejects(hotel.moveHotelRoom(partnerId,id,a,{moveRoomId:d,moveReason:'Upgrade'}),/Ready/);
  const before=await hotel.getHotelStay(partnerId,id);
- const blocker=await hotel.reserveHotelStay(partnerId,{roomId:b,guest:'Other guest',guests:1,arrival,departure});
+ const blocker=await hotel.reserveHotelStay(partnerId,{roomId:b,guest:'Other guest',contact:'9999999999',guests:1,arrival,departure});
  await assert.rejects(hotel.moveHotelRoom(partnerId,id,a,{moveRoomId:b,moveReason:'Upgrade'}),/already reserved/);
  assert.equal((await hotel.getHotelStay(partnerId,id)).roomId,a);
  assert.equal((await hotel.listHotelRooms(partnerId)).find(room=>room.id===a).status,'Ready');
@@ -36,7 +36,7 @@ test('Room moves preserve financial history and serialize availability safely',a
  assert.equal((await hotel.listHotelRooms(partnerId)).find(room=>room.id===a).status,'Dirty');
 });
 test('Confirmed group room moves preserve group membership without dirtying unused room',async()=>{
- const create=name=>hotel.saveHotelRoom(partnerId,null,{name,capacity:2,status:'Ready',roomType:'Standard',rateRupees:1000});
+ const create=name=>hotel.saveHotelRoom(partnerId,null,{name,capacity:2,status:'Ready',roomType:'Standard',rateRupees:1000,taxRatePercent:0,propertyState:'Telangana'});
  const a=await create('Group move A'),b=await create('Group move B'),c=await create('Group move C');
  const arrival=rules.hotelToday(),departure=new Date(Date.parse(arrival)+86400000).toISOString().slice(0,10);
  const id=await hotel.reserveHotelGroup(partnerId,{roomId:a,additionalRoomIds:[b],guest:'Group move guest',contact:'9999999999',guests:1,arrival,departure});
