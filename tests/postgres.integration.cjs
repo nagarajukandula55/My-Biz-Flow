@@ -61,7 +61,7 @@ test('real inventory helpers serialize first receipts and roll back bucket trans
   '@/lib/materialLabel': { splitMaterialLabel: value => ({ code: String(value).split(' - ')[0], description: '' }) },
  });
  const read = load('src/lib/inventoryRead.ts', { '@/lib/businessRecords': records });
- const stock = load('src/lib/inventoryStock.ts', { '@/lib/inventoryRead': read, '@/lib/businessRecords': records, '@/lib/withRecordLock': lock });
+ const stock = load('src/lib/inventoryStock.ts', { '@/lib/inventoryRead': read, '@/lib/businessRecords': records, '@/lib/withRecordLock': lock, '@/lib/materialLabel': { splitMaterialLabel: value => ({ code: String(value).split(' - ')[0], description: '' }) } });
  const receive = () => stock.adjustStockQty(partnerId, 'MAT-TEST', 'MAT-TEST', 'Test warehouse', 5);
  await Promise.all([receive(), receive()]);
  assert.equal(await stock.getQtyOnHand(partnerId, 'MAT-TEST', 'Test warehouse'), 10);
@@ -117,7 +117,8 @@ test('POS invoice failure rolls back stock; concurrent sales cannot oversell', a
   '@/lib/sample-data/pos':load('src/lib/sample-data/pos.ts'),
   '@/lib/pos/posAuth':{requirePosStaffAction:async()=>({id:'staff',name:'Test',staffCode:'TEST',posAccountId:'account',role:'Manager'}),requirePosManager:staff=>{if(staff.role!=='Manager')throw new Error('Only a Manager can do this.');}},
   '@/lib/pos/posTill':{getOpenTillSession:async()=>({id:'till'})},'@/lib/withRecordLock':lock,
-  '@/lib/stockLots':{restoreSerializedUnits:async()=>{}},
+  '@/lib/stockLots':{assertSerializedUnitsAvailable:async()=>{},consumeSerializedUnits:async()=>{},restoreSerializedUnits:async()=>{}},
+  '@/lib/pos/posBillingReversal':{recordPosBillingReversal:async()=>{}},
   '@/lib/designer/numbering':{getNextNumber:async()=> 'TEST-INVOICE'},'@/lib/pos/stockPolicy':load('src/lib/pos/stockPolicy.ts'),
  });
  const input={lines:[{id:'line',sku:String(stock.id),productName:'Test',qty:4,unitPrice:10,taxRate:0,discount:0}],tenders:[{method:'Cash',amount:40}],locationId:'outlet',tillSessionId:'till'};
