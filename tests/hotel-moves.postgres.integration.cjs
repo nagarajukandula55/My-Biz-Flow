@@ -9,7 +9,7 @@ let authorized = true;
 const hotel = load('src/lib/hotel.ts', {'node:crypto':crypto,'@/lib/prisma':{prisma},'@/lib/withRecordLock':lock,'@/lib/hotelRules':rules,
   '@/lib/requirePartnerSession':{requireSessionPartnerId:async()=>{if (!authorized) throw Error('owner required');}},
   '@/lib/tenant':{assertModuleAccess:async()=>{},assertPartnerCanWrite:async()=>{}},
-  '@/lib/partnerData':{getPartner:async()=>null}, '@/lib/businessRecords':{createBusinessRecord:async()=>{}}, '@/lib/sample-data/geo':{INDIAN_STATES:['Telangana']},
+  '@/lib/partnerData':{getPartner:async()=>({state:'Telangana',gstin:''})}, '@/lib/businessRecords':{createBusinessRecord:async()=>({id:'hotel-invoice',invoiceNumber:'hotel-invoice'})}, '@/lib/sample-data/geo':{INDIAN_STATES:['Telangana']},
 });
 test('Room moves preserve financial history and serialize availability safely',async()=>{
  const create=(name,capacity=2,status='Ready')=>hotel.saveHotelRoom(partnerId,null,{name,capacity,status,roomType:'Standard',rateRupees:2500,taxRatePercent:0,propertyState:'Telangana'});
