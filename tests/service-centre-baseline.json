@@ -28,7 +28,7 @@
   "src/app/partner/[partnerId]/service-centre/payments/page.tsx": "e1e64ca1573e824caf9d609202eadc232767d8513260005cb73c5988076802aa",
   "src/app/partner/[partnerId]/service-centre/pna/actions.ts": "28ca938f3b76323e18b5c5fb315646e3e5cfa8f989a564ef7261fd75cc01f662",
   "src/app/partner/[partnerId]/service-centre/pna/page.tsx": "475236a093643ed20f6bca157c96b04a6ad5c57250e2127b61ca2b309f0ffee2",
-  "src/app/partner/[partnerId]/service-centre/pna/PnaClientTable.tsx": "da3f1234d048e25da16250e7098f7419a286acf9d9415691f015ba4021634d76",
+  "src/app/partner/[partnerId]/service-centre/pna/PnaClientTable.tsx": "e61e81400f1054af6b2cb19b5d06099c55a6a8e62696f01092f76e7cde5f88dd",
   "src/app/partner/[partnerId]/service-centre/referrals/page.tsx": "da79a62ee3b8b6b41eecd92fbf3ff8a1a3fea15ed48a508e82dd9f76c7cf8645",
   "src/app/partner/[partnerId]/service-centre/reports/page.tsx": "5d5051e9e68a9cf83c2e55adc30650a0265f2f9fc79c36f966e38a4475e5f9d3",
   "src/app/partner/[partnerId]/service-centre/solutions/page.tsx": "1e72d7e035ad00446f6096f25f0827cf7464e2eaf19574c09abb9ebcabc64421",
