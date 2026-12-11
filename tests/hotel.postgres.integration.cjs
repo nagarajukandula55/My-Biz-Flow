@@ -20,7 +20,7 @@ test('Hotel validates dates, scopes records, serializes reservations and retains
  assert.throws(()=>rules.hotelNights(today,today),/365/);
  const roomId=await hotel.saveHotelRoom(partnerId,null,roomInput);
  await assert.rejects(hotel.saveHotelRoom(partnerId,null,{...roomInput,name:'101 '}),/already exists/);
- const input={roomId,guest:'Test guest',guests:2,arrival:today,departure:day(1)};
+ const input={roomId,guest:'Test guest',contact:'9999999999',guests:2,arrival:today,departure:day(1)};
  await assert.rejects(hotel.reserveHotelStay(partnerId+'-foreign',input),/Room not found/);
  await assert.rejects(hotel.reserveHotelStay(partnerId,{...input,guests:3}),/capacity/);
  const results=await Promise.allSettled([hotel.reserveHotelStay(partnerId,input),hotel.reserveHotelStay(partnerId,input)]);
