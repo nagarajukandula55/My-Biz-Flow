@@ -15,7 +15,7 @@ test('Room moves preserve financial history and serialize availability safely',a
  const create=(name,capacity=2,status='Ready')=>hotel.saveHotelRoom(partnerId,null,{name,capacity,status,roomType:'Standard',rateRupees:2500,taxRatePercent:0,propertyState:'Telangana'});
  const a=await create('Move A'),b=await create('Move B'),c=await create('Small',1),d=await create('Dirty',2,'Dirty');
  const arrival=rules.hotelToday(),departure=new Date(Date.parse(arrival)+86400000).toISOString().slice(0,10);
- const id=await hotel.reserveHotelStay(partnerId,{roomId:a,guest:'Move guest',guests:2,arrival,departure});
+ const id=await hotel.reserveHotelStay(partnerId,{roomId:a,guest:'Move guest',contact:'9999999999',guests:2,arrival,departure});
  await hotel.splitHotelFolio(partnerId,id,{payerName:'Company',payerAmount:500});
  await hotel.postHotelFolio(partnerId,id,{kind:'Payment',paymentMethod:'Cash',payer:'Company',reference:'move-deposit',label:'Deposit',amount:200});
  await assert.rejects(hotel.moveHotelRoom(partnerId+'-foreign',id,a,{moveRoomId:b,moveReason:'Upgrade'}),/not found/);
@@ -39,7 +39,7 @@ test('Confirmed group room moves preserve group membership without dirtying unus
  const create=name=>hotel.saveHotelRoom(partnerId,null,{name,capacity:2,status:'Ready',roomType:'Standard',rateRupees:1000});
  const a=await create('Group move A'),b=await create('Group move B'),c=await create('Group move C');
  const arrival=rules.hotelToday(),departure=new Date(Date.parse(arrival)+86400000).toISOString().slice(0,10);
- const id=await hotel.reserveHotelGroup(partnerId,{roomId:a,additionalRoomIds:[b],guest:'Group move guest',guests:1,arrival,departure});
+ const id=await hotel.reserveHotelGroup(partnerId,{roomId:a,additionalRoomIds:[b],guest:'Group move guest',contact:'9999999999',guests:1,arrival,departure});
  const before=await hotel.getHotelStay(partnerId,id);
  authorized=false;await assert.rejects(hotel.moveHotelRoom(partnerId,id,a,{moveRoomId:c,moveReason:'Guest request'}),/owner/);authorized=true;
  await hotel.moveHotelRoom(partnerId,id,a,{moveRoomId:c,moveReason:'Guest request'});
