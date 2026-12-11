@@ -30,7 +30,7 @@
   "src/app/partner/[partnerId]/service-centre/pna/page.tsx": "475236a093643ed20f6bca157c96b04a6ad5c57250e2127b61ca2b309f0ffee2",
   "src/app/partner/[partnerId]/service-centre/pna/PnaClientTable.tsx": "e61e81400f1054af6b2cb19b5d06099c55a6a8e62696f01092f76e7cde5f88dd",
   "src/app/partner/[partnerId]/service-centre/referrals/page.tsx": "da79a62ee3b8b6b41eecd92fbf3ff8a1a3fea15ed48a508e82dd9f76c7cf8645",
-  "src/app/partner/[partnerId]/service-centre/reports/page.tsx": "5d5051e9e68a9cf83c2e55adc30650a0265f2f9fc79c36f966e38a4475e5f9d3",
+  "src/app/partner/[partnerId]/service-centre/reports/page.tsx": "4f5ce108c87b2af3d0d66d18bd689da9ed6554cbaa287b85d1458443d8e83fe1",
   "src/app/partner/[partnerId]/service-centre/solutions/page.tsx": "1e72d7e035ad00446f6096f25f0827cf7464e2eaf19574c09abb9ebcabc64421",
   "src/app/partner/[partnerId]/service-centre/solutions/SolutionsClientTable.tsx": "33ec25fd1b1f4e82e18972ef5270a02975451dee37410d8e3b7a37adef44cb35",
   "src/app/partner/[partnerId]/service-centre/solutions/SolutionsNewButton.tsx": "a96f94ec32dde5cac0185ce8e13503c23631f0a13c656d5f368fbe696abb1c9e",
