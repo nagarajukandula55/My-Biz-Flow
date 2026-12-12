@@ -48,7 +48,7 @@ export async function acceptSubscriptionPayment(paymentId: string, orderId?: str
     const networkReferrerPartnerId = dealerRelationship
       ? referringDealerRelationship?.dealerPartnerId ?? dealerRelationship.distributorPartnerId
       : null;
-    // Dealer-network rewards always enqueue the platform-controlled 5%
+    // Dealer-network rewards always enqueue the platform-controlled 10%
     // wallet credit. The general referral feature flag still controls
     // non-network partner/staff referrals.
     const referrer = !isFirstPayment || (!dealerRelationship && !env.walletCommissionEnabled())
@@ -65,7 +65,7 @@ export async function acceptSubscriptionPayment(paymentId: string, orderId?: str
     if (isFirstPayment) {
       if (dealerRelationship) {
         const subscriptionAmountPaise = accepted.amount * 100;
-        const rewardAmount = Math.round(subscriptionAmountPaise * 500 / 10000);
+        const rewardAmount = Math.round(subscriptionAmountPaise * 1000 / 10000);
         await tx.wholesaleReferralReward.updateMany({
           where: { partnerId: dealerRelationship.distributorPartnerId, referredCustomerId: dealerRelationship.wholesaleCustomerId, status: "Pending" },
           data: {
