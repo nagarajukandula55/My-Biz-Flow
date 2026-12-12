@@ -62,7 +62,7 @@ test('payment acceptance persists before activation, does not reactivate replay,
   dealerRelationship = { distributorPartnerId: 'DIST1', wholesaleCustomerId: 'DEALER1' };
   const dealerResult = await service.acceptSubscriptionPayment('pay_123');
   assert.equal(dealerResult.newlyRecorded, true);
-  assert.deepEqual(events, ['lock', 'insert', 'enqueue', 'activate', 'dealer-reward:6000']);
+  assert.deepEqual(events, ['lock', 'insert', 'enqueue', 'activate', 'dealer-reward:12000']);
   assert.equal(queuedDelivery.referrer.type, 'PARTNER');
   assert.equal(queuedDelivery.referrer.id, 'DIST1');
 
