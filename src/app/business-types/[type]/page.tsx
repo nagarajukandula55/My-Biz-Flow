@@ -10,7 +10,7 @@ export const dynamic="force-dynamic";
 registerPage({id:"platform.business-types.detail",moduleSlug:"platform",title:"Business package details",path:"/business-types/[type]",kind:"detail",superAdminOnly:false,customizableRegions:[],explanation:"Responsive public package details: actual workflows, feature areas, settings, reports, limitations and signup availability. Reads published catalog only; draft pricing is never shown.",sourceFile:"src/app/business-types/[type]/page.tsx"});
 export function generateMetadata({params}:{params:{type:string}}):Metadata {
   const o=getBusinessOffering(params.type);
-  return {title:o?`${o.title} features`:"Business package",description:o?.summary};
+  return {title:o?`${o.title} features`:"Business package",description:o?.summary,alternates:o?{canonical:`/business-types/${o.slug}`} : undefined};
 }
 export default async function BusinessTypePage({params,searchParams}:{params:{type:string};searchParams:{ref?:string}}){
   const o=getBusinessOffering(params.type); if(!o)notFound();
