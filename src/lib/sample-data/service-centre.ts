@@ -137,6 +137,17 @@ export function computeDisplayStatus(record: Row): { milestone: MilestoneStatus;
   return { milestone, label: MILESTONE_LABEL[milestone] };
 }
 
+/**
+ * Normalizes the legacy stored status for reporting/export only. Older
+ * records may retain the intake/hold label after their real lifecycle stage
+ * changes; records without lifecycle fields keep their legacy value for
+ * backward-compatible synthetic/imported rows.
+ */
+export function normalizeServiceCentreStatus(record: Row): Row {
+  const hasLifecycleEvidence = ["stage", "stageHistory", "onHold", "cancelledAt", "cancelled"].some((key) => key in record);
+  return hasLifecycleEvidence ? { ...record, status: computeDisplayStatus(record).label } : record;
+}
+
 export function mapStageToMilestone(stage: WorkorderStage, onHold?: boolean, cancelled?: boolean): MilestoneStatus {
   // Cancellation is a terminal side-branch recorded as `cancelledAt` on the
   // record rather than a WorkorderStage value (the four stages are the

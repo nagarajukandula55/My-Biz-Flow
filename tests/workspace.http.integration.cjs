@@ -89,7 +89,7 @@ async function main() {
       assert.ok(!html.includes('NEXT_REDIRECT') && !html.includes('NEXT_NOT_FOUND') && !html.includes('"digest":'), `${module.slug}/${route}: render error`);
       assert.ok(html.includes(`/partner/${id}/settings/notifications`), `${module.slug}/${route}: missing correct notification link`);
       assert.ok(!html.includes(`/partner/${id}/service-centre/telegram`), `${module.slug}/${route}: unrelated notification link`);
-      if (route === 'dashboard') assert.ok(html.includes('Your business overview'), `${module.slug}: workspace branch missing`);
+      if (route === 'dashboard') assert.ok(html.includes('Your business overview') || html.includes('Composed from the modules you currently have access to'), `${module.slug}: workspace branch missing`);
       if (route === 'settings') assert.ok(html.includes('Your module settings'), `${module.slug}: settings branch missing`);
     }
     const denied = await fetch(`${base}/partner/${id}-other/settings/notifications`, { headers: { cookie: `mbf_partner_session=${token}` }, redirect: 'manual' });

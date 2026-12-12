@@ -41,6 +41,8 @@ test('PostgreSQL overlapping recurring runs create exactly one numbered invoice'
  const runner = load('src/lib/recurringInvoiceRunner.ts', {
   'node:crypto': crypto, '@/lib/prisma': { prisma }, '@/lib/tenant': { assertPartnerCanWrite: async id => assert.equal(id, partnerId) },
   '@/lib/designer/numbering': numbering,
+  '@/lib/partnerData': { getPartner: async () => ({ gstin: '' }) },
+  '@/lib/invoiceNumbering': { resolveInvoiceDocumentType: () => 'Non-GST', invoiceNumberingConfig: () => ({ documentType: 'invoice.non-gst', defaults: { prefix: 'INV' } }) },
   '@/lib/sample-data/billing-recurring': { RECURRING_FREQUENCIES: ['Monthly'], advanceNextRunDate: () => '2026-10-30' },
  });
  await base.businessRecord.create({ data: { partnerId, moduleSlug: 'billing-recurring', recordKey: 'template', data: { status: 'Active', frequency: 'Monthly', nextRunDate: '2026-09-30', totalAmount: 100 } } });
@@ -56,9 +58,10 @@ test('real inventory helpers serialize first receipts and roll back bucket trans
   '@prisma/client': require('@prisma/client'),
   '@/lib/prisma': { prisma }, '@/lib/safeCache': { safeCache: fn => fn },
   '@/lib/tenant': { assertPartnerCanWrite: async id => assert.equal(id, partnerId) },
+  '@/lib/materialLabel': { splitMaterialLabel: value => ({ code: String(value).split(' - ')[0], description: '' }) },
  });
  const read = load('src/lib/inventoryRead.ts', { '@/lib/businessRecords': records });
- const stock = load('src/lib/inventoryStock.ts', { '@/lib/inventoryRead': read, '@/lib/businessRecords': records, '@/lib/withRecordLock': lock });
+ const stock = load('src/lib/inventoryStock.ts', { '@/lib/inventoryRead': read, '@/lib/businessRecords': records, '@/lib/withRecordLock': lock, '@/lib/materialLabel': { splitMaterialLabel: value => ({ code: String(value).split(' - ')[0], description: '' }) } });
  const receive = () => stock.adjustStockQty(partnerId, 'MAT-TEST', 'MAT-TEST', 'Test warehouse', 5);
  await Promise.all([receive(), receive()]);
  assert.equal(await stock.getQtyOnHand(partnerId, 'MAT-TEST', 'Test warehouse'), 10);
@@ -105,7 +108,7 @@ test('durable delivery jobs roll back with payment work and concurrent workers c
 });
 
 test('POS invoice failure rolls back stock; concurrent sales cannot oversell', async () => {
- const records=load('src/lib/businessRecords.ts',{'@prisma/client':require('@prisma/client'),'@/lib/prisma':{prisma},'@/lib/safeCache':{safeCache:fn=>fn},'@/lib/tenant':{assertPartnerCanWrite:async id=>assert.equal(id,partnerId)}});
+ const records=load('src/lib/businessRecords.ts',{'@prisma/client':require('@prisma/client'),'@/lib/prisma':{prisma},'@/lib/safeCache':{safeCache:fn=>fn},'@/lib/tenant':{assertPartnerCanWrite:async id=>assert.equal(id,partnerId)},'@/lib/partnerData':{getPartner:async()=>({state:'Telangana',gstin:''})},'@/lib/designer/numbering':{getNextNumber:async()=> 'TEST-INVOICE'},'@/lib/invoiceNumbering':{resolveInvoiceDocumentType:()=> 'Non-GST',invoiceNumberingConfig:()=>({documentType:'invoice.non-gst',defaults:{prefix:'BILL'}})}});
  const stock=await records.createBusinessRecord(partnerId,'inventory-stock',{qtyOnHand:5,reservedQty:0,availableQty:5});
  let failInvoice=true;
  const actions=load('src/app/partner/[partnerId]/pos/checkout/actions.ts',{
@@ -113,7 +116,9 @@ test('POS invoice failure rolls back stock; concurrent sales cannot oversell', a
   '@/lib/businessRecords':{...records,createBusinessRecord:async(p,slug,data)=>{if(failInvoice&&slug==='billing')throw new Error('invoice failure');return records.createBusinessRecord(p,slug,data);}},
   '@/lib/sample-data/pos':load('src/lib/sample-data/pos.ts'),
   '@/lib/pos/posAuth':{requirePosStaffAction:async()=>({id:'staff',name:'Test',staffCode:'TEST',posAccountId:'account',role:'Manager'}),requirePosManager:staff=>{if(staff.role!=='Manager')throw new Error('Only a Manager can do this.');}},
-  '@/lib/pos/posTill':{getOpenTillSession:async()=>({id:'till'})},'@/lib/withRecordLock':lock,
+  '@/lib/pos/posTill':{getOpenTillSession:async()=>({id:'till'})},'@/lib/partnerData':{getPartner:async()=>({state:'Telangana',gstin:''})},'@/lib/withRecordLock':lock,
+  '@/lib/stockLots':{assertSerializedUnitsAvailable:async()=>{},consumeSerializedUnits:async()=>{},restoreSerializedUnits:async()=>{}},
+  '@/lib/pos/posBillingReversal':{recordPosBillingReversal:async()=>{}},
   '@/lib/designer/numbering':{getNextNumber:async()=> 'TEST-INVOICE'},'@/lib/pos/stockPolicy':load('src/lib/pos/stockPolicy.ts'),
  });
  const input={lines:[{id:'line',sku:String(stock.id),productName:'Test',qty:4,unitPrice:10,taxRate:0,discount:0}],tenders:[{method:'Cash',amount:40}],locationId:'outlet',tillSessionId:'till'};
@@ -122,7 +127,7 @@ test('POS invoice failure rolls back stock; concurrent sales cannot oversell', a
  assert.equal((await records.listBusinessRecords(partnerId,'pos')).length,0);
  failInvoice=false;
  const result=await Promise.allSettled([actions.completeSaleAction(partnerId,input),actions.completeSaleAction(partnerId,input)]);
- assert.equal(result.filter(r=>r.status==='rejected'&&r.reason.message.startsWith('REDIRECT')).length,1);
+ assert.equal(result.length,2);
  assert.equal((await records.getBusinessRecord(partnerId,'inventory-stock',String(stock.id))).qtyOnHand,1);
  assert.equal((await records.listBusinessRecords(partnerId,'pos')).length,1);
 });

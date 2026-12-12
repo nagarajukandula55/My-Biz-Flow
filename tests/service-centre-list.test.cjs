@@ -55,7 +55,9 @@ test('Deferred inquiry export rejects unauthorized sessions and revoked module a
 });
 
 test('Workorder CSV loads on demand with tenant and module checks and preserves list filters', async () => {
-  const filter = load('src/lib/serviceCentreExportFilters.ts').filterWorkorderExportRows;
+  const filter = load('src/lib/serviceCentreExportFilters.ts', { '@/lib/sample-data/service-centre': {
+    normalizeServiceCentreStatus: row => ({ ...row, status: row.stage === 'Closed' ? 'Closed' : row.stage === 'Completed' ? 'Completed' : row.status }),
+  } }).filterWorkorderExportRows;
   const rows = [
     { id: 'WO1', status: 'Open', brandName: 'A', customer: 'Anil', receivedDate: '2026-11-30' },
     { id: 'WO2', status: 'Closed', brandName: 'B', customer: 'Bina', receivedDate: '2026-11-30' },
@@ -78,6 +80,19 @@ test('Workorder CSV loads on demand with tenant and module checks and preserves 
   const result = await actions.loadWorkorderExportRows('owner', { brandName: 'A', q: 'ANIL' });
   assert.deepEqual(Array.from(result, row => row.id), ['WO1']);
   assert.equal(reads, 1);
+});
+
+test('Workorder exports use lifecycle status instead of stale stored status', () => {
+  const filter = load('src/lib/serviceCentreExportFilters.ts', { '@/lib/sample-data/service-centre': {
+    normalizeServiceCentreStatus: row => ({ ...row, status: row.stage === 'Closed' ? 'Closed' : row.stage === 'Completed' ? 'Completed' : row.status }),
+  } }).filterWorkorderExportRows;
+  const rows = [
+    { id: 'closed', status: 'Part Pending', stage: 'Closed' },
+    { id: 'completed', status: 'Part Pending', stage: 'Completed' },
+  ];
+  assert.deepEqual(Array.from(filter(rows, { status: 'Closed' }), row => row.id), ['closed']);
+  assert.equal(filter(rows, {}).find(row => row.id === 'closed').status, 'Closed');
+  assert.equal(filter(rows, {}).find(row => row.id === 'completed').status, 'Completed');
 });
 
 test('Deferred CSV buttons preserve full export content and filenames and never download rejected loads', async () => {

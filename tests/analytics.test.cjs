@@ -20,6 +20,7 @@ test('analytics page denies staff and performs no disabled module report queries
  const page=load('src/app/partner/[partnerId]/analytics/page.tsx', {
   'react/jsx-runtime': { jsx:()=>null, jsxs:()=>null }, 'next/navigation': { redirect:()=>{throw new Error('redirect');} },
   'next/link': { default: ()=>null },
+  '@/components/NoPrefetchLink': { default: ()=>null, NoPrefetchLink: ()=>null },
   '@/components/AppShell': {}, '@/components/DashboardWidget': {}, '@/components/charts': {}, '@/components/charts/ComboTrendCard': {},
   '@/components/ModuleWorkspace': {}, '@/lib/telecalling/analyticsData': { getTelecallingAnalyticsSummary: empty },
   '@/lib/fieldForce/reportsData': { getFieldForceReport: empty },

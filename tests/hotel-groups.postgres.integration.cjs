@@ -4,17 +4,18 @@ if (process.env.MBF_ISOLATED_TEST !== '1' || !['postgresql://ci:ci@127.0.0.1:554
 const { PrismaClient } = require('@prisma/client'), base = new PrismaClient();
 const db = load('src/lib/databaseTransaction.ts', {'node:async_hooks':require('node:async_hooks'),'@/lib/databaseClientContext':load('src/lib/databaseClientContext.ts')});
 const prisma = db.transactionAwareClient(base), lock = load('src/lib/withRecordLock.ts', {'@/lib/prisma':{prisma},'@/lib/databaseTransaction':db});
-const rules = load('src/lib/hotelRules.ts'), partnerId = 'hotel-group-' + crypto.randomUUID();
+const rules = load('src/lib/hotelRules.ts', {'@/lib/sample-data/geo':{INDIAN_STATES:['Telangana']}}), partnerId = 'hotel-group-' + crypto.randomUUID();
 let authorized = true;
 const hotel = load('src/lib/hotel.ts', {'node:crypto':crypto,'@/lib/prisma':{prisma},'@/lib/withRecordLock':lock,'@/lib/hotelRules':rules,
   '@/lib/requirePartnerSession':{requireSessionPartnerId:async()=>{if (!authorized) throw Error('owner required');}},
   '@/lib/tenant':{assertModuleAccess:async()=>{},assertPartnerCanWrite:async()=>{}},
+  '@/lib/partnerData':{getPartner:async()=>({state:'Telangana',gstin:''})}, '@/lib/businessRecords':{createBusinessRecord:async()=>({id:'hotel-invoice',invoiceNumber:'hotel-invoice'})}, '@/lib/sample-data/geo':{INDIAN_STATES:['Telangana']},
 });
 test('Hotel group booking is atomic, tenant isolated and keeps independent room folios', async()=>{
-  const room = name => hotel.saveHotelRoom(partnerId,null,{name,roomType:'Standard',capacity:2,rateRupees:1000,status:'Ready'});
+  const room = name => hotel.saveHotelRoom(partnerId,null,{name,roomType:'Standard',capacity:2,rateRupees:1000,taxRatePercent:0,propertyState:'Telangana',status:'Ready'});
   const a = await room('A'), b = await room('B'), c = await room('C');
   const arrival = rules.hotelToday(), departure = new Date(Date.parse(arrival)+86400000).toISOString().slice(0,10);
-  const values = {roomId:a,additionalRoomIds:[b],arrival,departure,guest:'Group lead',guests:2};
+  const values = {roomId:a,additionalRoomIds:[b],arrival,departure,guest:'Group lead',contact:'9999999999',guests:2};
   authorized=false;await assert.rejects(hotel.reserveHotelGroup(partnerId,values),/owner/);authorized=true;
   await assert.rejects(hotel.reserveHotelGroup(partnerId,{...values,additionalRoomIds:[a]}),/different rooms/);
   await assert.rejects(hotel.reserveHotelGroup(partnerId,{...values,additionalRoomIds:['foreign-room']}),/not found/);
@@ -38,9 +39,9 @@ test('Hotel group booking is atomic, tenant isolated and keeps independent room 
   assert.equal((await hotel.listHotelStays(partnerId)).stays.length,3,'Retry cannot duplicate existing group');
 });
 test('Split folios isolate payer payments and refunds and lock allocations after first entry',async()=>{
-  const roomId=await hotel.saveHotelRoom(partnerId,null,{name:'Split',roomType:'Standard',capacity:2,rateRupees:1000,status:'Ready'});
+  const roomId=await hotel.saveHotelRoom(partnerId,null,{name:'Split',roomType:'Standard',capacity:2,rateRupees:1000,taxRatePercent:0,propertyState:'Telangana',status:'Ready'});
   const arrival=rules.hotelToday(),departure=new Date(Date.parse(arrival)+2*86400000).toISOString().slice(0,10);
-  const id=await hotel.reserveHotelStay(partnerId,{roomId,arrival,departure,guest:'Split guest',guests:1});
+  const id=await hotel.reserveHotelStay(partnerId,{roomId,arrival,departure,guest:'Split guest',contact:'9999999999',guests:1});
   await assert.rejects(hotel.splitHotelFolio(partnerId+'-foreign',id,{payerName:'Company',payerAmount:700}),/not found/);
   await assert.rejects(hotel.splitHotelFolio(partnerId,id,{payerName:'Guest',payerAmount:700}),/separate payer/);
   await assert.rejects(hotel.splitHotelFolio(partnerId,id,{payerName:'Company',payerAmount:2001}),/exceed/);
@@ -64,7 +65,7 @@ test('Split folios isolate payer payments and refunds and lock allocations after
   await hotel.transitionHotelStay(partnerId,id,'check-out');
   await assert.rejects(hotel.splitHotelFolio(partnerId,id,{payerName:'Company',payerAmount:700}),/closed/);
   const futureArrival=new Date(Date.parse(arrival)+3*86400000).toISOString().slice(0,10),futureDeparture=new Date(Date.parse(arrival)+5*86400000).toISOString().slice(0,10);
-  const future=await hotel.reserveHotelStay(partnerId,{roomId,arrival:futureArrival,departure:futureDeparture,guest:'Later guest',guests:1});
+  const future=await hotel.reserveHotelStay(partnerId,{roomId,arrival:futureArrival,departure:futureDeparture,guest:'Later guest',contact:'9999999999',guests:1});
   await hotel.splitHotelFolio(partnerId,future,{payerName:'Company',payerAmount:1500});
   await assert.rejects(hotel.rescheduleHotelStay(partnerId,future,futureArrival,new Date(Date.parse(futureArrival)+86400000).toISOString().slice(0,10)),/allocation/);
   await hotel.postHotelFolio(partnerId,future,{kind:'Payment',paymentMethod:'Cash',reference:'future-payment',label:'Company deposit',amount:100,payer:'Company'});
