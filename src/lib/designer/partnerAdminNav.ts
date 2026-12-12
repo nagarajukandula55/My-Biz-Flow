@@ -28,6 +28,7 @@ export async function buildPartnerAdminNavGroups(partnerId: string): Promise<Par
       { key: "dashboard", label: "Dashboard", dot: "neutral", href: "dashboard" },
       { key: "analytics", label: "Analytics", dot: "neutral", href: "analytics" },
       { key: "wallet", label: "Wallet", dot: "neutral", href: "wallet" },
+      { key: "referrals", label: "Referrals", dot: "teal", href: "referrals" },
     ],
   };
   // Numbering folded into Settings as a tab (Business Profile / Bank
