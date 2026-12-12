@@ -4407,6 +4407,17 @@
     "sourceFile": "src/app/partner/[partnerId]/profile/page.tsx"
   },
   {
+    "id": "platform.referrals",
+    "moduleSlug": "platform",
+    "title": "Referrals",
+    "path": "/partner/[partnerId]/referrals",
+    "kind": "dashboard",
+    "superAdminOnly": false,
+    "customizableRegions": [],
+    "explanation": "Standalone partner referral page visible in the main navigation. Shows the signed-in partner's referral code/link and referred accounts. Referral links open the public signup picker with the ref value preserved through business-type selection and signup.",
+    "sourceFile": "src/app/partner/[partnerId]/referrals/page.tsx"
+  },
+  {
     "id": "platform.wallet",
     "moduleSlug": "platform",
     "title": "Wallet",
