@@ -13,6 +13,40 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+
+
+const ORGANIZATION_SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "My Biz Flow",
+      url: SITE_URL,
+      logo: `${SITE_URL}/logo-mark.png`,
+      email: "support@mybizflow.in",
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "My Biz Flow",
+      url: SITE_URL,
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      inLanguage: "en-IN",
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${SITE_URL}/#software`,
+      name: "My Biz Flow",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      url: SITE_URL,
+      description: "Modular business management software for Indian businesses, with configurable POS, inventory, service-centre, billing, GST and operational workflows.",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
+};
+
 export const metadata: Metadata = {
   // icon.tsx / apple-icon.tsx (App Router file conventions) already inject
   // the matching <link> tags automatically; this explicit block is kept in
@@ -43,6 +77,9 @@ export const metadata: Metadata = {
     "business management software for SMBs India",
   ],
   applicationName: "My Biz Flow",
+  category: "business",
+  creator: "My Biz Flow",
+  publisher: "My Biz Flow",
   openGraph: {
     type: "website",
     url: SITE_URL,
@@ -75,6 +112,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${mbfDisplay.variable} ${mbfSans.variable} ${mbfMono.variable}`}>
       <head>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_SCHEMA) }} />
         {/* Applies a saved light/dark choice (see ThemeToggle) before first
             paint, so there's no flash of the wrong theme on load. */}
         <script
