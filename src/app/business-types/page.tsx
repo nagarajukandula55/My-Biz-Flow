@@ -4,7 +4,7 @@ import { PublicHeader } from "@/components/PublicHeader";
 import { BUSINESS_OFFERINGS } from "@/lib/businessOfferings";
 import { registerPage } from "@/lib/designer/registry";
 
-export const metadata: Metadata={title:"Business types and features",description:"Explore workflows, features and availability for each My Biz Flow business package."};
+export const metadata: Metadata={title:"Business types and features",description:"Explore workflows, features and availability for each My Biz Flow business package.",alternates:{canonical:"/business-types"}};
 registerPage({id:"platform.business-types",moduleSlug:"platform",title:"Business types",path:"/business-types",kind:"list",superAdminOnly:false,customizableRegions:[],explanation:"Public directory of business packages with detailed scope pages. Accounting and GST share one package. Roadmap features are not presented as available.",sourceFile:"src/app/business-types/page.tsx"});
 
 export default function BusinessTypesPage(){
