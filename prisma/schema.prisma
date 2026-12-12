@@ -2136,7 +2136,7 @@ model WholesaleReferralReward {
   referred           WholesaleCustomer @relation("WholesaleReferralReferred", fields: [referredCustomerId], references: [id], onDelete: Restrict)
   qualifyingOrderId  String?
   qualifyingSubscriptionPaymentId String?
-  rewardPercentBps   Int      @default(500)
+  rewardPercentBps   Int      @default(1000)
   qualifyingSubscriptionAmount Int?
   rewardAmount       Int      @default(0) // computed from first captured plan payment
   status             String   @default("Pending") // Pending | Qualified | Approved | Paid | Rejected
