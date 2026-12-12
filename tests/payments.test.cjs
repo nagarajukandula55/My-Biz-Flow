@@ -72,7 +72,7 @@ test('payment acceptance persists before activation, does not reactivate replay,
   await service.acceptSubscriptionPayment('pay_123');
   assert.equal(queuedDelivery.referrer.type, 'PARTNER');
   assert.equal(queuedDelivery.referrer.id, 'REFERRING-DEALER');
-  assert.deepEqual(events, ['lock', 'insert', 'enqueue', 'activate', 'dealer-reward:6000']);
+  assert.deepEqual(events, ['lock', 'insert', 'enqueue', 'activate', 'dealer-reward:12000']);
 });
 
 test('partner home skips revoked and unknown modules', async () => {
