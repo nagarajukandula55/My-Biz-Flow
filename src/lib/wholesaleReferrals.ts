@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getPartnerType } from "@/lib/designer/partnerTypesData";
 import { getPlan } from "@/lib/plansData";
 
-export const DEALER_REFERRAL_PERCENT_BPS = 500;
+export const DEALER_REFERRAL_PERCENT_BPS = 1000;
 
 export async function getWholesaleReferralProgram(partnerId: string) {
   return prisma.wholesaleReferralProgram.findUnique({ where: { partnerId } });
