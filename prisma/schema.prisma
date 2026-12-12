@@ -2098,7 +2098,7 @@ model WholesaleReferralProgram {
   partnerId           String   @unique
   enabled             Boolean  @default(false)
   rewardAmount        Int      @default(0) // legacy fixed value; new rewards use rewardPercentBps
-  rewardPercentBps    Int      @default(500) // 500 = 5% of first captured subscription payment
+  rewardPercentBps    Int      @default(1000) // 1000 = 10% of first captured subscription payment
   dealerPartnerTypeId String?
   updatedAt           DateTime @updatedAt
 
