@@ -72,7 +72,7 @@ export async function acceptSubscriptionPayment(paymentId: string, orderId?: str
             status: "Qualified",
             qualifyingSubscriptionPaymentId: paymentId,
             qualifyingSubscriptionAmount: subscriptionAmountPaise,
-            rewardPercentBps: 500,
+            rewardPercentBps: 1000,
             rewardAmount,
             qualifiedAt: capturedAt,
           },
