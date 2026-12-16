@@ -14,7 +14,7 @@ registerPage({
   superAdminOnly: false,
   customizableRegions: [],
   explanation:
-    "Public plan selection creates the business account first, carries the selected plan into the partner subscription, and then uses the existing verified Razorpay checkout.",
+    "Public plan selection creates the business account first, carries the selected plan into the partner subscription, and then uses the ANy Pay wallet checkout.",
   sourceFile: "src/app/subscribe/[planId]/page.tsx",
 });
 

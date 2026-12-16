@@ -19,7 +19,7 @@ import {
   cycleLabel,
 } from "@/lib/subscriptionData";
 import { chooseSubscriptionAction } from "./actions";
-import { RazorpayCheckoutButton } from "@/components/RazorpayCheckoutButton";
+import { AnyPayPurchaseButton } from "@/components/AnyPayPurchaseButton";
 import { NoticeCard } from "@/components/NoticeCard";
 import { env } from "@/lib/env";
 // Real per-tier feature bullets (verbatim from AN-CRM's own plan
@@ -40,7 +40,7 @@ registerPage({
   superAdminOnly: false,
   customizableRegions: [],
   explanation:
-    "Partner-facing subscription page: Partner Type, real trial countdown, and — once the Partner Type bundles Plans — a plan + billing cycle picker with real computed pricing (src/lib/subscriptionData.ts). There is still no payment gateway wired up, so choosing a plan moves the partner to \"PastDue\" (payment pending offline) rather than pretending a charge happened; a Super Admin confirms payment from /admin/subscribers.",
+    "Partner-facing subscription page: Partner Type, real trial countdown, and — once the Partner Type bundles Plans — a plan + billing cycle picker with real computed pricing (src/lib/subscriptionData.ts). Choose a plan and pay from your ANy Pay wallet."PastDue\" (payment pending offline) rather than pretending a charge happened; a Super Admin confirms payment from /admin/subscribers.",
   sourceFile: "src/app/partner/[partnerId]/admin/subscription/page.tsx",
 });
 
@@ -55,7 +55,7 @@ export default async function PartnerSubscriptionPage({ params }: { params: { pa
   const bundledPlans = allPlans.filter((p) => partnerType?.planIds.includes(p.id));
   const offer = partner.offerId ? await getOffer(partner.offerId) : undefined;
   const action = chooseSubscriptionAction.bind(null, partner.id);
-  const due = partner.subscriptionStatus === "PastDue" ? await computePartnerDueAmount(partner) : undefined;
+  const due = ["PastDue", "Active"].includes(partner.subscriptionStatus) ? await computePartnerDueAmount(partner) : undefined;
 
   const statusVariant =
     subState.status === "Active" ? "success" : subState.status === "Trial" ? "warning" : subState.status === "Trial Expired" || subState.status === "PastDue" ? "danger" : "neutral";
@@ -112,6 +112,7 @@ export default async function PartnerSubscriptionPage({ params }: { params: { pa
               {cycleLabel(partner.billingCycle)}
               {offer ? ` — offer "${offer.name}" applied` : ""}
             </NoticeCard>
+            {due && <div className="mt-4"><AnyPayPurchaseButton partnerId={partner.id} amount={due.amount} renewal /></div>}
           </div>
         )}
 
@@ -132,15 +133,7 @@ export default async function PartnerSubscriptionPage({ params }: { params: { pa
             )}
             <div className="mt-4 flex flex-wrap items-center gap-3">
               {due ? (
-                <RazorpayCheckoutButton
-                  partnerId={partner.id}
-                  partnerName={partner.businessName}
-                  partnerEmail={partner.businessEmail}
-                  partnerContact={partner.businessContact}
-                  amount={due.amount}
-                  publicKeyId={env.razorpayPublicKeyId()}
-                  billedByName={PLATFORM_BILLING_HEADER}
-                />
+                <AnyPayPurchaseButton partnerId={partner.id} amount={due.amount} />
               ) : (
                 <p className="text-xs text-text-muted">Could not compute an amount due — contact us to complete payment.</p>
               )}

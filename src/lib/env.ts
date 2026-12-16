@@ -87,14 +87,6 @@ export const env = {
    * Both default OFF — explicit opt-in once you're ready for that phase. */
   walletCommissionEnabled: () => process.env.FEATURE_WALLET_COMMISSION === "true",
   walletWithdrawalEnabled: () => process.env.FEATURE_WALLET_WITHDRAWAL === "true",
-  /** Payment gateway — optional until a Super Admin/the business owner adds real Razorpay keys
-   * (Vercel env vars). Unset returns undefined rather than throwing, so the rest of the app keeps
-   * working before the gateway is configured; only the actual checkout/verify calls need it. */
-  razorpayKeyId: () => process.env.RAZORPAY_KEY_ID,
-  razorpayKeySecret: () => process.env.RAZORPAY_KEY_SECRET,
-  razorpayWebhookSecret: () => process.env.RAZORPAY_WEBHOOK_SECRET,
-  /** Public key id, exposed to the browser for the Razorpay Checkout widget — same value as RAZORPAY_KEY_ID. */
-  razorpayPublicKeyId: () => process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
   /** Optional bearer secret Vercel Cron (or the GitHub Actions workflow that has
    * replaced it — see .github/workflows/cron.yml) sends as `Authorization: Bearer <value>`.
    * Unset means the route runs unauthenticated, e.g. in local dev. */

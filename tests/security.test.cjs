@@ -55,14 +55,14 @@ test('staff mutations reject suspended, missing and cross-partner staff', async 
 test('Field Force sessions are signed and booking payments require bound captured orders', () => {
   const customerAuth = fs.readFileSync('src/lib/fieldForce/customerAuth.ts', 'utf8');
   const providerAuth = fs.readFileSync('src/lib/fieldForce/providerAuth.ts', 'utf8');
-  const payments = fs.readFileSync('src/lib/fieldForce/payments.ts', 'utf8');
+  const payments = fs.readFileSync('src/lib/anyPayBooking.ts', 'utf8');
   const otp = fs.readFileSync('src/lib/whatsappOtp.ts', 'utf8');
   assert.match(customerAuth, /verifyCustomerSessionToken/);
   assert.match(providerAuth, /verifyProviderSessionToken/);
-  assert.match(payments, /requireBookingPaymentAccess/);
-  assert.match(payments, /fetchPaymentAndOrder/);
-  assert.match(payments, /Payment order does not belong to this booking/);
-  assert.match(payments, /order\.notes\?\.bookingId !== bookingId/);
+  assert.match(payments, /getCurrentCustomer/);
+  assert.match(payments, /booking.customerId/);
+  assert.match(payments, /status.status !== "PAID"/);
+  assert.match(payments, /intent.amount/);
   assert.match(otp, /OTP_MAX_ATTEMPTS = 5/);
   assert.match(otp, /codeHash: hashOtp\(code\)/);
 });

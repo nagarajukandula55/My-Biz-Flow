@@ -10,6 +10,7 @@ export type PaymentDelivery = {
   partnerId: string;
   razorpayPaymentId: string;
   amount: number;
+  accountingRecorded?: boolean;
   planName: string;
   billingCycle: string;
   capturedAt: string;
@@ -19,7 +20,7 @@ export type PaymentDelivery = {
 export type DeliveryJob = { payment: PaymentDelivery; channel: DeliveryChannel; status: string; attempts: number; lease?: string; startedAt?: string; completedAt?: string };
 
 export async function enqueuePaymentDelivery(tx: Prisma.TransactionClient, payment: PaymentDelivery) {
-  const channels: DeliveryChannel[] = ["accounting", "email", "telegram"];
+  const channels: DeliveryChannel[] = payment.accountingRecorded ? ["email", "telegram"] : ["accounting", "email", "telegram"];
   // Only queued when there's an actual commission to pay — avoids a
   // permanently-"Review" job for every organic (non-referred) or renewal
   // payment, which would otherwise need manual triage for no reason.

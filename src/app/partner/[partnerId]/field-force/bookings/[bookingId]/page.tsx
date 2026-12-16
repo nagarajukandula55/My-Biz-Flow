@@ -4,7 +4,6 @@ import { registerPage } from "@/lib/designer/registry";
 import { getBooking } from "@/lib/fieldForce/bookingsData";
 import { listProviders } from "@/lib/fieldForce/providersData";
 import { getPartner } from "@/lib/partnerData";
-import { env } from "@/lib/env";
 import { updateBookingStatusAction, assignProviderAction, rateBookingAction, setFinalPriceAction } from "@/lib/fieldForce/actions";
 import { BookingDetailClient } from "./BookingDetailClient";
 
@@ -17,7 +16,7 @@ registerPage({
   superAdminOnly: false,
   customizableRegions: [],
   explanation:
-    "One Booking's full lifecycle in one place: customer/address/service details, dispatch (find & assign an eligible provider via findEligibleProviders), status timeline, final-price settlement, Razorpay payment collection (using the platform commission split — see commission.ts), and post-completion rating capture. Real data — Prisma-backed (Booking table + its relations).",
+    "One Booking's full lifecycle in one place: customer/address/service details, dispatch (find & assign an eligible provider via findEligibleProviders), status timeline, final-price settlement, ANy Pay payment collection (using the platform commission split — see commission.ts), and post-completion rating capture. Real data — Prisma-backed (Booking table + its relations).",
   sourceFile: "src/app/partner/[partnerId]/field-force/bookings/[bookingId]/page.tsx",
 });
 
@@ -66,7 +65,6 @@ export default async function BookingDetailPage({ params }: { params: { partnerI
           closedAt: booking.closedAt ? booking.closedAt.toISOString() : null,
         }}
         providers={providers}
-        publicKeyId={env.razorpayPublicKeyId()}
         partnerName={partner?.businessName ?? ""}
         partnerEmail={partner?.businessEmail ?? ""}
         partnerContact={partner?.businessContact ?? ""}

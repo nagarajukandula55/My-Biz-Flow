@@ -7,7 +7,6 @@ import { sendPartnerTelegramAlert } from "@/lib/telegram";
 import { paymentReceivedMessage } from "@/lib/telegramTemplates";
 import { cycleLabel } from "@/lib/subscriptionData";
 import { logError } from "@/lib/errorLog";
-import type { acceptSubscriptionPayment } from "@/lib/acceptSubscriptionPayment";
 import { notifyAdmins } from "@/lib/platformSettings";
 
 export async function sendPaymentDelivery(job: DeliveryJob): Promise<boolean> {
@@ -34,7 +33,7 @@ export async function sendPaymentDelivery(job: DeliveryJob): Promise<boolean> {
   return false;
 }
 
-export async function deliverSubscriptionPaymentReceipt(payment: Awaited<ReturnType<typeof acceptSubscriptionPayment>>) {
+export async function deliverSubscriptionPaymentReceipt(payment: { newlyRecorded: boolean; partnerId: string; amount: number; planName: string; razorpayPaymentId: string }) {
   if (!payment.newlyRecorded) return;
   try {
     for (let i = 0; i < 3; i++) if (!await processPaymentDelivery(sendPaymentDelivery, payment.razorpayPaymentId)) break;
