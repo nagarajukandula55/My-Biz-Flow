@@ -77,3 +77,15 @@ test("unconfirmed or mismatched accounting responses never activate a plan", asy
   assert.match(source, /FOR UPDATE/);
   assert.match(source, /walletOwnerId: partnerId/);
 });
+
+test("top-up checkout accepts only trusted signed paths and explains configuration errors", () => {
+  const { walletCheckoutUrl, topUpServiceError } = load("src/lib/anyPayCheckoutUrl.ts");
+  const sales = new URL("https://accounting.vercel.app/api/external/sales");
+  const token = "a".repeat(43), id = "test-id";
+  const url = "https://accounts.angroup.in/wallet-top-up/" + id + "/" + token;
+  assert.equal(walletCheckoutUrl(url, id, sales), url);
+  assert.equal(walletCheckoutUrl(url.replace("accounts.angroup.in", "evil.example"), id, sales), undefined);
+  assert.equal(walletCheckoutUrl(url, "another-id", sales), undefined);
+  assert.match(topUpServiceError(403, "Wallet top-ups for subscriptions are disabled."), /disabled/);
+  assert.match(topUpServiceError(409, "ANy Pay merchant UPI is not configured."), /UPI/);
+});
