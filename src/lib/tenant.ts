@@ -76,6 +76,13 @@ export function isTrialExpired(partner: { subscriptionStatus: string; trialEndAt
 export async function assertPartnerCanWrite(partnerId: string): Promise<void> {
   const { getPartner } = await import("@/lib/partnerData");
   const partner = await getPartner(partnerId);
+  if (partner?.subscriptionStatus === "Active") {
+    const { getAnyPayPeriod } = await import("@/lib/anyPayPeriod");
+    const period = await getAnyPayPeriod(partnerId);
+    if (period && period.planId === partner.planId && Date.parse(period.periodEnd) <= Date.now()) {
+      throw new TrialExpiredError("Your subscription has expired. Renew from Subscription to continue making changes.");
+    }
+  }
   if (partner && isTrialExpired(partner)) {
     throw new TrialExpiredError(
       "Your free trial has ended. You can still view all your existing data, but adding or changing records is locked until you choose a plan."

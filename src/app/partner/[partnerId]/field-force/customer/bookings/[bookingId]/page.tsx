@@ -3,7 +3,6 @@ import { registerPage } from "@/lib/designer/registry";
 import { getCurrentCustomer } from "@/lib/fieldForce/customerAuth";
 import { getBooking } from "@/lib/fieldForce/bookingsData";
 import { rateCustomerBookingAction } from "@/lib/fieldForce/actions";
-import { env } from "@/lib/env";
 import { getLocaleFromCookie } from "@/lib/i18n/cookie";
 import { isRtl } from "@/lib/i18n/locales";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -18,7 +17,7 @@ registerPage({
   superAdminOnly: false,
   customizableRegions: [],
   explanation:
-    "A Customer's view of their own booking — the assigned Provider's contact details only render once the booking is confirmed or later. Also where the Customer pays (Razorpay, using the platform commission settlement) and rates a completed job themselves — no ops involvement needed for the standalone app.",
+    "A Customer's view of their own booking — the assigned Provider's contact details only render once the booking is confirmed or later. Also where the Customer pays (ANy Pay, using the platform commission settlement) and rates a completed job themselves — no ops involvement needed for the standalone app.",
   sourceFile: "src/app/partner/[partnerId]/field-force/customer/bookings/[bookingId]/page.tsx",
 });
 
@@ -58,7 +57,6 @@ export default async function CustomerBookingDetailPage({ params }: { params: { 
           ratingValue: booking.ratingValue,
         }}
         locale={locale}
-        publicKeyId={env.razorpayPublicKeyId()}
         customerName={customer.name}
         customerEmail={customer.email ?? ""}
         customerPhone={customer.phone}

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "@/components/NoPrefetchLink";
 import { RecordDetail, type RecordField, type TimelineEntry } from "@/components/RecordDetail";
 import { StatusChip } from "@/components/StatusChip";
-import { RazorpayCheckoutButton } from "@/components/RazorpayCheckoutButton";
+import { AnyPayBookingButton } from "@/components/AnyPayBookingButton";
 import { findEligibleProviders } from "@/lib/fieldForce/matching";
 import type { ProviderRecord } from "@/lib/fieldForce/providersData";
 
@@ -202,18 +202,7 @@ export function BookingDetailClient({
           {booking.paymentStatus === "paid" ? (
             <StatusChip label="Paid" variant="success" />
           ) : (
-            <RazorpayCheckoutButton
-              partnerId={partnerId}
-              partnerName={partnerName}
-              partnerEmail={partnerEmail}
-              partnerContact={partnerContact}
-              amount={(booking.customerPayable ?? booking.finalPrice ?? booking.priceAmount) / 100}
-              publicKeyId={publicKeyId}
-              createOrderUrl="/api/field-force/payment/create-order"
-              verifyUrl="/api/field-force/payment/verify"
-              extraBody={{ bookingId: booking.id }}
-              description={`Booking ${booking.bookingNumber}`}
-            />
+            <AnyPayBookingButton partnerId={partnerId} bookingId={booking.id} />
           )}
         </div>
 

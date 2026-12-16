@@ -2,29 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getPartner, updatePartnerSubscription } from "@/lib/partnerData";
+import { prisma } from "@/lib/prisma";
+import { hasPendingAnyPayCheckout } from "@/lib/anyPaySubscription";
+import { getPartner } from "@/lib/partnerData";
+import { getPartnerType } from "@/lib/designer/partnerTypesData";
+import { listPlans } from "@/lib/plansData";
 import { BILLING_CYCLES, type BillingCycle } from "@/lib/subscriptionData";
 import { requireSessionPartnerId } from "@/lib/requirePartnerSession";
 
-/**
- * Partner picks a Plan + billing cycle to convert off trial (or to switch
- * plan/cycle while still awaiting payment — see below). Moves to "PastDue"
- * ("payment chosen, not yet paid") so a real Razorpay charge
- * (RazorpayCheckoutButton -> /api/razorpay/create-order+verify) can
- * immediately follow on this same page; verify/route.ts flips this to
- * "Active" itself once the payment is confirmed — no manual Super Admin
- * step needed for the normal path. A Super Admin can still hand-activate
- * from /admin/subscribers/[partnerId]/edit as a fallback (e.g. an offline
- * payment), which is the only case this status is genuinely "awaiting a
- * human" rather than "awaiting Razorpay's own callback."
- *
- * Re-callable from PastDue, not just Trial: if a partner opened Razorpay
- * checkout and closed it without paying, they'd otherwise be stuck seeing
- * only a "Pay ₹X" button for their original choice with no way to pick a
- * different plan/cycle before trying again — this action being safe to
- * call again (just overwrites planId/billingCycle, stays PastDue) is what
- * lets the page offer a "Change plan" option in that state instead.
- */
 export async function chooseSubscriptionAction(partnerId: string, formData: FormData) {
   await requireSessionPartnerId(partnerId);
   const planId = String(formData.get("planId") ?? "").trim();
@@ -38,13 +23,13 @@ export async function chooseSubscriptionAction(partnerId: string, formData: Form
   const partner = await getPartner(partnerId);
   if (!partner) throw new Error("Partner not found");
 
-  await updatePartnerSubscription(partnerId, {
-    subscriptionStatus: "PastDue",
-    trialStartAt: partner.trialStartAt,
-    trialEndAt: partner.trialEndAt,
-    billingCycle,
-    planId,
-    offerId: partner.offerId,
+  const type = await getPartnerType(partner.partnerTypeId);
+  const plans = await listPlans();
+  if (!type?.planIds.includes(planId) || !plans.some(p => p.id === planId)) throw new Error("Plan is not available.");
+  await prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM partners WHERE id = ${partnerId} FOR UPDATE`;
+    if (await hasPendingAnyPayCheckout(tx, partnerId)) throw new Error("Complete or reconcile the pending ANy Pay checkout before changing plans.");
+    await tx.partner.update({ where: { id: partnerId }, data: { subscriptionStatus: "PastDue", billingCycle, planId } });
   });
 
   revalidatePath(`/partner/${partnerId}/admin/subscription`);

@@ -2,6 +2,7 @@ import { AppShell } from "@/components/AppShell";
 import { registerPage } from "@/lib/designer/registry";
 import { getWalletStatement } from "@/lib/walletClient";
 import { env } from "@/lib/env";
+import { AnyPayTopUp } from "@/components/AnyPayTopUp";
 import { WalletClient } from "./WalletClient";
 
 registerPage({
@@ -32,13 +33,13 @@ export default async function WalletPage({ params }: { params: { partnerId: stri
             anytime; it's reviewed and paid out via bank transfer.
           </p>
         </div>
-        <WalletClient
+        <><AnyPayTopUp partnerId={params.partnerId} /><WalletClient
           partnerId={params.partnerId}
           wallet={wallet}
           balance={balance}
           transactions={transactions}
           withdrawalsEnabled={env.walletWithdrawalEnabled()}
-        />
+        /></>
       </div>
     </AppShell>
   );

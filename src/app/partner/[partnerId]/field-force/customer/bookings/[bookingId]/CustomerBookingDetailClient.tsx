@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { StatusChip } from "@/components/StatusChip";
-import { RazorpayCheckoutButton } from "@/components/RazorpayCheckoutButton";
+import { AnyPayBookingButton } from "@/components/AnyPayBookingButton";
 import { t, type Locale } from "@/lib/i18n/locales";
 
 export function CustomerBookingDetailClient({
@@ -73,18 +73,7 @@ export function CustomerBookingDetailClient({
           {booking.paymentStatus === "paid" ? (
             <StatusChip label={t(locale, "paid")} variant="success" />
           ) : (
-            <RazorpayCheckoutButton
-              partnerId={partnerId}
-              partnerName={customerName}
-              partnerEmail={customerEmail}
-              partnerContact={customerPhone}
-              amount={(booking.customerPayable ?? booking.finalPrice ?? booking.priceAmount) / 100}
-              publicKeyId={publicKeyId}
-              createOrderUrl="/api/field-force/payment/create-order"
-              verifyUrl="/api/field-force/payment/verify"
-              extraBody={{ bookingId: booking.id }}
-              description={`Booking ${booking.bookingNumber}`}
-            />
+            <AnyPayBookingButton partnerId={partnerId} bookingId={booking.id} />
           )}
         </div>
       )}

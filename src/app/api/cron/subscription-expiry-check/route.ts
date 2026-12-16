@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 import { isAuthorizedCronRequest } from "@/lib/cronAuthorization";
 import { env } from "@/lib/env";
+import { prisma } from "@/lib/prisma";
+import { getAnyPayPeriod } from "@/lib/anyPayPeriod";
 import { listPartners } from "@/lib/partnerData";
 import { sendPartnerTelegramAlert } from "@/lib/telegram";
 import { subscriptionExpiringMessage } from "@/lib/telegramTemplates";
@@ -40,6 +42,19 @@ export async function GET(request: Request) {
   let sentCount = 0;
 
   for (const partner of partners) {
+    if (partner.subscriptionStatus === "Active") {
+      const period = await getAnyPayPeriod(partner.id);
+      if (period && period.planId === partner.planId && Date.parse(period.periodEnd) <= now.getTime()) {
+        await prisma.$transaction(async tx => {
+          await tx.$queryRaw`SELECT id FROM partners WHERE id = ${partner.id} FOR UPDATE`;
+          const current = await tx.partner.findUniqueOrThrow({ where: { id: partner.id } });
+          const row = await tx.businessRecord.findUnique({ where: { partnerId_moduleSlug_recordKey: { partnerId: "__platform_anypay__", moduleSlug: "subscription-periods", recordKey: partner.id } } });
+          const fresh = row?.data as unknown as { periodEnd: string; planId: string } | undefined;
+          if (current.subscriptionStatus === "Active" && fresh && fresh.planId === current.planId && Date.parse(fresh.periodEnd) <= Date.now())
+            await tx.partner.update({ where: { id: partner.id }, data: { subscriptionStatus: "PastDue" } });
+        });
+      }
+    }
     if (partner.subscriptionStatus !== "Trial" || !partner.trialEndAt) continue;
     const remaining = daysUntil(partner.trialEndAt, now);
     if (remaining !== WARNING_DAYS_BEFORE && remaining !== 0) continue;
