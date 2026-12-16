@@ -22,6 +22,8 @@ for (const name of ['billing-recurring-invoices', 'subscription-expiry-check', '
       'next/server': { NextResponse: { json: (body, options) => ({ body, ...options }) } },
       '@/lib/env': { env: { cronSecret: () => undefined } },
       '@/lib/cronAuthorization': policy,
+      '@/lib/prisma': { prisma: new Proxy({}, { get: () => denied }) },
+      '@/lib/anyPaySubscription': { getAnyPayPeriod: denied },
     };
     for (const name of ['partnerData','businessRecords','sample-data/billing-recurring','centralApi','telegram','platformSettings','telegramTemplates','telegramReportData','telegramReportRunner','recurringInvoiceRunner','format']) {
       mocks[`@/lib/${name}`] = new Proxy({}, { get: () => denied });
