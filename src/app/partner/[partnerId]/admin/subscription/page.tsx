@@ -19,6 +19,7 @@ import {
   cycleLabel,
 } from "@/lib/subscriptionData";
 import { chooseSubscriptionAction } from "./actions";
+import { getAnyPayPeriod } from "@/lib/anyPaySubscription";
 import { AnyPayPurchaseButton } from "@/components/AnyPayPurchaseButton";
 import { NoticeCard } from "@/components/NoticeCard";
 import { env } from "@/lib/env";
@@ -51,6 +52,7 @@ export default async function PartnerSubscriptionPage({ params }: { params: { pa
   if (!partner) notFound();
   const partnerType = await getPartnerType(partner.partnerTypeId);
   const subState = getSubscriptionState(partner);
+  const period = await getAnyPayPeriod(partner.id);
   const allPlans = await listPlans();
   const bundledPlans = allPlans.filter((p) => partnerType?.planIds.includes(p.id));
   const offer = partner.offerId ? await getOffer(partner.offerId) : undefined;
@@ -112,6 +114,7 @@ export default async function PartnerSubscriptionPage({ params }: { params: { pa
               {cycleLabel(partner.billingCycle)}
               {offer ? ` — offer "${offer.name}" applied` : ""}
             </NoticeCard>
+            {period && period.planId === partner.planId && <p className="mt-3 text-sm text-text-muted">Paid through {new Date(period.periodEnd).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</p>}
             {due && <div className="mt-4"><AnyPayPurchaseButton partnerId={partner.id} amount={due.amount} renewal /></div>}
           </div>
         )}

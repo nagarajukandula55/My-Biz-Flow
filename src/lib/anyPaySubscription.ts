@@ -14,6 +14,11 @@ type Checkout = {
   offerId: string | null; amount: number; planName: string; invoiceId?: string; renewalKey?: string; periodEnd?: string;
 };
 const json = (value: Checkout) => value as unknown as Prisma.InputJsonValue;
+export async function getAnyPayPeriod(partnerId: string) {
+  const row = await prisma.businessRecord.findUnique({ where: { partnerId_moduleSlug_recordKey: {
+    partnerId: OWNER, moduleSlug: "subscription-periods", recordKey: partnerId } } });
+  return row?.data as unknown as { periodEnd: string; planId: string } | undefined;
+}
 const keyFor = (partnerId: string) => ({ partnerId: OWNER, moduleSlug: MODULE, recordKey: partnerId });
 
 export async function purchaseWithAnyPay(partnerId: string, renewalKey?: string) {
@@ -45,7 +50,7 @@ export async function purchaseWithAnyPay(partnerId: string, renewalKey?: string)
       return previous;
     }
     if (!due || !Number.isSafeInteger(due.amount) || due.amount <= 0) throw new Error("This plan cannot be priced.");
-    const end = new Date(Math.max(Date.now(), previous?.periodEnd ? Date.parse(previous.periodEnd) : 0));
+    const end = new Date(Math.max(Date.now(), previous?.status === "Paid" && previous.planId === current.planId && previous.periodEnd ? Date.parse(previous.periodEnd) : 0));
     end.setUTCFullYear(end.getUTCFullYear() + (current.billingCycle === "TwoYearly" ? 2 : 1));
     const next: Checkout = { id: randomUUID(), status: "Pending", planId: current.planId,
       billingCycle: current.billingCycle, offerId: current.offerId, amount: due.amount, planName: due.planName, periodEnd: end.toISOString(), ...(renewalKey ? { renewalKey } : {}) };
@@ -110,6 +115,12 @@ export async function purchaseWithAnyPay(partnerId: string, renewalKey?: string)
         rewardPercentBps: 1000, rewardAmount: Math.round(checkout.amount * 100 * 1000 / 10000), qualifiedAt: capturedAt }
     });
     await tx.businessRecord.update({ where: { id: record.id }, data: { data: json({ ...checkout, status: "Paid", invoiceId: result.invoiceId }) } });
+    if (checkout.periodEnd) {
+      const periodKey = { partnerId: OWNER, moduleSlug: "subscription-periods", recordKey: partnerId };
+      const period = { periodEnd: checkout.periodEnd, planId: checkout.planId };
+      await tx.businessRecord.upsert({ where: { partnerId_moduleSlug_recordKey: periodKey },
+        create: { ...periodKey, data: period }, update: { data: period } });
+    }
     if (checkout.renewalKey) await tx.businessRecord.updateMany({ where: {
       partnerId: OWNER, moduleSlug: "subscription-renewals", recordKey: partnerId + ":" + checkout.renewalKey
     }, data: { data: json({ ...checkout, status: "Paid", invoiceId: result.invoiceId }) } });

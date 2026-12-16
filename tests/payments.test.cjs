@@ -21,13 +21,16 @@ test("wallet purchase retries the same debit and activates only after confirmati
   let partner = { id: "P1", planId: "plan", billingCycle: "Yearly", offerId: null,
     subscriptionStatus: "PastDue", businessName: "Test", businessEmail: "", businessContact: "", state: "Karnataka",
     gstin: null, referredByPartnerId: null, referredByStaffId: null };
-  let record, payment, failInsert = false, response = { error: "Insufficient available wallet balance." }, calls = [], jobs = [];
+  let record, period, payment, failInsert = false, response = { error: "Insufficient available wallet balance." }, calls = [], jobs = [];
   const tx = {
     $queryRaw: async () => [],
     partner: { findUniqueOrThrow: async () => ({ ...partner }), update: async ({ data }) => Object.assign(partner, data) },
     businessRecord: {
       findUnique: async () => record, findUniqueOrThrow: async () => record,
-      upsert: async ({ create, update }) => { record = { id: "r", data: record ? update.data : create.data }; },
+      upsert: async ({ where, create, update }) => {
+        if (where.partnerId_moduleSlug_recordKey.moduleSlug === "subscription-periods") { period = create.data; return; }
+        record = { id: "r", data: record ? update.data : create.data };
+      },
       update: async ({ data }) => { record.data = data.data; }
     },
     subscriptionPayment: { count: async () => payment ? 1 : 0, create: async ({ data }) => {
@@ -57,6 +60,8 @@ test("wallet purchase retries the same debit and activates only after confirmati
   assert.equal((await service.purchaseWithAnyPay("P1")).ok, true);
   assert.equal(partner.subscriptionStatus, "Active");
   assert.equal(payment.amount, 118);
+  assert.equal(period.planId, "plan");
+  assert.ok(Date.parse(period.periodEnd) > Date.now());
   assert.equal(jobs.length, 1);
   assert.equal(jobs[0].accountingRecorded, true);
   assert.ok(calls.every(c => c.externalOrderId === calls[0].externalOrderId && c.payment.walletOwnerId === "P1" && c.payment.method === "WALLET"));
