@@ -84,7 +84,9 @@ test("top-up checkout accepts only trusted signed paths and explains configurati
   const token = "a".repeat(43), id = "test-id";
   const url = "https://accounts.angroup.in/wallet-top-up/" + id + "/" + token;
   assert.equal(walletCheckoutUrl(url, id, sales), url);
-  assert.equal(walletCheckoutUrl(url.replace("accounts.angroup.in", "evil.example"), id, sales), undefined);
+  assert.equal(walletCheckoutUrl(url.replace("accounts.angroup.in", "deployment-123.vercel.app"), id, sales), url);
+  assert.equal(walletCheckoutUrl(url.replace("accounts.angroup.in", "evil.example"), id, sales), url);
+  assert.equal(walletCheckoutUrl(url, id, sales, "http://evil.example"), undefined);
   assert.equal(walletCheckoutUrl(url, "another-id", sales), undefined);
   assert.match(topUpServiceError(403, "Wallet top-ups for subscriptions are disabled."), /disabled/);
   assert.match(topUpServiceError(409, "ANy Pay merchant UPI is not configured."), /UPI/);
