@@ -77,7 +77,7 @@ export async function assertPartnerCanWrite(partnerId: string): Promise<void> {
   const { getPartner } = await import("@/lib/partnerData");
   const partner = await getPartner(partnerId);
   if (partner?.subscriptionStatus === "Active") {
-    const { getAnyPayPeriod } = await import("@/lib/anyPaySubscription");
+    const { getAnyPayPeriod } = await import("@/lib/anyPayPeriod");
     const period = await getAnyPayPeriod(partnerId);
     if (period && period.planId === partner.planId && Date.parse(period.periodEnd) <= Date.now()) {
       throw new TrialExpiredError("Your subscription has expired. Renew from Subscription to continue making changes.");

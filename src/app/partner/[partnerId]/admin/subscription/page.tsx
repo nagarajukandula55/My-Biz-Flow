@@ -19,7 +19,7 @@ import {
   cycleLabel,
 } from "@/lib/subscriptionData";
 import { chooseSubscriptionAction } from "./actions";
-import { getAnyPayPeriod } from "@/lib/anyPaySubscription";
+import { getAnyPayPeriod } from "@/lib/anyPayPeriod";
 import { AnyPayPurchaseButton } from "@/components/AnyPayPurchaseButton";
 import { NoticeCard } from "@/components/NoticeCard";
 import { env } from "@/lib/env";

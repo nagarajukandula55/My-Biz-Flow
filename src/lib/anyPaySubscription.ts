@@ -14,11 +14,6 @@ type Checkout = {
   offerId: string | null; amount: number; planName: string; invoiceId?: string; renewalKey?: string; periodEnd?: string;
 };
 const json = (value: Checkout) => value as unknown as Prisma.InputJsonValue;
-export async function getAnyPayPeriod(partnerId: string) {
-  const row = await prisma.businessRecord.findUnique({ where: { partnerId_moduleSlug_recordKey: {
-    partnerId: OWNER, moduleSlug: "subscription-periods", recordKey: partnerId } } });
-  return row?.data as unknown as { periodEnd: string; planId: string } | undefined;
-}
 const keyFor = (partnerId: string) => ({ partnerId: OWNER, moduleSlug: MODULE, recordKey: partnerId });
 
 export async function purchaseWithAnyPay(partnerId: string, renewalKey?: string) {

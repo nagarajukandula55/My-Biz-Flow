@@ -4,7 +4,7 @@ export const dynamic = "force-dynamic";
 import { isAuthorizedCronRequest } from "@/lib/cronAuthorization";
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
-import { getAnyPayPeriod } from "@/lib/anyPaySubscription";
+import { getAnyPayPeriod } from "@/lib/anyPayPeriod";
 import { listPartners } from "@/lib/partnerData";
 import { sendPartnerTelegramAlert } from "@/lib/telegram";
 import { subscriptionExpiringMessage } from "@/lib/telegramTemplates";
