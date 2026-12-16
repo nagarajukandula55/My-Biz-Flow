@@ -1,25 +1,25 @@
-import { Archivo, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import localFont from "next/font/local";
 
-// MBF Display — headings, wordmark, topbar titles, sidebar brand only.
-export const mbfDisplay = Archivo({
-  subsets: ["latin"],
-  weight: ["700", "800"],
-  variable: "--font-display",
-  display: "swap",
+// Fonts are bundled to keep production builds independent of external font services.
+export const mbfDisplay = localFont({
+  src: [
+    { path: "../fonts/archivo-700.woff2", weight: "700", style: "normal" },
+    { path: "../fonts/archivo-800.woff2", weight: "800", style: "normal" },
+  ],
+  variable: "--font-display", display: "swap",
 });
-
-// MBF Sans — default UI font for all interface text.
-export const mbfSans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-sans",
-  display: "swap",
+export const mbfSans = localFont({
+  src: [
+    { path: "../fonts/ibm-plex-sans-400.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/ibm-plex-sans-600.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/ibm-plex-sans-700.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-sans", display: "swap",
 });
-
-// MBF Mono — tabular figures: amounts, IDs, stats.
-export const mbfMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["500", "700"],
-  variable: "--font-mono",
-  display: "swap",
+export const mbfMono = localFont({
+  src: [
+    { path: "../fonts/ibm-plex-mono-500.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/ibm-plex-mono-700.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-mono", display: "swap",
 });
