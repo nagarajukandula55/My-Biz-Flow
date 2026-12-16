@@ -2368,7 +2368,7 @@
     "kind": "detail",
     "superAdminOnly": false,
     "customizableRegions": [],
-    "explanation": "One Booking's full lifecycle in one place: customer/address/service details, dispatch (find & assign an eligible provider via findEligibleProviders), status timeline, final-price settlement, Razorpay payment collection (using the platform commission split — see commission.ts), and post-completion rating capture. Real data — Prisma-backed (Booking table + its relations).",
+    "explanation": "One Booking's full lifecycle in one place: customer/address/service details, dispatch (find & assign an eligible provider via findEligibleProviders), status timeline, final-price settlement, ANy Pay payment collection (using the platform commission split — see commission.ts), and post-completion rating capture. Real data — Prisma-backed (Booking table + its relations).",
     "sourceFile": "src/app/partner/[partnerId]/field-force/bookings/[bookingId]/page.tsx"
   },
   {
@@ -2434,7 +2434,7 @@
     "kind": "detail",
     "superAdminOnly": false,
     "customizableRegions": [],
-    "explanation": "A Customer's view of their own booking — the assigned Provider's contact details only render once the booking is confirmed or later. Also where the Customer pays (Razorpay, using the platform commission settlement) and rates a completed job themselves — no ops involvement needed for the standalone app.",
+    "explanation": "A Customer's view of their own booking — the assigned Provider's contact details only render once the booking is confirmed or later. Also where the Customer pays (ANy Pay, using the platform commission settlement) and rates a completed job themselves — no ops involvement needed for the standalone app.",
     "sourceFile": "src/app/partner/[partnerId]/field-force/customer/bookings/[bookingId]/page.tsx"
   },
   {
@@ -6114,7 +6114,7 @@
     "kind": "dashboard",
     "superAdminOnly": false,
     "customizableRegions": [],
-    "explanation": "Partner-facing subscription page: Partner Type, real trial countdown, and — once the Partner Type bundles Plans — a plan + billing cycle picker with real computed pricing (src/lib/subscriptionData.ts). There is still no payment gateway wired up, so choosing a plan moves the partner to \"PastDue\" (payment pending offline) rather than pretending a charge happened; a Super Admin confirms payment from /admin/subscribers.",
+    "explanation": "Choose a plan and billing cycle, then pay from the ANy Pay wallet. Top up when the balance is insufficient.",
     "sourceFile": "src/app/partner/[partnerId]/admin/subscription/page.tsx"
   },
   {

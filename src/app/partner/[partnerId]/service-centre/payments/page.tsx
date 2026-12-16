@@ -67,7 +67,7 @@ export default async function PaymentsSettlementsPage({ params }: { params: { pa
                   <tr className="border-b border-border bg-bg-sunken text-left text-xs font-semibold uppercase tracking-wide text-text-muted">
                     <th className="px-4 py-2">Date</th>
                     <th className="px-4 py-2">Amount</th>
-                    <th className="px-4 py-2">Payment reference</th>
+                    <th className="px-4 py-2">Razorpay Payment ID</th>
                   </tr>
                 </thead>
                 <tbody>

@@ -41,7 +41,7 @@ registerPage({
   superAdminOnly: false,
   customizableRegions: [],
   explanation:
-    "Partner-facing subscription page: Partner Type, real trial countdown, and — once the Partner Type bundles Plans — a plan + billing cycle picker with real computed pricing (src/lib/subscriptionData.ts). Choose a plan and pay from your ANy Pay wallet."PastDue\" (payment pending offline) rather than pretending a charge happened; a Super Admin confirms payment from /admin/subscribers.",
+    "Choose a plan and billing cycle, then pay from the ANy Pay wallet. Top up when the balance is insufficient.",
   sourceFile: "src/app/partner/[partnerId]/admin/subscription/page.tsx",
 });
 
