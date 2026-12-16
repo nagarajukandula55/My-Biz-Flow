@@ -48,6 +48,7 @@ const ORGANIZATION_SCHEMA = {
 };
 
 export const metadata: Metadata = {
+  other: { "mobile-web-app-capable": "yes" },
   // icon.tsx / apple-icon.tsx (App Router file conventions) already inject
   // the matching <link> tags automatically; this explicit block is kept in
   // sync with them so favicon/apple-touch-icon/shortcut intent is also

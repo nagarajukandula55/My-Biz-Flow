@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireSessionPartnerId } from "@/lib/requirePartnerSession";
 import { getPartner } from "@/lib/partnerData";
 import { env } from "@/lib/env";
+import { topUpServiceError, walletCheckoutUrl } from "@/lib/anyPayCheckoutUrl";
 export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   let body: { partnerId: string; amount: number; requestKey: string };
@@ -14,17 +15,31 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Enter a valid amount." }, { status: 400 });
   const partner = await getPartner(body.partnerId);
   if (!partner) return NextResponse.json({ error: "Partner not found." }, { status: 404 });
+  let sales: URL, key: string;
   try {
-    const sales = new URL(env.centralApiUrl());
-    if (sales.protocol !== "https:" || !sales.pathname.endsWith("/api/external/sales")) throw new Error("Configuration");
+    sales = new URL(env.centralApiUrl()); key = env.centralApiKey();
+    if (sales.protocol !== "https:" || !(sales.pathname.endsWith("/api/external/sales") || sales.pathname.endsWith("/api/external/sales/"))) throw new Error();
+  } catch {
+    return NextResponse.json({ error: "The accounting connection is not configured. Ask the administrator to check CENTRAL_API_URL and CENTRAL_API_KEY." }, { status: 503 });
+  }
+  try {
     const endpoint = new URL("/api/external/wallet/top-up", sales.origin);
-    const response = await fetch(endpoint, { method: "POST", headers: { Authorization: "Bearer " + env.centralApiKey(), "Content-Type": "application/json" },
+    const response = await fetch(endpoint, { method: "POST", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
       body: JSON.stringify({ ownerType: "PARTNER", ownerId: partner.id, ownerLabel: partner.businessName, amount: body.amount,
         idempotencyKey: "my-biz-flow:topup:" + partner.id + ":" + body.requestKey }), cache: "no-store", signal: AbortSignal.timeout(15000) });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok || typeof data.checkoutUrl !== "string") throw new Error("Top-up service unavailable or not enabled.");
-    const checkout = new URL(data.checkoutUrl);
-    if (checkout.origin !== sales.origin || !checkout.pathname.startsWith("/wallet-top-up/")) throw new Error("Invalid checkout URL.");
-    return NextResponse.json({ checkoutUrl: checkout.toString() });
-  } catch { return NextResponse.json({ error: "ANy Pay top-up is unavailable. Retry or contact accounts." }, { status: 503 }); }
+    if (!response.ok) {
+      console.error("[ANy Pay] Accounting top-up rejected", { status: response.status });
+      return NextResponse.json({ error: topUpServiceError(response.status, data.error) }, { status: 503 });
+    }
+    const checkoutUrl = walletCheckoutUrl(data.checkoutUrl, data.topUpId, sales, process.env.CENTRAL_API_PUBLIC_ORIGIN);
+    if (!checkoutUrl) {
+      console.error("[ANy Pay] Accounting returned an unrecognized checkout origin or path");
+      return NextResponse.json({ error: "Accounting created the request but its checkout address is not recognized. Contact Accounts before retrying." }, { status: 503 });
+    }
+    return NextResponse.json({ checkoutUrl });
+  } catch {
+    console.error("[ANy Pay] Accounting top-up connection failed");
+    return NextResponse.json({ error: "Could not reach Accounting. Retry this request safely." }, { status: 503 });
+  }
 }
