@@ -27,6 +27,15 @@ function requireEnv(name: string): string {
   return value;
 }
 
+/** Derive wallet endpoints from the same authenticated accounting service. */
+function accountingWalletEndpoint(operation: "credit" | "statement"): string | undefined {
+  try {
+    const sales = new URL(process.env.CENTRAL_API_URL || "");
+    if (sales.protocol !== "https:" || !sales.pathname.endsWith("/api/external/sales")) return undefined;
+    return new URL("/api/external/wallet/" + operation, sales.origin).toString();
+  } catch { return undefined; }
+}
+
 export const env = {
   superAdminSecret: () => requireEnv("SUPER_ADMIN_SECRET"),
   /** Optional parent-domain cookie scope (e.g. ".mybizflow.in") for the
@@ -68,12 +77,12 @@ export const env = {
    * authorizes both the sales and wallet APIs for a business). Optional:
    * referral commission crediting just no-ops (logged, reviewable) until
    * this is set, same posture as Razorpay above. */
-  centralApiWalletCreditUrl: () => process.env.CENTRAL_API_WALLET_CREDIT_URL,
+  centralApiWalletCreditUrl: () => process.env.CENTRAL_API_WALLET_CREDIT_URL || accountingWalletEndpoint("credit"),
   /** Same AN-Accounting business, read/withdraw side of the wallet API —
    * e.g. .../api/external/wallet. The current Admin app exposes statement
    * reads on this shared route. Withdrawal requests require a separate
    * endpoint before the withdrawal UI can be enabled. */
-  centralApiWalletStatementUrl: () => process.env.CENTRAL_API_WALLET_STATEMENT_URL,
+  centralApiWalletStatementUrl: () => process.env.CENTRAL_API_WALLET_STATEMENT_URL || accountingWalletEndpoint("statement"),
   centralApiWalletWithdrawalUrl: () => process.env.CENTRAL_API_WALLET_WITHDRAWAL_URL,
   /** ANy Pay phase toggles — the wallet code is always present and the
    * wallet page always renders (an empty/zero wallet is harmless to
@@ -84,8 +93,8 @@ export const env = {
    *   - walletWithdrawalEnabled: whether a partner/agent can submit a
    *     withdrawal request (crediting can be live while withdrawals
    *     stay off, so balances accrue before cash-out opens up).
-   * Both default OFF — explicit opt-in once you're ready for that phase. */
-  walletCommissionEnabled: () => process.env.FEATURE_WALLET_COMMISSION === "true",
+   * Commission defaults on; withdrawals remain opt-in. */
+  walletCommissionEnabled: () => process.env.FEATURE_WALLET_COMMISSION !== "false",
   walletWithdrawalEnabled: () => process.env.FEATURE_WALLET_WITHDRAWAL === "true",
   /** Optional bearer secret Vercel Cron (or the GitHub Actions workflow that has
    * replaced it — see .github/workflows/cron.yml) sends as `Authorization: Bearer <value>`.
