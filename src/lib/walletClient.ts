@@ -21,6 +21,7 @@ export type WalletTransaction = {
 };
 export type WalletTopUpRequest = { id: string; reference: string; amount: string; status: string; createdAt: string; checkoutUrl: string | null };
 export type WalletStatement = {
+  unavailable?: boolean;
   wallet: { id: string; status: "ACTIVE" | "FROZEN" | "CLOSED"; withdrawable: boolean; frozenReason: string | null } | null;
   balance: WalletBalance;
   transactions: WalletTransaction[];
@@ -28,6 +29,7 @@ export type WalletStatement = {
 };
 
 const EMPTY_STATEMENT: WalletStatement = {
+  unavailable: true,
   wallet: null,
   balance: { available: "0.00", pending: "0.00", held: "0.00", total: "0.00" },
   transactions: [],

@@ -17,9 +17,9 @@ export function walletTelegramMessage(event: Event) {
   const date = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }).format(new Date(event.createdAt));
   const title = event.type === "WALLET_OPENED" ? "Wallet opened" : event.type === "WALLET_ACTIVATED" ? "Wallet activated" : event.type === "REFERRAL_COMMISSION" ? "Referral money credited" : "Wallet activity";
   const lifecycle = event.type === "WALLET_OPENED" || event.type === "WALLET_ACTIVATED";
-  return [`<b>ANy Pay · ${title}</b>`, lifecycle ? "" : `${event.direction === "INFO" ? "Amount" : escape(event.direction)} · ₹${amount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-    `Type: ${escape(event.type.replaceAll("_", " "))}`, `Status: ${escape(event.status)}`, `Time: ${escape(date)} IST`,
-    `Reference: <code>${escape(event.id)}</code>`, event.type === "TOP_UP_REPORTED" || event.type === "TOP_UP_REQUESTED" ? "Bank verification is required before wallet credit." : ""].filter(Boolean).join("\n");
+  return [`<b>ANy Pay · ${title}</b>`, lifecycle ? "" : `<b>${event.direction === "INFO" ? "Amount" : escape(event.direction)}</b> · ₹${amount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+    `<b>Status</b> · ${escape(event.status)}`, `<b>Time</b> · ${escape(date)} IST`,
+    `<b>Ref</b> · <code>${escape(event.id)}</code>`, event.type === "TOP_UP_REPORTED" || event.type === "TOP_UP_REQUESTED" ? "<i>Verify bank receipt before credit.</i>" : ""].filter(Boolean).join("\n");
 }
 
 async function cursorFor(partnerId: string): Promise<Cursor> {

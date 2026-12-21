@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { TELEGRAM_TEMPLATE_DEFS, findTelegramTemplateDef, type TelegramTemplateDef } from "@/lib/telegramTemplateDefs";
 import { SITE_NAME, SITE_URL, SUPPORT_EMAIL } from "@/lib/seo";
+import { compactTelegramTemplate } from "@/lib/compactTelegramTemplate";
 
 /**
  * Available in EVERY template's body regardless of that template's own
@@ -54,5 +55,5 @@ export async function resetTelegramTemplateBody(key: string): Promise<void> {
 /** Fills {{token}} placeholders in a template body — the event-specific `vars` plus the always-available common tokens (see commonTelegramTokens). Unknown/missing tokens become empty string, not left as literal "{{...}}" text, so a partial `vars` object never leaks placeholder syntax into a sent message. */
 export function renderTelegramTemplate(body: string, vars: Record<string, string>): string {
   const allVars = { ...commonTelegramTokens(), ...vars };
-  return body.replace(/\{\{(\w+)\}\}/g, (_match, key: string) => allVars[key] ?? "");
+  return compactTelegramTemplate(body).replace(/\{\{(\w+)\}\}/g, (_match, key: string) => allVars[key] ?? "");
 }

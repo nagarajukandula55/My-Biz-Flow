@@ -82,7 +82,7 @@
   "src/lib/analyticsData.ts": "d7febb678ab368fac227aa77f4cbfc7499fe98798c88d2e3b87e1d6322b773ee",
   "src/lib/telegram.ts": "e6f2f9281ea7a0f4b10ef92f7e4193bf85b8f2de5599143c679cc851c685b084",
   "src/lib/telegramTemplates.ts": "6ef52ad7965fca7114309d27456302e544599c001f4ad9514451a34d55d656ae",
-  "src/lib/telegramTemplatesData.ts": "36c2f1fed849f9c4a125c8d9c9dd2aeb5907fab26103540dc969f433a4899688",
+  "src/lib/telegramTemplatesData.ts": "71d54268d3571f7bcfd0145b7394a8e1953791dfcab3ae95cff6011017bcca93",
   "src/lib/telegramTemplateDefs.ts": "cb3fa9e7fb40b51699a00339002002186163f9650c9ad8ba1b304673f3821a68",
   "src/lib/telegramSettingsActions.ts": "b3d5dc78d106f30c522c2c5060377df963b359e05d37145368d16e17c978f306",
   "src/lib/partnerData.ts": "3ec4001d2f76a343df221825632096947254c7f2ea8cbdc4e1c3c53a54a8cc91"
