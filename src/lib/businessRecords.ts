@@ -45,37 +45,6 @@ export const listBusinessRecords = cache(async function listBusinessRecords(
   return rows.map(toRow);
 });
 
-/** Read a small projection for list summaries and filter options. */
-export async function listBusinessRecordFields(
-  partnerId: string, moduleSlug: string, fields: string[],
-): Promise<Row[]> {
-  const keys = Array.from(new Set(fields));
-  if (!keys.length) return [];
-  const rows = await prisma.$queryRaw<{ recordKey: string; data: unknown; createdAt: Date }[]>(Prisma.sql`
-    SELECT br."recordKey", (
-      SELECT COALESCE(jsonb_object_agg(e.key, e.value), '{}'::jsonb)
-      FROM jsonb_each(br."data") AS e(key, value)
-      WHERE e.key IN (${Prisma.join(keys)})
-    ) AS data, br."createdAt"
-    FROM "business_records" AS br
-    WHERE br."partnerId" = ${partnerId} AND br."moduleSlug" = ${moduleSlug}
-    ORDER BY br."createdAt" DESC
-  `);
-  return rows.map(toRow);
-}
-
-/** Fetch full records only for the keys displayed on the current page. */
-export async function listBusinessRecordsByKeys(
-  partnerId: string, moduleSlug: string, recordKeys: string[],
-): Promise<Row[]> {
-  if (!recordKeys.length) return [];
-  const rows = await prisma.businessRecord.findMany({
-    where: { partnerId, moduleSlug, recordKey: { in: recordKeys } },
-    orderBy: { createdAt: "desc" },
-  });
-  return rows.map(toRow);
-}
-
 /**
  * Like `listBusinessRecords`, but narrows at the Prisma query level to rows
  * whose given JSON date field is on/after `sinceIso` — for callers (e.g.
