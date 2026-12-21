@@ -2,6 +2,25 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const loadModule = require('./loadModule.cjs');
 
+test('partner alert defaults use compact HTML fields', () => {
+  const { TELEGRAM_TEMPLATE_DEFS: templates } = loadModule(require.resolve('../src/lib/telegramTemplateDefs.ts'));
+  const payment = templates.find(t => t.key === 'payment_received');
+  assert.match(payment.defaultBody, /<b>Amount<\/b> · {{amount}}/);
+  for (const template of templates) {
+    assert.ok(!template.defaultBody.includes('<pre>'), template.key);
+    for (const [, token] of template.defaultBody.matchAll(/{{(\w+)}}/g)) {
+      assert.ok(template.variables.includes(token), `${template.key}: ${token}`);
+    }
+  }
+});
+
+test('legacy template overrides keep their content in compact fields', () => {
+  const { compactTelegramTemplate } = loadModule(require.resolve('../src/lib/compactTelegramTemplate.ts'));
+  assert.equal(compactTelegramTemplate('<pre>\nAmount    {{amount}}\nRef       {{reference}}\n</pre>'),
+    '<b>Amount</b> · {{amount}}\n<b>Ref</b> · {{reference}}');
+  assert.equal(compactTelegramTemplate('<pre>\n{{code}}\n</pre>'), '<code>{{code}}</code>');
+});
+
 test('referral wallet credit uses the central action and paise units', async () => {
   let request;
   const wallet = loadModule(require.resolve('../src/lib/walletClient.ts'), {

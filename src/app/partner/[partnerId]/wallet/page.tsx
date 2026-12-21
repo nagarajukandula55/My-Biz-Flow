@@ -22,25 +22,24 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function WalletPage({ params }: { params: { partnerId: string } }) {
-  const { wallet, balance, transactions, topUps } = await getWalletStatement("PARTNER", params.partnerId);
+  const { wallet, balance, transactions, topUps, unavailable } = await getWalletStatement("PARTNER", params.partnerId);
 
   return (
     <AppShell topbarTitle="Wallet">
       <div className="space-y-6 p-6">
         <div>
-          <h1 className="font-display text-2xl font-bold text-text">Wallet</h1>
+          <h1 className="font-display text-2xl font-bold text-text">Wallet balance</h1>
           <p className="mt-1 max-w-[65ch] text-sm text-text-muted">
-            Real money credited to you — referral commissions and any manual adjustments. Request a withdrawal
-            anytime; it's reviewed and paid out via bank transfer.
+            View your ANy Pay balance, top-ups and referral credits. Use available funds for eligible purchases and renewals.
           </p>
         </div>
-        <><AnyPayTopUpHistory topUps={topUps} /><AnyPayTopUp partnerId={params.partnerId} /><WalletClient
+        {unavailable ? <p role="alert" className="text-sm text-amber-700">Wallet balance is temporarily unavailable. Please refresh shortly.</p> : <><AnyPayTopUpHistory topUps={topUps} /><AnyPayTopUp partnerId={params.partnerId} /><WalletClient
           partnerId={params.partnerId}
           wallet={wallet}
           balance={balance}
           transactions={transactions}
           withdrawalsEnabled={env.walletWithdrawalEnabled()}
-        /></>
+        /></>}
       </div>
     </AppShell>
   );

@@ -33,6 +33,7 @@ import { getAdminChatIds } from "@/lib/platformSettings";
 import { getReportRuns } from "@/lib/reportRunLog";
 import { getPlan } from "@/lib/plansData";
 import { assertPartnerCanWrite } from "@/lib/tenant";
+import { getWalletStatement } from "@/lib/walletClient";
 
 function istTimestamp(d: Date): string {
   return d.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
@@ -67,6 +68,7 @@ const PUBLIC_COMMANDS = [
   { command: "invoices", description: "Invoice counts by payment status" },
   { command: "lowstock", description: "Items at or below reorder level" },
   { command: "subscription", description: "Your plan and expiry status" },
+  { command: "wallet", description: "Your wallet balance (private chat)" },
 ];
 const ADMIN_COMMANDS = [
   ...PUBLIC_COMMANDS,
@@ -111,7 +113,7 @@ const SAMPLE_VARS: Record<string, string> = {
  * should stop processing the update either way once this returns). */
 /** Lines for handleLiveDataCommand's commands, filtered to what this partner's modules actually support — used by both /help branches below. */
 function liveDataCommandLines(modules: readonly string[]): string[] {
-  const lines = ["/subscription — your plan and expiry status", "/lowstock — items currently at or below reorder level"];
+  const lines = ["/wallet — wallet balance in your connected private chat", "/balance — wallet balance", "/subscription — your plan and expiry status", "/lowstock — items currently at or below reorder level"];
   if (modules.includes("service-centre")) {
     lines.push(
       "/workorders — live open-workorder counts",
@@ -142,7 +144,7 @@ function partnerNativeCommands(modules: readonly string[]) {
 
 function quickReplyKeyboard(modules: readonly string[]): string[][] {
   const rows: string[][] = [["/help", "/tgid"]];
-  const dataRow: string[] = ["/subscription"];
+  const dataRow: string[] = ["/wallet", "/subscription"];
   if (modules.includes("service-centre")) dataRow.push("/workorders");
   if (modules.includes("billing")) dataRow.push("/invoices");
   rows.push(dataRow);
@@ -151,7 +153,7 @@ function quickReplyKeyboard(modules: readonly string[]): string[][] {
 }
 
 async function handleTemplateCommand(chatId: string, text: string): Promise<boolean> {
-  const head = text.trim().split(/\s/)[0];
+  const head = text.trim().split(/\s/)[0].split("@")[0];
   if (!head.startsWith("/")) return false;
 
   if (head.toLowerCase() === "/help") {
@@ -164,6 +166,23 @@ async function handleTemplateCommand(chatId: string, text: string): Promise<bool
       .map((d) => `${d.command} — ${d.label}`)
       .join("\n") + "\n" + liveDataCommandLines(modules).join("\n") + "\n/tgid — this chat's Telegram id";
     await sendRawTelegramMessage(chatId, await helpMessageText(commandList), undefined, quickReplyKeyboard(modules));
+    return true;
+  }
+
+  if (["/wallet", "/balance"].includes(head.toLowerCase())) {
+    const partnerId = await findPartnerIdByChatId(chatId);
+    const settings = partnerId ? await getTelegramSettings(partnerId) : null;
+    if (!partnerId || !/^\d+$/.test(chatId) || settings?.chatId !== chatId) {
+      await sendRawTelegramMessage(chatId, "<b>Wallet balance</b>\nConnect your personal Telegram chat to view your balance privately.");
+      return true;
+    }
+    const statement = await getWalletStatement("PARTNER", partnerId);
+    if (statement.unavailable) {
+      await sendRawTelegramMessage(chatId, "<b>Wallet balance</b>\nAccounting is unavailable. Please try again shortly.");
+      return true;
+    }
+    const { available, pending, held } = statement.balance;
+    await sendRawTelegramMessage(chatId, `<b>My Biz Flow · Wallet balance</b>\n<b>Available</b> · ₹${available}\n<b>Pending</b> · ₹${pending}\n<b>Reserved</b> · ₹${held}`);
     return true;
   }
 

@@ -356,6 +356,14 @@ async function sendTelegramAlertInternal(
   message: string,
   workorderId: string | null
 ): Promise<boolean> {
+  // Some module events provide plain text. Give those the same compact
+  // heading as catalog templates while preserving explicitly formatted bodies.
+  if (!/<(?:b|i|pre|code|a)(?:\s|>)/i.test(message)) {
+    const label = type === "report" ? "Business report" : type === "test" ? "Test alert" :
+      TELEGRAM_ALERT_TYPES.find(item => item.key === type)?.label ?? "Partner alert";
+    const safe = message.trim().replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    message = `<b>My Biz Flow · ${label}</b>\n${safe}`;
+  }
   const settings = await getTelegramSettings(partnerId);
   const chatIds = resolveChatIdsForType(settings, type);
 

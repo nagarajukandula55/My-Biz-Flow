@@ -2,7 +2,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const load=require('./loadModule.cjs');
 function harness(){
- const state={admins:['admin'],connected:'partner',modules:['service-centre'],ticket:null,workorder:null,writes:[],menus:[],messages:[],locked:false};
+ const state={admins:['admin'],connected:'partner',personalChat:'123',walletReads:[],modules:['service-centre'],ticket:null,workorder:null,writes:[],menus:[],messages:[],locked:false};
  const empty={};
  const mocks={
   'next/server':{NextResponse:{json:(body,options)=>({body,status:options?.status??200})}},
@@ -11,11 +11,12 @@ function harness(){
   '@/lib/partnerData':{getPartner:async()=>({id:'partner',businessName:'Synthetic'})},
   '@/lib/businessRecords':{getBusinessRecord:async()=>({id:'WO1'})},
   '@/lib/telegram':{
-   findPartnerIdByChatId:async()=>state.connected,findWorkorderByReplyMessageId:async()=>state.workorder,
+   findPartnerIdByChatId:async()=>state.connected,getTelegramSettings:async()=>({chatId:state.personalChat}),findWorkorderByReplyMessageId:async()=>state.workorder,
    appendTelegramChatLogEntry:async(...args)=>state.writes.push(['note',...args]),
    sendRawTelegramMessage:async(...args)=>state.messages.push(args),
    setTelegramCommands:async(...args)=>{state.menus.push(args);return true;},
   },
+  '@/lib/walletClient':{getWalletStatement:async(...args)=>{state.walletReads.push(args);return {balance:{available:'10.00',pending:'0.00',held:'0.00'}};}},
   '@/lib/telegramTemplateDefs':{TELEGRAM_TEMPLATE_DEFS:[{key:'pna_report',command:'/pna_report',label:'Parts'}],findTelegramTemplateDefByCommand:()=>undefined},
   '@/lib/telegramTemplatesData':empty,'@/lib/telegramTemplates':{helpMessageText:async text=>text},
   '@/lib/telegramReportData':empty,'@/lib/designer/entitlements':{getVisibleModuleSlugs:async()=>state.modules},
@@ -28,6 +29,14 @@ function harness(){
  const send=(text,chat='admin',reply=5)=>api.POST(new Request('http://localhost/api/telegram/webhook',{method:'POST',headers:{'x-telegram-bot-api-secret-token':'synthetic'},body:JSON.stringify({message:{message_id:20,chat:{id:chat},text,...(reply?{reply_to_message:{message_id:reply}}:{})}})}));
  return {state,send};
 }
+
+test('wallet commands disclose balances only in the connected personal chat',async()=>{
+ const {state,send}=harness();
+ await send('/wallet','-100123',null);assert.equal(state.walletReads.length,0);
+ await send('/balance','123',null);assert.deepEqual(state.walletReads[0],['PARTNER','partner']);
+ assert.match(state.messages[1][1],/₹10.00/);
+ state.connected=null;await send('/wallet','123',null);assert.equal(state.walletReads.length,1);
+});
 test('support replies and resolution require current admin membership despite retained thread links',async()=>{
  const {state,send}=harness();state.ticket={partnerId:'partner',ticketId:'ticket'};
  for(const text of ['/resolve','support response'])await send(text,'removed-admin');
