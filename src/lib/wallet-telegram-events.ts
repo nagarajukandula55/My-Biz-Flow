@@ -48,7 +48,7 @@ async function deliver(partnerId: string, event: Event) {
   }
   // Ambiguous or interrupted sends require review, avoiding duplicate messages.
   let sent = false;
-  try { sent = await sendPartnerTelegramAlert(partnerId, "walletTransaction", walletTelegramMessage(event)); } catch { /* review */ }
+  try { sent = await sendPartnerTelegramAlert(partnerId, "paymentReceived", walletTelegramMessage(event)); } catch { /* review */ }
   await prisma.businessRecord.update({ where: { id: row.id }, data: { data: {
     partnerId, eventId: event.id, status: sent ? "Sent" : "Review", attemptedAt: new Date().toISOString(),
   } as Prisma.InputJsonValue } });

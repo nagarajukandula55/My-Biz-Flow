@@ -22,7 +22,6 @@ export const TELEGRAM_ALERT_TYPES = [
   { key: "workorderClosed", label: "Workorder closed" },
   { key: "workorderCancelled", label: "Workorder cancelled" },
   { key: "paymentReceived", label: "Payment received" },
-  { key: "walletTransaction", label: "ANy Pay wallet transactions" },
   { key: "paymentDue", label: "Payment due" },
   { key: "lowStock", label: "Low stock alert" },
   { key: "pnaLogged", label: "Part Not Available logged" },
