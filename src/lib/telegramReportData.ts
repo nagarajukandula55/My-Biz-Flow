@@ -18,6 +18,7 @@ import { istDateKey, istStartOfDay } from "@/lib/format";
 
 export { shouldSendReportToday, isWithinReportWindow, alreadySentToday } from "@/lib/telegramReportSchedule";
 import { reportBusinessDay } from "@/lib/telegramReportSchedule";
+import { sendScheduledTelegramReport } from "@/lib/scheduledTelegramDelivery";
 
 /**
  * [start, end) for the just-completed period this digest reports on. Runs
@@ -194,7 +195,7 @@ export async function sendOnePartnerReport(
 
   const { current, prior, changePct } = await computePartnerReportComparison(partnerId, frequency, now);
   const message = await businessReportMessage({
-    partnerBusinessName: partner.businessName,
+    partnerBusinessName: partner.businessName.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"),
     frequency,
     revenue: formatInr(current.revenue),
     priorRevenue: formatInr(prior.revenue),
@@ -204,7 +205,9 @@ export async function sendOnePartnerReport(
     priorWorkorderCount: prior.workorderCount,
     changePct,
   });
-  const delivered = await sendPartnerTelegramReport(partnerId, frequency, message, retryKey);
+  const delivered = retryKey
+    ? await sendScheduledTelegramReport(partnerId, frequency, message, retryKey)
+    : await sendPartnerTelegramReport(partnerId, frequency, message);
 
   const when = now.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
   const confirmation = delivered
