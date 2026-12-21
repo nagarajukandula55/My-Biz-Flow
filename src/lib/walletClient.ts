@@ -1,3 +1,4 @@
+import { walletCheckoutUrl } from "@/lib/anyPayCheckoutUrl";
 import { env } from "@/lib/env";
 import { postWithRetry } from "@/lib/centralApi";
 
@@ -18,10 +19,12 @@ export type WalletTransaction = {
   referenceId: string | null;
   createdAt: string;
 };
+export type WalletTopUpRequest = { id: string; reference: string; amount: string; status: string; createdAt: string; checkoutUrl: string | null };
 export type WalletStatement = {
   wallet: { id: string; status: "ACTIVE" | "FROZEN" | "CLOSED"; withdrawable: boolean; frozenReason: string | null } | null;
   balance: WalletBalance;
   transactions: WalletTransaction[];
+  topUps?: WalletTopUpRequest[];
 };
 
 const EMPTY_STATEMENT: WalletStatement = {
@@ -71,6 +74,11 @@ export async function getWalletStatement(ownerType: WalletOwnerType, ownerId: st
         held: toRupees(rawBalance.held ?? rawBalance.outstanding),
         total: toRupees(rawBalance.total),
       },
+      topUps: Array.isArray(data.topUps) ? data.topUps.map((t: { id: string; reference: string; amount: string; status: string; createdAt: string; checkoutUrl?: string }) => {
+        let checkoutUrl: string | undefined;
+        try { checkoutUrl = walletCheckoutUrl(t.checkoutUrl, t.id, new URL(env.centralApiUrl()), process.env.CENTRAL_API_PUBLIC_ORIGIN); } catch { /* unavailable */ }
+        return { id: t.id, reference: t.reference, amount: toRupees(t.amount), status: t.status, createdAt: t.createdAt, checkoutUrl: checkoutUrl ?? null };
+      }) : undefined,
       transactions: Array.isArray(data.transactions)
         ? data.transactions.map((transaction: Record<string, unknown>) => ({
             ...transaction,

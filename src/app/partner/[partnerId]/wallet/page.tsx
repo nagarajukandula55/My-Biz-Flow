@@ -1,3 +1,4 @@
+import { AnyPayTopUpHistory } from "@/components/AnyPayTopUpHistory";
 import { AppShell } from "@/components/AppShell";
 import { registerPage } from "@/lib/designer/registry";
 import { getWalletStatement } from "@/lib/walletClient";
@@ -21,7 +22,7 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function WalletPage({ params }: { params: { partnerId: string } }) {
-  const { wallet, balance, transactions } = await getWalletStatement("PARTNER", params.partnerId);
+  const { wallet, balance, transactions, topUps } = await getWalletStatement("PARTNER", params.partnerId);
 
   return (
     <AppShell topbarTitle="Wallet">
@@ -33,7 +34,7 @@ export default async function WalletPage({ params }: { params: { partnerId: stri
             anytime; it's reviewed and paid out via bank transfer.
           </p>
         </div>
-        <><AnyPayTopUp partnerId={params.partnerId} /><WalletClient
+        <><AnyPayTopUpHistory topUps={topUps} /><AnyPayTopUp partnerId={params.partnerId} /><WalletClient
           partnerId={params.partnerId}
           wallet={wallet}
           balance={balance}
