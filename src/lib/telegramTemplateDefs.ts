@@ -50,7 +50,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
       "loggedBy", "receivedDate", "estimatedAmount", "warrantyStatus",
     ],
     defaultBody:
-      "🆕 <b>New Workorder — {{businessName}}</b>\n\n<b>Workorder</b> · {{workorderNumber}}\n<b>Customer</b> · {{customerName}}\n<b>Phone</b> · {{customerPhone}}\n<b>Device</b> · {{deviceCategory}}\n<b>Brand/Model</b> · {{brandName}} / {{modelName}}\n<b>IMEI/Serial</b> · {{imeiOrSerialNumber}}\n<b>Priority</b> · {{priority}}\n<b>Warranty</b> · {{warrantyStatus}}\n<b>Logged by</b> · {{loggedBy}}\n<b>Received</b> · {{receivedDate}}\n<b>Est. amount</b> · {{estimatedAmount}}\n<b>Fault:</b> <i>{{faultDescription}}</i>",
+      "🆕 <b>New Workorder — {{businessName}}</b>\n\n<pre>\nWorkorder     {{workorderNumber}}\nCustomer      {{customerName}}\nPhone         {{customerPhone}}\nDevice        {{deviceCategory}}\nBrand/Model   {{brandName}} / {{modelName}}\nIMEI/Serial   {{imeiOrSerialNumber}}\nPriority      {{priority}}\nWarranty      {{warrantyStatus}}\nLogged by     {{loggedBy}}\nReceived      {{receivedDate}}\nEst. amount   {{estimatedAmount}}\n</pre>\n<b>Fault:</b> <i>{{faultDescription}}</i>",
   },
   {
     key: "workorder_closed",
@@ -62,7 +62,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
       "brandName", "modelName", "engineerName", "warrantyStatus", "remark",
     ],
     defaultBody:
-      "✅ <b>Workorder Closed — {{businessName}}</b>\n\n<b>Workorder</b> · {{workorderNumber}}\n<b>Customer</b> · {{customerName}}\n<b>Phone</b> · {{customerPhone}}\n<b>Brand/Model</b> · {{brandName}} / {{modelName}}\n<b>Engineer</b> · {{engineerName}}\n<b>Warranty</b> · {{warrantyStatus}}\n<b>Invoiced</b> · {{amount}}\n<b>Remark:</b> <i>{{remark}}</i>\n\n<i>Thank you for using {{businessName}}.</i>",
+      "✅ <b>Workorder Closed — {{businessName}}</b>\n\n<pre>\nWorkorder     {{workorderNumber}}\nCustomer      {{customerName}}\nPhone         {{customerPhone}}\nBrand/Model   {{brandName}} / {{modelName}}\nEngineer      {{engineerName}}\nWarranty      {{warrantyStatus}}\nInvoiced      {{amount}}\n</pre>\n<b>Remark:</b> <i>{{remark}}</i>\n\n<i>Thank you for using {{businessName}}.</i>",
   },
   {
     key: "workorder_cancelled",
@@ -74,7 +74,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
       "brandName", "modelName", "loggedBy", "receivedDate",
     ],
     defaultBody:
-      "🚫 <b>Workorder Cancelled — {{businessName}}</b>\n\n<b>Workorder</b> · {{workorderNumber}}\n<b>Customer</b> · {{customerName}}\n<b>Phone</b> · {{customerPhone}}\n<b>Brand/Model</b> · {{brandName}} / {{modelName}}\n<b>Logged by</b> · {{loggedBy}}\n<b>Received</b> · {{receivedDate}}\n<b>Reason:</b> <i>{{reason}}</i>",
+      "🚫 <b>Workorder Cancelled — {{businessName}}</b>\n\n<pre>\nWorkorder     {{workorderNumber}}\nCustomer      {{customerName}}\nPhone         {{customerPhone}}\nBrand/Model   {{brandName}} / {{modelName}}\nLogged by     {{loggedBy}}\nReceived      {{receivedDate}}\n</pre>\n<b>Reason:</b> <i>{{reason}}</i>",
   },
   {
     key: "payment_received",
@@ -83,7 +83,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_payment_received",
     variables: ["businessName", "amount", "planName"],
     defaultBody:
-      "💰 <b>Payment Received</b>\n\n<b>Business</b> · {{businessName}}\n<b>Plan</b> · {{planName}}\n<b>Amount</b> · {{amount}}\n<i>Thanks for keeping your subscription active.</i>",
+      "💰 <b>Payment Received</b>\n\n<pre>\nBusiness      {{businessName}}\nPlan          {{planName}}\nAmount        {{amount}}\n</pre>\n<i>Thanks for keeping your subscription active.</i>",
   },
   {
     key: "payment_due",
@@ -92,7 +92,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_payment_due",
     variables: ["businessName", "amount", "dueDate"],
     defaultBody:
-      "⏰ <b>Payment Due</b>\n\n<b>Business</b> · {{businessName}}\n<b>Amount</b> · {{amount}}\n<b>Due date</b> · {{dueDate}}\n<i>Please settle this before the due date to avoid interruption.</i>",
+      "⏰ <b>Payment Due</b>\n\n<pre>\nBusiness      {{businessName}}\nAmount        {{amount}}\nDue date      {{dueDate}}\n</pre>\n<i>Please settle this before the due date to avoid interruption.</i>",
   },
   {
     key: "subscription_expiring",
@@ -101,7 +101,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_subscription_expiring",
     variables: ["businessName", "expiresOn", "planName"],
     defaultBody:
-      "⚠️ <b>Subscription Expiring</b>\n\n<b>Business</b> · {{businessName}}\n<b>Plan</b> · {{planName}}\n<b>Expires</b> · {{expiresOn}}\n<i>Renew to keep your account uninterrupted.</i>",
+      "⚠️ <b>Subscription Expiring</b>\n\n<pre>\nBusiness      {{businessName}}\nPlan          {{planName}}\nExpires       {{expiresOn}}\n</pre>\n<i>Renew to keep your account uninterrupted.</i>",
   },
   {
     key: "low_stock",
@@ -110,7 +110,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_low_stock",
     variables: ["businessName", "itemName", "quantityRemaining", "reorderThreshold"],
     defaultBody:
-      "📉 <b>Low Stock — {{businessName}}</b>\n\n<b>Item</b> · {{itemName}}\n<b>Remaining</b> · {{quantityRemaining}}\n<b>Threshold</b> · {{reorderThreshold}}\n<i>Time to reorder this item.</i>",
+      "📉 <b>Low Stock — {{businessName}}</b>\n\n<pre>\nItem          {{itemName}}\nRemaining     {{quantityRemaining}}\nThreshold     {{reorderThreshold}}\n</pre>\n<i>Time to reorder this item.</i>",
   },
   {
     key: "pna_logged",
@@ -119,7 +119,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_pna_logged",
     variables: ["businessName", "workorderId", "materialLabel", "qty", "customerName", "brandJobNo"],
     defaultBody:
-      "🧩 <b>Part Not Available — {{businessName}}</b>\n\n<b>Workorder</b> · {{workorderId}}\n<b>Part</b> · {{materialLabel}}\n<b>Qty needed</b> · {{qty}}\n<b>Customer</b> · {{customerName}}\n<code>Brand Job No. {{brandJobNo}}</code>\n<i>Added to the Parts Not Available list — go source it from Inventory.</i>",
+      "🧩 <b>Part Not Available — {{businessName}}</b>\n\n<pre>\nWorkorder     {{workorderId}}\nPart          {{materialLabel}}\nQty needed    {{qty}}\nCustomer      {{customerName}}\nBrand Job No. {{brandJobNo}}\n</pre>\n<i>Added to the Parts Not Available list — go source it from Inventory.</i>",
   },
   {
     key: "inquiry_assigned",
@@ -128,7 +128,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_inquiry_assigned",
     variables: ["businessName", "inquiryNumber", "customerName", "customerPhone", "serviceType", "complaint"],
     defaultBody:
-      "📞 <b>New Inquiry — {{businessName}}</b>\n\n<b>Inquiry</b> · {{inquiryNumber}}\n<b>Customer</b> · {{customerName}}\n<b>Phone</b> · {{customerPhone}}\n<b>Service type</b> · {{serviceType}}\n<b>Complaint</b> · {{complaint}}\n<i>Open it in Service Centre → Inquiries to accept, close, or convert to a workorder.</i>",
+      "📞 <b>New Inquiry — {{businessName}}</b>\n\n<pre>\nInquiry       {{inquiryNumber}}\nCustomer      {{customerName}}\nPhone         {{customerPhone}}\nService type  {{serviceType}}\nComplaint     {{complaint}}\n</pre>\n<i>Open it in Service Centre → Inquiries to accept, close, or convert to a workorder.</i>",
   },
   {
     key: "inquiry_unassigned",
@@ -137,7 +137,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_inquiry_unassigned",
     variables: ["customerName", "customerPhone", "serviceType", "pincode", "complaint"],
     defaultBody:
-      "⚠️ <b>Unassigned Book Appointment Inquiry</b>\n\n<b>Customer</b> · {{customerName}}\n<b>Phone</b> · {{customerPhone}}\n<b>Service type</b> · {{serviceType}}\n<b>Pincode</b> · {{pincode}}\n<b>Complaint</b> · {{complaint}}\n<i>No partner currently covers this area/service type — the customer was told to call in. Route this manually or ask a nearby partner to add this pincode to their Service Area.</i>",
+      "⚠️ <b>Unassigned Book Appointment Inquiry</b>\n\n<pre>\nCustomer      {{customerName}}\nPhone         {{customerPhone}}\nService type  {{serviceType}}\nPincode       {{pincode}}\nComplaint     {{complaint}}\n</pre>\n<i>No partner currently covers this area/service type — the customer was told to call in. Route this manually or ask a nearby partner to add this pincode to their Service Area.</i>",
   },
   {
     key: "contact_submitted",
@@ -146,7 +146,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_contact_submitted",
     variables: ["name", "email", "message"],
     defaultBody:
-      "✉️ <b>New Contact Form Submission</b>\n\n<b>Name</b> · {{name}}\n<b>Email</b> · {{email}}\n{{message}}\n\n<i>Review it in /admin/contact-submissions.</i>",
+      "✉️ <b>New Contact Form Submission</b>\n\n<pre>\nName    {{name}}\nEmail   {{email}}\n</pre>\n{{message}}\n\n<i>Review it in /admin/contact-submissions.</i>",
   },
   {
     key: "new_partner_application",
@@ -155,7 +155,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_new_partner_application",
     variables: ["businessName", "partnerTypeName"],
     defaultBody:
-      "📋 <b>New Partner Application</b>\n\n<b>Business</b> · {{businessName}}\n<b>Partner type</b> · {{partnerTypeName}}",
+      "📋 <b>New Partner Application</b>\n\n<pre>\nBusiness      {{businessName}}\nPartner type  {{partnerTypeName}}\n</pre>",
   },
   {
     key: "general_announcement",
@@ -181,7 +181,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/report_daily",
     variables: ["businessName", "revenue", "priorRevenue", "invoiceCount", "priorInvoiceCount", "workorderCount", "priorWorkorderCount", "changePct", "trendLine"],
     defaultBody:
-      "📊 <b>{{businessName}} — Daily Report</b>\n\n<b>Revenue</b> · {{revenue}} (prior {{priorRevenue}})\n<b>Invoices</b> · {{invoiceCount}} (prior {{priorInvoiceCount}})\n<b>Workorders</b> · {{workorderCount}} (prior {{priorWorkorderCount}})\n<b>Change</b> · {{changePct}}\n\n{{trendLine}}",
+      "📊 <b>{{businessName}} — Daily Report</b>\n\n<pre>\nRevenue          {{revenue}} (prior {{priorRevenue}})\nInvoices         {{invoiceCount}} (prior {{priorInvoiceCount}})\nWorkorders       {{workorderCount}} (prior {{priorWorkorderCount}})\nChange           {{changePct}}\n</pre>\n\n{{trendLine}}",
   },
   {
     key: "report_weekly",
@@ -190,7 +190,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/report_weekly",
     variables: ["businessName", "revenue", "priorRevenue", "invoiceCount", "priorInvoiceCount", "workorderCount", "priorWorkorderCount", "changePct", "trendLine"],
     defaultBody:
-      "📈 <b>{{businessName}} — Weekly Report</b>\n\n<b>Revenue</b> · {{revenue}} (prior {{priorRevenue}})\n<b>Invoices</b> · {{invoiceCount}} (prior {{priorInvoiceCount}})\n<b>Workorders</b> · {{workorderCount}} (prior {{priorWorkorderCount}})\n<b>Change</b> · {{changePct}}\n\n{{trendLine}}",
+      "📈 <b>{{businessName}} — Weekly Report</b>\n\n<pre>\nRevenue          {{revenue}} (prior {{priorRevenue}})\nInvoices         {{invoiceCount}} (prior {{priorInvoiceCount}})\nWorkorders       {{workorderCount}} (prior {{priorWorkorderCount}})\nChange           {{changePct}}\n</pre>\n\n{{trendLine}}",
   },
   {
     key: "report_monthly",
@@ -199,7 +199,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/report_monthly",
     variables: ["businessName", "revenue", "priorRevenue", "invoiceCount", "priorInvoiceCount", "workorderCount", "priorWorkorderCount", "changePct", "trendLine"],
     defaultBody:
-      "🗓️ <b>{{businessName}} — Monthly Report</b>\n\n<b>Revenue</b> · {{revenue}} (prior {{priorRevenue}})\n<b>Invoices</b> · {{invoiceCount}} (prior {{priorInvoiceCount}})\n<b>Workorders</b> · {{workorderCount}} (prior {{priorWorkorderCount}})\n<b>Change</b> · {{changePct}}\n\n{{trendLine}}",
+      "🗓️ <b>{{businessName}} — Monthly Report</b>\n\n<pre>\nRevenue          {{revenue}} (prior {{priorRevenue}})\nInvoices         {{invoiceCount}} (prior {{priorInvoiceCount}})\nWorkorders       {{workorderCount}} (prior {{priorWorkorderCount}})\nChange           {{changePct}}\n</pre>\n\n{{trendLine}}",
   },
   {
     key: "customer_data_otp",
@@ -211,7 +211,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     // demand from within the chat itself.
     command: "(sent from the app, not a chat command)",
     variables: ["code"],
-    defaultBody: "🔒 <b>Customer data access code</b>\n\n<code>{{code}}</code>\n\nEnter this in the app to view/export your Customer database. Expires in 5 minutes. Didn't request this? Ignore it.",
+    defaultBody: "🔒 <b>Customer data access code</b>\n\n<pre>\n{{code}}\n</pre>\n\nEnter this in the app to view/export your Customer database. Expires in 5 minutes. Didn't request this? Ignore it.",
   },
   {
     key: "connect_confirmation",
@@ -244,7 +244,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_wholesale_large_order",
     variables: ["businessName", "orderNumber", "customerName", "amount"],
     defaultBody:
-      "📦 <b>Wholesale Order Placed — {{businessName}}</b>\n\n<b>Order</b> · {{orderNumber}}\n<b>Customer</b> · {{customerName}}\n<b>Amount</b> · {{amount}}",
+      "📦 <b>Wholesale Order Placed — {{businessName}}</b>\n\n<pre>\nOrder         {{orderNumber}}\nCustomer      {{customerName}}\nAmount        {{amount}}\n</pre>",
   },
   {
     key: "wholesale_credit_limit_breach",
@@ -253,7 +253,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_wholesale_credit_limit_breach",
     variables: ["businessName", "customerName", "amount", "outstanding", "creditLimit"],
     defaultBody:
-      "🚫 <b>Credit Limit Breach Blocked — {{businessName}}</b>\n\n<b>Customer</b> · {{customerName}}\n<b>Order amount</b> · {{amount}}\n<b>Outstanding</b> · {{outstanding}}\n<b>Credit limit</b> · {{creditLimit}}\n<i>Order was blocked — it would have pushed this customer over their credit limit.</i>",
+      "🚫 <b>Credit Limit Breach Blocked — {{businessName}}</b>\n\n<pre>\nCustomer      {{customerName}}\nOrder amount  {{amount}}\nOutstanding   {{outstanding}}\nCredit limit  {{creditLimit}}\n</pre>\n<i>Order was blocked — it would have pushed this customer over their credit limit.</i>",
   },
   {
     key: "production_delayed",
@@ -262,7 +262,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_production_delayed",
     variables: ["businessName", "orderId", "productName", "quantityPlanned"],
     defaultBody:
-      "⚠️ <b>Production Delayed — {{businessName}}</b>\n\n<b>Order</b> · {{orderId}}\n<b>Product</b> · {{productName}}\n<b>Planned Qty</b> · {{quantityPlanned}}",
+      "⚠️ <b>Production Delayed — {{businessName}}</b>\n\n<pre>\nOrder         {{orderId}}\nProduct       {{productName}}\nPlanned Qty   {{quantityPlanned}}\n</pre>",
   },
   {
     key: "production_stock_shortfall",
@@ -271,7 +271,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_production_stock_shortfall",
     variables: ["businessName", "orderId", "productName", "materialLabel", "available", "required"],
     defaultBody:
-      "🛑 <b>Production Blocked — Stock Shortfall — {{businessName}}</b>\n\n<b>Order</b> · {{orderId}}\n<b>Product</b> · {{productName}}\n<b>Material</b> · {{materialLabel}}\n<b>Available</b> · {{available}}\n<b>Required</b> · {{required}}",
+      "🛑 <b>Production Blocked — Stock Shortfall — {{businessName}}</b>\n\n<pre>\nOrder         {{orderId}}\nProduct       {{productName}}\nMaterial      {{materialLabel}}\nAvailable     {{available}}\nRequired      {{required}}\n</pre>",
   },
   {
     key: "production_completed",
@@ -280,7 +280,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_production_completed",
     variables: ["businessName", "orderId", "productName", "quantityProduced", "totalCost"],
     defaultBody:
-      "✅ <b>Production Completed — {{businessName}}</b>\n\n<b>Order</b> · {{orderId}}\n<b>Product</b> · {{productName}}\n<b>Qty Produced</b> · {{quantityProduced}}\n<b>Total Cost</b> · {{totalCost}}",
+      "✅ <b>Production Completed — {{businessName}}</b>\n\n<pre>\nOrder         {{orderId}}\nProduct       {{productName}}\nQty Produced  {{quantityProduced}}\nTotal Cost    {{totalCost}}\n</pre>",
   },
   {
     key: "event_booking_confirmed",
@@ -289,7 +289,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_event_booking_confirmed",
     variables: ["businessName", "eventName", "bookingId"],
     defaultBody:
-      "🎉 <b>Event Confirmed — {{businessName}}</b>\n\n<b>Event</b> · {{eventName}}\n<b>Booking</b> · {{bookingId}}",
+      "🎉 <b>Event Confirmed — {{businessName}}</b>\n\n<pre>\nEvent         {{eventName}}\nBooking       {{bookingId}}\n</pre>",
   },
   {
     key: "event_starting_soon",
@@ -298,7 +298,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_event_starting_soon",
     variables: ["businessName", "eventName", "bookingId", "startAt"],
     defaultBody:
-      "⏰ <b>Event Starting Soon — {{businessName}}</b>\n\n<b>Event</b> · {{eventName}}\n<b>Booking</b> · {{bookingId}}\n<b>Starts</b> · {{startAt}}",
+      "⏰ <b>Event Starting Soon — {{businessName}}</b>\n\n<pre>\nEvent         {{eventName}}\nBooking       {{bookingId}}\nStarts        {{startAt}}\n</pre>",
   },
   {
     key: "event_payment_received",
@@ -307,7 +307,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_event_payment_received",
     variables: ["businessName", "eventName", "bookingId", "amount", "totalPaid"],
     defaultBody:
-      "💰 <b>Event Payment Received — {{businessName}}</b>\n\n<b>Event</b> · {{eventName}}\n<b>Booking</b> · {{bookingId}}\n<b>Amount</b> · {{amount}}\n<b>Total paid</b> · {{totalPaid}}",
+      "💰 <b>Event Payment Received — {{businessName}}</b>\n\n<pre>\nEvent         {{eventName}}\nBooking       {{bookingId}}\nAmount        {{amount}}\nTotal paid    {{totalPaid}}\n</pre>",
   },
   {
     key: "legal_court_date_upcoming",
@@ -316,7 +316,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_legal_court_date_upcoming",
     variables: ["businessName", "matterNumber", "title", "courtDate"],
     defaultBody:
-      "⚖️ <b>Upcoming Court Date — {{businessName}}</b>\n\n<b>Matter</b> · {{matterNumber}}\n<b>Title</b> · {{title}}\n<b>Court date</b> · {{courtDate}}",
+      "⚖️ <b>Upcoming Court Date — {{businessName}}</b>\n\n<pre>\nMatter        {{matterNumber}}\nTitle         {{title}}\nCourt date    {{courtDate}}\n</pre>",
   },
   {
     key: "legal_matter_status_changed",
@@ -325,7 +325,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_legal_matter_status_changed",
     variables: ["businessName", "matterNumber", "title", "prevStatus", "nextStatus"],
     defaultBody:
-      "📁 <b>Matter Status Changed — {{businessName}}</b>\n\n<b>Matter</b> · {{matterNumber}}\n<b>Title</b> · {{title}}\n<b>Status</b> · {{prevStatus}} → {{nextStatus}}",
+      "📁 <b>Matter Status Changed — {{businessName}}</b>\n\n<pre>\nMatter        {{matterNumber}}\nTitle         {{title}}\nStatus        {{prevStatus}} → {{nextStatus}}\n</pre>",
   },
   {
     key: "education_fee_overdue",
@@ -334,7 +334,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_education_fee_overdue",
     variables: ["businessName", "studentName", "installmentLabel", "dueDate", "amount"],
     defaultBody:
-      "⏰ <b>Fee Installment Overdue — {{businessName}}</b>\n\n<b>Student</b> · {{studentName}}\n<b>Installment</b> · {{installmentLabel}}\n<b>Due date</b> · {{dueDate}}\n<b>Amount</b> · {{amount}}",
+      "⏰ <b>Fee Installment Overdue — {{businessName}}</b>\n\n<pre>\nStudent       {{studentName}}\nInstallment   {{installmentLabel}}\nDue date      {{dueDate}}\nAmount        {{amount}}\n</pre>",
   },
   {
     key: "education_batch_starting",
@@ -343,7 +343,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_education_batch_starting",
     variables: ["businessName", "batchName", "courseName", "startDate"],
     defaultBody:
-      "🗓️ <b>Batch Starting — {{businessName}}</b>\n\n<b>Batch</b> · {{batchName}}\n<b>Course</b> · {{courseName}}\n<b>Starts</b> · {{startDate}}",
+      "🗓️ <b>Batch Starting — {{businessName}}</b>\n\n<pre>\nBatch         {{batchName}}\nCourse        {{courseName}}\nStarts        {{startDate}}\n</pre>",
   },
   {
     key: "education_enrollment_confirmed",
@@ -352,7 +352,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_education_enrollment_confirmed",
     variables: ["businessName", "studentName", "batchName", "courseName"],
     defaultBody:
-      "🎓 <b>Enrollment Confirmed — {{businessName}}</b>\n\n<b>Student</b> · {{studentName}}\n<b>Batch</b> · {{batchName}}\n<b>Course</b> · {{courseName}}",
+      "🎓 <b>Enrollment Confirmed — {{businessName}}</b>\n\n<pre>\nStudent       {{studentName}}\nBatch         {{batchName}}\nCourse        {{courseName}}\n</pre>",
   },
   {
     key: "hrms_late_check_in",
@@ -361,7 +361,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_hrms_late_check_in",
     variables: ["businessName", "employeeName", "nearestOfficeInfo"],
     defaultBody:
-      "🚫 <b>Check-in Blocked — {{businessName}}</b>\n\n<b>Employee</b> · {{employeeName}}\n<i>Attempted to check in outside every registered office's geofence.{{nearestOfficeInfo}}</i>",
+      "🚫 <b>Check-in Blocked — {{businessName}}</b>\n\n<pre>\nEmployee      {{employeeName}}\n</pre>\n<i>Attempted to check in outside every registered office's geofence.{{nearestOfficeInfo}}</i>",
   },
   {
     key: "hrms_leave_request_submitted",
@@ -370,7 +370,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_hrms_leave_request_submitted",
     variables: ["businessName", "employeeName", "leaveType", "startDate", "endDate"],
     defaultBody:
-      "📝 <b>Leave Request Submitted — {{businessName}}</b>\n\n<b>Employee</b> · {{employeeName}}\n<b>Leave type</b> · {{leaveType}}\n<b>From</b> · {{startDate}}\n<b>To</b> · {{endDate}}",
+      "📝 <b>Leave Request Submitted — {{businessName}}</b>\n\n<pre>\nEmployee      {{employeeName}}\nLeave type    {{leaveType}}\nFrom          {{startDate}}\nTo            {{endDate}}\n</pre>",
   },
   {
     key: "hrms_leave_decided",
@@ -379,7 +379,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_hrms_leave_decided",
     variables: ["businessName", "employeeName", "leaveType", "startDate", "endDate", "decision"],
     defaultBody:
-      "✅ <b>Leave Request {{decision}} — {{businessName}}</b>\n\n<b>Employee</b> · {{employeeName}}\n<b>Leave type</b> · {{leaveType}}\n<b>From</b> · {{startDate}}\n<b>To</b> · {{endDate}}",
+      "✅ <b>Leave Request {{decision}} — {{businessName}}</b>\n\n<pre>\nEmployee      {{employeeName}}\nLeave type    {{leaveType}}\nFrom          {{startDate}}\nTo            {{endDate}}\n</pre>",
   },
   {
     key: "hrms_payroll_completed",
@@ -388,7 +388,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_hrms_payroll_completed",
     variables: ["businessName", "employeeName", "month", "year", "netPay"],
     defaultBody:
-      "💵 <b>Payroll Finalized — {{businessName}}</b>\n\n<b>Employee</b> · {{employeeName}}\n<b>Period</b> · {{month}}/{{year}}\n<b>Net Pay</b> · {{netPay}}",
+      "💵 <b>Payroll Finalized — {{businessName}}</b>\n\n<pre>\nEmployee      {{employeeName}}\nPeriod        {{month}}/{{year}}\nNet Pay       {{netPay}}\n</pre>",
   },
   {
     key: "marketplace_new_order",
@@ -397,7 +397,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_marketplace_new_order",
     variables: ["businessName", "listingTitle", "quantity", "customerName", "totalAmount"],
     defaultBody:
-      "🛒 <b>New Marketplace Order — {{businessName}}</b>\n\n<b>Listing</b> · {{listingTitle}}\n<b>Qty</b> · {{quantity}}\n<b>Customer</b> · {{customerName}}\n<b>Total</b> · {{totalAmount}}",
+      "🛒 <b>New Marketplace Order — {{businessName}}</b>\n\n<pre>\nListing       {{listingTitle}}\nQty           {{quantity}}\nCustomer      {{customerName}}\nTotal         {{totalAmount}}\n</pre>",
   },
   {
     key: "marketplace_vendor_payout",
@@ -406,7 +406,7 @@ export const TELEGRAM_TEMPLATE_DEFS: TelegramTemplateDef[] = [
     command: "/test_marketplace_vendor_payout",
     variables: ["businessName", "vendorName", "amount"],
     defaultBody:
-      "💸 <b>Vendor Payout — {{businessName}}</b>\n\n<b>Vendor</b> · {{vendorName}}\n<b>Amount</b> · {{amount}}",
+      "💸 <b>Vendor Payout — {{businessName}}</b>\n\n<pre>\nVendor        {{vendorName}}\nAmount        {{amount}}\n</pre>",
   },
 ];
 

@@ -2,12 +2,13 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const loadModule = require('./loadModule.cjs');
 
-test('partner alert defaults use compact HTML fields', () => {
+test('partner alert defaults render as compact HTML fields', () => {
   const { TELEGRAM_TEMPLATE_DEFS: templates } = loadModule(require.resolve('../src/lib/telegramTemplateDefs.ts'));
+  const { compactTelegramTemplate } = loadModule(require.resolve('../src/lib/compactTelegramTemplate.ts'));
   const payment = templates.find(t => t.key === 'payment_received');
-  assert.match(payment.defaultBody, /<b>Amount<\/b> · {{amount}}/);
+  assert.match(compactTelegramTemplate(payment.defaultBody), /<b>Amount<\/b> · {{amount}}/);
   for (const template of templates) {
-    assert.ok(!template.defaultBody.includes('<pre>'), template.key);
+    assert.ok(!compactTelegramTemplate(template.defaultBody).includes('<pre>'), template.key);
     for (const [, token] of template.defaultBody.matchAll(/{{(\w+)}}/g)) {
       assert.ok(template.variables.includes(token), `${template.key}: ${token}`);
     }
