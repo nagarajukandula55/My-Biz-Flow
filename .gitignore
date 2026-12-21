@@ -22,3 +22,6 @@ next-env.d.ts
 
 # Disposable local database runtime and test data
 .local-test-db/
+
+# Generated from assets/logo-full-source.png before dev and build.
+/public/logo-full.png

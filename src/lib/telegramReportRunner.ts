@@ -24,6 +24,7 @@ import {
   type ReportPushDetail,
 } from "@/lib/telegramReportData";
 import { maybeSendPlatformReport } from "@/lib/platformReportData";
+import { reportDateKey } from "@/lib/telegramReportSchedule";
 
 export type TelegramReportRunResult = {
   partnersConsidered: number;
@@ -56,6 +57,10 @@ export async function runTelegramReportsNow(
 
     for (const cadence of TELEGRAM_REPORT_CADENCES) {
       const details = detailsByCadence.get(cadence)!;
+      if (settings.routing.report === "none") {
+        details.push({ partnerId: settings.partnerId, businessName, ok: false, skipped: true, error: "Reports disabled" });
+        continue;
+      }
 
       if (!shouldSendReportToday(cadence, now)) {
         details.push({ partnerId: settings.partnerId, businessName, ok: false, skipped: true, error: "Not due today for this cadence" });
@@ -67,7 +72,7 @@ export async function runTelegramReportsNow(
       }
 
       try {
-        await sendOnePartnerReport(settings.partnerId, cadence, now);
+        await sendOnePartnerReport(settings.partnerId, cadence, now, `report:${cadence}:${reportDateKey(now)}`);
         details.push({ partnerId: settings.partnerId, businessName, ok: true });
       } catch (err) {
         details.push({ partnerId: settings.partnerId, businessName, ok: false, error: err instanceof Error ? err.message : "Send failed" });

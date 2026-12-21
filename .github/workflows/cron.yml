@@ -3,11 +3,10 @@ name: Scheduled jobs
 # GitHub Actions owns all scheduled execution. No Vercel Cron is configured.
 on:
   schedule:
-    - cron: "7,37 4-13 * * *"
-    - cron: "0 3,7,11 * * *"
-    - cron: "*/30 4-13 * * *"
+    - cron: "0 6,14 * * *"
+    - cron: "0 2,10 * * *"
     - cron: "0 5 * * *"
-    - cron: "0,15 15 * * *"
+    - cron: "0 15,18,21 * * *"
     - cron: "0 13 * * *"
   workflow_dispatch:
     inputs:
@@ -54,11 +53,10 @@ jobs:
             else
               run "$MANUAL_JOB"
             fi
-          elif [ "$SCHEDULE" = "7,37 4-13 * * *" ]; then run payment-delivery
-          elif [ "$SCHEDULE" = "0 3,7,11 * * *" ]; then run field-force-offer-retry; run field-force-sla-monitor
-          elif [ "$SCHEDULE" = "*/30 4-13 * * *" ]; then run workflow-actions; run event-starting-soon
+          elif [ "$SCHEDULE" = "0 6,14 * * *" ]; then run payment-delivery; run workflow-actions; run event-starting-soon
+          elif [ "$SCHEDULE" = "0 2,10 * * *" ]; then run field-force-offer-retry; run field-force-sla-monitor
           elif [ "$SCHEDULE" = "0 5 * * *" ]; then run overdue-invoice-automations; run low-stock-automations; run billing-recurring-invoices
-          elif [ "$SCHEDULE" = "0,15 15 * * *" ]; then run telegram-reports
+          elif [ "$SCHEDULE" = "0 15,18,21 * * *" ]; then run telegram-reports
           elif [ "$SCHEDULE" = "0 13 * * *" ]; then run legal-court-date-reminders; run subscription-expiry-check
           else echo "Unknown schedule: $SCHEDULE" >&2; exit 1
           fi
