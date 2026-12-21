@@ -15,7 +15,7 @@ function validEnvelope(value: unknown): value is {
   const bounded = (s: unknown): s is string => typeof s === "string" && s.length > 0 && s.length <= 100;
   if (!bounded(v.businessId) || !bounded(v.partnerId) || !v.event || typeof v.event !== "object") return false;
   const e = v.event as Record<string, unknown>;
-  return typeof e.id === "string" && /^[wqpr]:[A-Za-z0-9_-]{1,100}$/.test(e.id) &&
+  return typeof e.id === "string" && /^[wqproa]:[A-Za-z0-9_-]{1,100}$/.test(e.id) &&
     typeof e.type === "string" && /^[A-Z0-9_]{1,80}$/.test(e.type) &&
     typeof e.direction === "string" && ["INFO", "CREDIT", "DEBIT"].includes(e.direction) &&
     typeof e.amount === "string" && /^\d{1,14}(\.\d{1,2})?$/.test(e.amount) &&
