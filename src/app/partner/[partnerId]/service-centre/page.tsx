@@ -17,6 +17,8 @@ import {
 import type { Column } from "@/components/DataTable";
 import {
   listBusinessRecords,
+  listBusinessRecordFields,
+  listBusinessRecordsByKeys,
   listBusinessRecordsPaginated,
   DEFAULT_BUSINESS_RECORD_PAGE_SIZE,
 } from "@/lib/businessRecords";
@@ -78,6 +80,10 @@ type SearchParams = {
 };
 
 const SEARCH_FIELDS = ["id", "customer", "device", "customerPhone"];
+const SUMMARY_FIELDS = [
+  "status", "brandName", "engineerName", "paymentMode", "warrantyStatus", "receivedDate",
+  "customer", "device", "customerPhone", "stage", "onHold", "cancelledAt", "cancelled", "stageHistory",
+];
 
 export default async function ServiceCentrePage({
   params,
@@ -113,7 +119,7 @@ export default async function ServiceCentrePage({
     // Card-driven filter — see the `milestone` SearchParams comment above:
     // this can't be pushed down to the DB query, so it's applied in-memory
     // against the full unfiltered set and paginated by hand.
-    allRows = await listBusinessRecords(params.partnerId, "service-centre");
+    allRows = await listBusinessRecordFields(params.partnerId, "service-centre", SUMMARY_FIELDS);
     const matchesMilestone = (row: (typeof allRows)[number]) => {
       const rowMilestone = computeDisplayStatus(row).milestone;
       return milestone === "OPEN" ? rowMilestone !== "CLOSED" && rowMilestone !== "CANCELLED" : rowMilestone === milestone;
@@ -122,14 +128,17 @@ export default async function ServiceCentrePage({
     pageSize = DEFAULT_BUSINESS_RECORD_PAGE_SIZE;
     total = filtered.length;
     totalPages = Math.max(1, Math.ceil(total / pageSize));
-    rows = filtered.slice((page - 1) * pageSize, page * pageSize);
+    rows = await listBusinessRecordsByKeys(
+      params.partnerId, "service-centre",
+      filtered.slice((page - 1) * pageSize, page * pageSize).map(row => String(row.id)),
+    );
   } else if (status) {
     // Status is a derived display value, not the legacy raw `data.status`
     // field. Older workorders can retain status=REPAIR_COMPLETED after their
     // real stage has moved to Closed, so filtering the raw field makes closed
     // calls appear under Repair Completed. Filter against the same computed
     // value used by the Status column instead.
-    allRows = await listBusinessRecords(params.partnerId, "service-centre");
+    allRows = await listBusinessRecordFields(params.partnerId, "service-centre", SUMMARY_FIELDS);
     const filtered = allRows.filter((row) => {
       if (computeDisplayStatus(row).label !== status) return false;
       if (brandName && String(row["brandName"] ?? "") !== brandName) return false;
@@ -145,17 +154,18 @@ export default async function ServiceCentrePage({
     pageSize = DEFAULT_BUSINESS_RECORD_PAGE_SIZE;
     total = filtered.length;
     totalPages = Math.max(1, Math.ceil(total / pageSize));
-    rows = filtered.slice((page - 1) * pageSize, page * pageSize);
+    rows = await listBusinessRecordsByKeys(
+      params.partnerId, "service-centre",
+      filtered.slice((page - 1) * pageSize, page * pageSize).map(row => String(row.id)),
+    );
   } else {
     if (!brandName && !engineerName && !paymentMode && !warrantyStatus && !from && !to && !q) {
-      // Cards, filter options and export already need this complete, ordered
-      // set. Reuse it for the common unfiltered page instead of issuing a
-      // second SELECT plus COUNT against the same partner's workorders.
-      allRows = await listBusinessRecords(params.partnerId, "service-centre");
-      pageSize = DEFAULT_BUSINESS_RECORD_PAGE_SIZE;
-      total = allRows.length;
-      totalPages = Math.max(1, Math.ceil(total / pageSize));
-      rows = allRows.slice((page - 1) * pageSize, page * pageSize);
+      const [summaryRows, pageResult] = await Promise.all([
+        listBusinessRecordFields(params.partnerId, "service-centre", SUMMARY_FIELDS),
+        listBusinessRecordsPaginated(params.partnerId, "service-centre", { page }),
+      ]);
+      allRows = summaryRows;
+      ({ rows, total, totalPages, pageSize } = pageResult);
     } else {
       [{ rows, total, totalPages, pageSize }, allRows] = await Promise.all([
         listBusinessRecordsPaginated(params.partnerId, "service-centre", {
@@ -164,7 +174,7 @@ export default async function ServiceCentrePage({
           dateRange: { field: "receivedDate", from, to },
           search: q ? { query: q, fields: SEARCH_FIELDS } : undefined,
         }),
-        listBusinessRecords(params.partnerId, "service-centre"),
+        listBusinessRecordFields(params.partnerId, "service-centre", SUMMARY_FIELDS),
       ]);
     }
   }

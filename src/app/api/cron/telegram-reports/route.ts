@@ -36,18 +36,13 @@ export async function GET(request: Request) {
 
   const now = new Date();
 
-  // GitHub Actions now triggers this endpoint every 10-15 min through the
-  // evening and overnight (see .github/workflows/cron.yml) since its
-  // `schedule` trigger is best-effort and has been observed landing as
-  // late as ~01:47 IST the next calendar day for a run meant to fire at
-  // Reports are intentionally limited to the 20:30-21:00 IST delivery slot.
-  // GitHub Actions fires twice in that slot for resilience; the per-partner
-  // cadence stamp makes the second attempt a cheap no-op after success.
+  // GitHub schedules can run hours late. Retry through 06:00 IST using
+  // the previous evening's report day for deduplication.
   if (!isWithinReportWindow(now)) {
-    return NextResponse.json({ ok: true, skipped: "Outside 20:30 IST - 21:00 IST report window" });
+    return NextResponse.json({ ok: true, skipped: "Outside 20:30 IST - 06:00 IST report window" });
   }
 
   const result = await runTelegramReportsNow(now, "cron");
 
-  return NextResponse.json({ ok: true, ...result });
+  return NextResponse.json({ ok: result.failed === 0, ...result }, { status: result.failed ? 500 : 200 });
 }

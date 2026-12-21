@@ -32,6 +32,15 @@ async function main() {
   if (!key || !(key in jobs)) {
     throw new Error(`Choose one job: ${Object.keys(jobs).join(", ")}`);
   }
+  // Scheduled work is unnecessary until a real active partner exists.
+  const activePartners = await prisma.partner.count({
+    where: { status: "Active", NOT: { id: { startsWith: "DEMO" } } },
+  });
+  if (!activePartners) {
+    console.log(`[scheduled-job] ${key}: skipped (no active non-demo partners)`);
+    return;
+  }
+
   const secret = process.env.CRON_SECRET;
   if (!secret) throw new Error("CRON_SECRET is required in the GitHub Actions environment.");
 

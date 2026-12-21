@@ -16,65 +16,8 @@ import { getOpsChatId } from "@/lib/platformSettings";
 import { logReportRun } from "@/lib/reportRunLog";
 import { istDateKey, istStartOfDay } from "@/lib/format";
 
-/** True when `d` falls on the last calendar day of its month. */
-function isLastDayOfMonth(d: Date): boolean {
-  return new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() === d.getDate();
-}
-
-function istMinutesSinceMidnight(now: Date): number {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Kolkata",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(now);
-  const hour = Number(parts.find((p) => p.type === "hour")?.value ?? "0");
-  const minute = Number(parts.find((p) => p.type === "minute")?.value ?? "0");
-  return hour * 60 + minute;
-}
-
-/**
- * The "business day" this run belongs to, for due-day/already-sent
- * purposes only (reportPeriodRange below still uses the true instant).
- * GitHub Actions `schedule` triggers are best-effort and have been
- * observed landing anywhere from minutes to ~7+ hours after their
- * configured time — confirmed via run history landing as late as 01:47 IST
- * the *next* calendar day for a run meant to fire at 20:30-23:00 IST. A
- * send that actually executes at, say, 00:30 IST must still count as last
- * night's report, not get silently skipped (wrong "today") or send an
- * almost-empty digest for a day that just started. So the day rolls over
- * at 06:00 IST, not midnight: anything before 6 AM IST is still "yesterday"
- * for cadence/idempotency purposes.
- */
-function reportDay(now: Date): Date {
-  if (istMinutesSinceMidnight(now) < 6 * 60) {
-    return new Date(now.getTime() - 24 * 60 * 60 * 1000);
-  }
-  return now;
-}
-
-/** Which day the cron should actually send each frequency on — DAILY every business day, WEEKLY only Saturday, MONTHLY only the last day of the month — all evaluated against reportDay(), not the raw instant, so a late-landing run still resolves to the right day. Reports cover the immediately preceding, now-complete period, not "so far today". */
-export function shouldSendReportToday(frequency: ReportFrequency, now: Date): boolean {
-  const day = reportDay(now);
-  if (frequency === "DAILY") return true;
-  if (frequency === "WEEKLY") return day.getDay() === 6; // Saturday
-  return isLastDayOfMonth(day); // MONTHLY
-}
-
-/**
- * True only during the requested 20:30-21:00 IST delivery slot. The workflow
- * fires twice in this slot and alreadySentToday provides idempotency.
- */
-export function isWithinReportWindow(now: Date): boolean {
-  const minutesSinceMidnight = istMinutesSinceMidnight(now);
-  return minutesSinceMidnight >= 20 * 60 + 30 && minutesSinceMidnight < 21 * 60; // 20:30-21:00 IST
-}
-
-/** True once this partner has already gotten (or had an attempted) send today for this cadence — Vercel Cron doesn't guarantee exactly-once, so this is the idempotency check. Each cadence only ever triggers once per calendar day (see shouldSendReportToday), so a same-day check per cadence is sufficient. `lastReportSentAt` is TelegramSettingsRecord's per-cadence stamp map (src/lib/telegram.ts). Compared as an IST calendar day, not the server/runner's local zone — otherwise a UTC-day rollover mid-window could misclassify a send as "not today" or vice versa. */
-export function alreadySentToday(lastReportSentAt: Date | null | undefined, now: Date): boolean {
-  if (!lastReportSentAt) return false;
-  return istDateKey(lastReportSentAt) === istDateKey(reportDay(now));
-}
+export { shouldSendReportToday, isWithinReportWindow, alreadySentToday } from "@/lib/telegramReportSchedule";
+import { reportBusinessDay } from "@/lib/telegramReportSchedule";
 
 /**
  * [start, end) for the just-completed period this digest reports on. Runs
@@ -89,32 +32,35 @@ export function reportPeriodRange(frequency: ReportFrequency, now: Date): { star
   // calendar day from the IST day a partner actually experiences, skewing
   // which transactions land in "today" vs "the prior period" by ~5.5h.
   // Same reasoning `alreadySentToday` below already applies via istDateKey.
-  const todayMidnight = istStartOfDay(now);
+  const day = reportBusinessDay(now);
+  const todayMidnight = istStartOfDay(day);
+  // A delayed run after midnight still reports the preceding business day.
+  const end = day === now ? now : istStartOfDay(now);
 
   if (frequency === "DAILY") {
     // Today (00:00 IST -> now, i.e. through the 9 PM send) vs. the full prior day.
     const start = todayMidnight;
     const priorEnd = start;
     const priorStart = new Date(priorEnd.getTime() - DAY_MS);
-    return { start, end: now, priorStart, priorEnd };
+    return { start, end, priorStart, priorEnd };
   }
   if (frequency === "WEEKLY") {
     // Runs Saturday evening -- the trailing 7 IST days through now (Sun-Sat) vs. the 7 before that.
     const start = new Date(todayMidnight.getTime() - 6 * DAY_MS);
     const priorEnd = start;
     const priorStart = new Date(priorEnd.getTime() - 7 * DAY_MS);
-    return { start, end: now, priorStart, priorEnd };
+    return { start, end, priorStart, priorEnd };
   }
   // MONTHLY -- runs on the last day of the month, evening, so the period
   // that just "completed" is the current IST calendar month itself (1st ->
   // now), vs. the full prior IST calendar month.
-  const [year, month] = istDateKey(now).split("-").map(Number);
+  const [year, month] = istDateKey(day).split("-").map(Number);
   const istFirstOfMonth = (y: number, m: number) =>
     new Date(`${y}-${String(m).padStart(2, "0")}-01T00:00:00+05:30`);
   const start = istFirstOfMonth(year, month);
   const priorStart = month === 1 ? istFirstOfMonth(year - 1, 12) : istFirstOfMonth(year, month - 1);
   const priorEnd = start;
-  return { start, end: now, priorStart, priorEnd };
+  return { start, end, priorStart, priorEnd };
 }
 
 export type PartnerReportStats = {
@@ -240,7 +186,9 @@ const FREQUENCY_LABEL: Record<ReportFrequency, string> = { DAILY: "Daily", WEEKL
  * is always sent first regardless, so the partner's own Telegram reflects
  * the outcome independently of what the caller does with the thrown error.
  */
-export async function sendOnePartnerReport(partnerId: string, frequency: ReportFrequency, now: Date): Promise<void> {
+export async function sendOnePartnerReport(
+  partnerId: string, frequency: ReportFrequency, now: Date, retryKey?: string,
+): Promise<void> {
   const partner = await getPartner(partnerId);
   if (!partner) throw new Error("Partner not found");
 
@@ -256,7 +204,7 @@ export async function sendOnePartnerReport(partnerId: string, frequency: ReportF
     priorWorkorderCount: prior.workorderCount,
     changePct,
   });
-  const delivered = await sendPartnerTelegramReport(partnerId, frequency, message);
+  const delivered = await sendPartnerTelegramReport(partnerId, frequency, message, retryKey);
 
   const when = now.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
   const confirmation = delivered
@@ -264,7 +212,7 @@ export async function sendOnePartnerReport(partnerId: string, frequency: ReportF
     : `❌ Your ${FREQUENCY_LABEL[frequency]} business report could NOT be delivered today (${when}) — no Telegram chat connected, or the bot was blocked/removed. Reconnect Telegram from Service Centre › Telegram Alerts.`;
   // Best-effort — a confirmation-send hiccup itself never masks/replaces
   // the report delivery outcome already determined above.
-  await sendPartnerTelegramAlert(partnerId, "report", confirmation).catch(() => {});
+  if (delivered) await sendPartnerTelegramAlert(partnerId, "report", confirmation).catch(() => {});
 
   if (!delivered) {
     throw new Error("Report built but not delivered — no Telegram chat connected, bot blocked, or bot not configured");

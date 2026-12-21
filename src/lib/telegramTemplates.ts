@@ -303,7 +303,7 @@ export async function businessReportMessage(opts: {
   const body = await getTelegramTemplateBody(REPORT_TEMPLATE_KEY[opts.frequency]);
   const changeUp = opts.changePct !== "n/a" && Number(opts.changePct.replace("%", "")) >= 0;
   return renderTelegramTemplate(body, {
-    businessName: opts.partnerBusinessName,
+    businessName: opts.partnerBusinessName.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"),
     revenue: opts.revenue,
     priorRevenue: opts.priorRevenue,
     invoiceCount: String(opts.invoiceCount),

@@ -354,7 +354,8 @@ async function sendTelegramAlertInternal(
   partnerId: string,
   type: TelegramRoutingKey | "test",
   message: string,
-  workorderId: string | null
+  workorderId: string | null,
+  retry?: { logType: string; deliveredChatIds: Set<string> },
 ): Promise<boolean> {
   const settings = await getTelegramSettings(partnerId);
   const chatIds = resolveChatIdsForType(settings, type);
@@ -369,7 +370,7 @@ async function sendTelegramAlertInternal(
     for (const chatId of chatIds) {
       console.log(`[telegram:not-configured] would send to partner ${partnerId} chat ${chatId}: ${message}`);
       await recordTelegramLog({
-        partnerId, type, message, chatId, sent: false,
+        partnerId, type: retry?.logType ?? type, message, chatId, sent: false,
         reason: "not configured — no TELEGRAM_BOT_TOKEN", workorderId,
       });
     }
@@ -381,7 +382,12 @@ async function sendTelegramAlertInternal(
   // a failure delivering to one chat doesn't affect the other, and so
   // reply-threading (findWorkorderByReplyMessageId) still resolves per-chat.
   let delivered = false;
+  let allDelivered = true;
   for (const chatId of chatIds) {
+    if (retry?.deliveredChatIds.has(chatId)) {
+      delivered = true;
+      continue;
+    }
     try {
       const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
         method: "POST",
@@ -411,20 +417,22 @@ async function sendTelegramAlertInternal(
       if (body?.ok) {
         const sentMessageId = typeof body.result?.message_id === "number" ? body.result.message_id : null;
         await recordTelegramLog({
-          partnerId, type, message, chatId, sent: true, reason: null,
+          partnerId, type: retry?.logType ?? type, message, chatId, sent: true, reason: null,
           messageId: sentMessageId, workorderId,
         });
         delivered = true;
       } else {
+        allDelivered = false;
         const reason = body?.description || `Telegram API error (status ${res.status})`;
-        await recordTelegramLog({ partnerId, type, message, chatId, sent: false, reason, workorderId });
+        await recordTelegramLog({ partnerId, type: retry?.logType ?? type, message, chatId, sent: false, reason, workorderId });
       }
     } catch (err) {
+      allDelivered = false;
       console.error("[telegram] send failed:", err);
-      await recordTelegramLog({ partnerId, type, message, chatId, sent: false, reason: "send failed", workorderId });
+      await recordTelegramLog({ partnerId, type: retry?.logType ?? type, message, chatId, sent: false, reason: "send failed", workorderId });
     }
   }
-  return delivered;
+  return retry ? delivered && allDelivered : delivered;
 }
 
 /** Reasons recordTelegramLog can carry that reflect a partner-fixable
@@ -511,22 +519,22 @@ export async function sendWorkorderTelegramAlert(
   return sendTelegramAlertInternal(partnerId, type, message, workorderId);
 }
 
-/**
- * Sends one cadence of the scheduled business-summary digest to a partner's
- * connected chat(s) (honouring routing["report"] — "none" opts out) and
- * stamps that cadence's entry in `lastReportSentAt` so
- * /api/cron/telegram-reports's idempotency check sees this partner/cadence
- * as done for the current period even if the cron runs again the same day
- * (Vercel Cron doesn't guarantee exactly-once). Stamped regardless of
- * whether a chat is actually connected/a bot token is configured --
- * "attempted for this period" is the right idempotency signal, not
- * "successfully delivered". Returns the real delivery result (true only if
- * at least one chat actually confirmed receipt) so callers can tell a
- * partner/admin whether today's report genuinely went out — see
- * sendOnePartnerReport in telegramReportData.ts.
+/** Send a report and stamp the cadence after delivery. Scheduled retries
+ * remember successful chat deliveries so a partial failure can be retried.
  */
-export async function sendPartnerTelegramReport(partnerId: string, cadence: TelegramReportCadence, message: string): Promise<boolean> {
-  const delivered = await sendTelegramAlertInternal(partnerId, "report", message, null);
+export async function sendPartnerTelegramReport(
+  partnerId: string, cadence: TelegramReportCadence, message: string, retryKey?: string,
+): Promise<boolean> {
+  // A scheduled retry should only send to chats that missed this report.
+  const previous = retryKey ? await prisma.telegramLogEntry.findMany({
+    where: { partnerId, type: retryKey, sent: true },
+    select: { chatId: true },
+  }) : [];
+  const delivered = await sendTelegramAlertInternal(partnerId, "report", message, null, retryKey ? {
+    logType: retryKey,
+    deliveredChatIds: new Set(previous.flatMap(row => row.chatId ? [row.chatId] : [])),
+  } : undefined);
+  if (!delivered) return false;
   const existing = await getTelegramSettings(partnerId);
   // Json column -- store ISO strings, not Date objects, so the round-trip
   // through parseLastReportSentAt() above stays well-defined.
