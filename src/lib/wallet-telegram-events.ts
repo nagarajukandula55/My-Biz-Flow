@@ -7,7 +7,8 @@ const OWNER = "__platform_wallet_telegram__";
 const CURSORS = "wallet-telegram-cursors";
 const DELIVERIES = "wallet-telegram-deliveries";
 type Cursor = { date: string; id: string };
-type Event = { id: string; type: string; direction: string; amount: string; status: string; createdAt: string; referenceType: string | null };
+export type WalletTelegramEvent = { id: string; type: string; direction: string; amount: string; status: string; createdAt: string };
+type Event = WalletTelegramEvent;
 const key = (moduleSlug: string, recordKey: string) => ({ partnerId_moduleSlug_recordKey: { partnerId: OWNER, moduleSlug, recordKey } });
 const escape = (s: string) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
@@ -36,7 +37,7 @@ async function advanceCursor(partnerId: string, cursor: Cursor) {
   });
 }
 
-async function deliver(partnerId: string, event: Event) {
+export async function deliverWalletTelegramEvent(partnerId: string, event: Event) {
   const recordKey = partnerId + ":" + event.id;
   let row;
   try {
@@ -72,7 +73,7 @@ export async function deliverWalletTelegramEvents() {
         const data = await response.json() as { events?: Event[] };
         if (!Array.isArray(data.events)) throw new Error("Invalid event feed.");
         for (const event of data.events) {
-          const result = await deliver(partner.partnerId, event);
+          const result = await deliverWalletTelegramEvent(partner.partnerId, event);
           if (result === "sent") totals.sent++;
           if (result === "review") totals.review++;
           cursor = { date: new Date(event.createdAt).toISOString(), id: event.id };
