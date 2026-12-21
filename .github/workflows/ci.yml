@@ -43,6 +43,9 @@ jobs:
       - name: Offline safety tests
         run: npm run test:safety
 
+      - name: Wallet event signature tests
+        run: node --test tests/wallet-event-auth.test.cjs
+
       - name: Type check
         run: npx tsc --noEmit
 
