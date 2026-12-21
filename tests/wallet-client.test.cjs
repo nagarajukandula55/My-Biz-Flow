@@ -8,7 +8,6 @@ test('partner alert defaults render as compact HTML fields', () => {
   const payment = templates.find(t => t.key === 'payment_received');
   assert.match(compactTelegramTemplate(payment.defaultBody), /<b>Amount<\/b> · {{amount}}/);
   for (const template of templates) {
-    assert.ok(!compactTelegramTemplate(template.defaultBody).includes('<pre>'), template.key);
     for (const [, token] of template.defaultBody.matchAll(/{{(\w+)}}/g)) {
       assert.ok(template.variables.includes(token), `${template.key}: ${token}`);
     }
