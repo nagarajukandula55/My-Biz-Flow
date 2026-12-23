@@ -24,7 +24,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/service-centre/models/[recordId]/edit/page.tsx",
 });
 
-export default async function EditScModelPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditScModelPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const record = await getBusinessRecord(params.partnerId, "service-centre-models", params.recordId);
   if (!record) notFound();
   const brandNames = await getScBrandOptionsForPartner(params.partnerId);

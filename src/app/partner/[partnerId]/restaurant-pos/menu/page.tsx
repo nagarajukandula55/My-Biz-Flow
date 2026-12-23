@@ -27,7 +27,10 @@ const menuFields = [
   { key: "taxRate", label: "Tax rate (%)", type: "number" as const, required: true },
 ];
 
-export default async function RestaurantMenuPage({ params, searchParams }: { params: { partnerId: string }; searchParams?: { saved?: string; removed?: string } }) {
+export default async function RestaurantMenuPage({ params: requestParams, searchParams: requestSearchParams }: { params: Promise<{ partnerId: string }>; searchParams?: Promise<{ saved?: string; removed?: string }> }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const [module, menu] = await Promise.all([getModule("restaurant-pos"), listRestaurantMenuItems(params.partnerId)]);
   const base = `/partner/${params.partnerId}/restaurant-pos`;
   return <AppShell topbarTitle={`${module?.label ?? "Restaurant POS"} - Menu`}>

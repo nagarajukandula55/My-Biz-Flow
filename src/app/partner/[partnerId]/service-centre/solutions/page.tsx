@@ -23,7 +23,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function SolutionsPage({ params }: { params: { partnerId: string } }) {
+export default async function SolutionsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const columns = await applyCustomizations("service-centre.solutions.list", solutionsColumns);
   const rows = await listBusinessRecords(params.partnerId, "service-centre-solutions");
 

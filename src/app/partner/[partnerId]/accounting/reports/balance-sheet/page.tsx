@@ -19,12 +19,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function BalanceSheetPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams?: { asOf?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams?: Promise<{ asOf?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const tierGate = await renderTierGate(params.partnerId, "accounting.reports.balance-sheet", "Balance Sheet");
   if (tierGate) return <AppShell topbarTitle="Balance Sheet">{tierGate}</AppShell>;
 

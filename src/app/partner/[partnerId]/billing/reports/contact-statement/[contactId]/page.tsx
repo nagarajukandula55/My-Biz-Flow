@@ -22,10 +22,12 @@ export const dynamic = "force-dynamic";
 type LedgerEntry = { date: string; type: string; ref: string; charge: number; credit: number };
 
 export default async function ContactStatementPage({
-  params,
+  params: requestParams,
 }: {
-  params: { partnerId: string; contactId: string };
+  params: Promise<{ partnerId: string; contactId: string }>;
 }) {
+  const params = await requestParams;
+
   const contact = await getBusinessRecord(params.partnerId, "billing-contacts", params.contactId);
   if (!contact) notFound();
   const contactName = String(contact["name"] ?? contact["id"]);

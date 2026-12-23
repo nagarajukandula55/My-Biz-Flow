@@ -25,7 +25,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function ScModelListPage({ params }: { params: { partnerId: string } }) {
+export default async function ScModelListPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "service-centre.models.list", "Device Models");
   if (tierGate) return <AppShell topbarTitle={"Device Models"}>{tierGate}</AppShell>;
 

@@ -32,7 +32,9 @@ registerPage({
  * needs fs to apply Super-Admin label/icon overrides, which cannot run in a
  * Client Component) and hands the interactive body to SettingsPageClient.
  */
-export default async function SettingsPage({ params }: { params: { partnerId: string } }) {
+export default async function SettingsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const session = await requirePartnerSessionForPage(params.partnerId);
   if (session.kind === "staff") redirect(`/partner/${params.partnerId}/telecalling/queue`);
   const workspaceModules = await getVisibleModuleSlugs(params.partnerId);

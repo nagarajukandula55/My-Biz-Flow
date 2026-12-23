@@ -19,7 +19,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function NewJournalEntryPage({ params }: { params: { partnerId: string } }) {
+export default async function NewJournalEntryPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const accounts = await listChartOfAccounts(params.partnerId);
   const accountOptions = accounts.filter((a) => a.isActive).map((a) => ({ id: a.id, accountCode: a.accountCode, accountName: a.accountName }));
 

@@ -24,12 +24,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function TelecallingPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams: { status?: string; state?: string; city?: string; assignedToId?: string; q?: string; page?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<{ status?: string; state?: string; city?: string; assignedToId?: string; q?: string; page?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   await requireTelecallingManager(params.partnerId);
   const filter = {
     status: searchParams.status || undefined,

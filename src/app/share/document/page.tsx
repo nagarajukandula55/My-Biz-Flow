@@ -5,7 +5,9 @@ import { SharedDocumentPrintButton } from "@/components/SharedDocumentPrintButto
 
 export const dynamic = "force-dynamic";
 
-export default async function SharedDocumentPage({ searchParams }: { searchParams: { token?: string } }) {
+export default async function SharedDocumentPage({ searchParams: requestSearchParams }: { searchParams: Promise<{ token?: string }> }) {
+  const searchParams = await requestSearchParams;
+
   if (!searchParams.token) notFound();
   let claims;
   try { claims = await verifyDocumentShareToken(searchParams.token); } catch { notFound(); }

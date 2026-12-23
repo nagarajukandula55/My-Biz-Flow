@@ -22,7 +22,9 @@ const fields: FormFieldDef[] = [
   { key: "category", label: "Category", type: "text", required: false },
 ];
 
-export default async function NewEventResourcePage({ params }: { params: { partnerId: string } }) {
+export default async function NewEventResourcePage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("event-booking");
 

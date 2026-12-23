@@ -22,10 +22,12 @@ registerPage({
 });
 
 export default async function DeliveryChallanDocumentPage({
-  params,
+  params: requestParams,
 }: {
-  params: { partnerId: string; recordId: string };
+  params: Promise<{ partnerId: string; recordId: string }>;
 }) {
+  const params = await requestParams;
+
   const record = await getBusinessRecord(params.partnerId, "billing-delivery-challans", params.recordId);
   if (!record) notFound();
   const partner = await getPartner(params.partnerId);

@@ -22,7 +22,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/marketplace/[recordId]/edit/page.tsx",
 });
 
-export default async function EditMarketplacePage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditMarketplacePage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("marketplace");
   const listing = await getMarketplaceListing(params.partnerId, params.recordId);
   if (!listing) notFound();

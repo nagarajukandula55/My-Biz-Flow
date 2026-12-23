@@ -80,12 +80,15 @@ type SearchParams = {
 const SEARCH_FIELDS = ["id", "customer", "device", "customerPhone"];
 
 export default async function ServiceCentrePage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams: SearchParams;
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<SearchParams>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const mod = await getModule("service-centre");
   // Narrowed to exactly the 12 columns requested for this list (see
   // serviceCentreListColumns) — the full ~39-field serviceCentreColumns set

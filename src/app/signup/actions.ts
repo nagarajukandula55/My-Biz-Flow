@@ -205,7 +205,7 @@ export async function registerBusiness(formData: FormData) {
   } catch {
     redirect("/login?error=server_misconfigured");
   }
-  cookies().set(PARTNER_SESSION_COOKIE, token, {
+  (await cookies()).set(PARTNER_SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",

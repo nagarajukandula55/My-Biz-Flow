@@ -27,7 +27,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function ProviderDashboardPage({ params }: { params: { partnerId: string } }) {
+export default async function ProviderDashboardPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const provider = await getCurrentProvider(params.partnerId);
   if (!provider) redirect(`/partner/${params.partnerId}/field-force/provider/login`);
 
@@ -39,7 +41,7 @@ export default async function ProviderDashboardPage({ params }: { params: { part
     listNotifications(params.partnerId, "provider", provider.id),
   ]);
 
-  const locale = getLocaleFromCookie();
+  const locale = (await getLocaleFromCookie());
 
   return (
     <div dir={isRtl(locale) ? "rtl" : "ltr"} className="mx-auto max-w-2xl p-6">

@@ -14,6 +14,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "@/lib/passwords";
+import { guardedPasswordAttempt } from "@/lib/passwordAttemptGuard";
 
 export const POS_STAFF_SESSION_COOKIE = "mbf_pos_staff_session";
 
@@ -24,12 +25,12 @@ export async function verifyPosStaffLogin(partnerId: string, staffCode: string, 
   });
   if (!staff || staff.posAccount.partnerId !== partnerId) return null;
   if (staff.status !== "Active") return null;
-  if (!verifyPassword(password, staff.passwordHash)) return null;
-  return staff;
+  return guardedPasswordAttempt("pos-staff", staff.id, async () =>
+    verifyPassword(password, staff.passwordHash) ? staff : null);
 }
 
 export async function getCurrentPosStaff(partnerId: string) {
-  const claims = await verifyPosSessionToken(cookies().get(POS_STAFF_SESSION_COOKIE)?.value);
+  const claims = await verifyPosSessionToken((await cookies()).get(POS_STAFF_SESSION_COOKIE)?.value);
   if (!claims || claims.partnerId !== partnerId) return null;
   const id = claims.staffId;
   const staff = await prisma.posStaff.findUnique({ where: { id }, include: { posAccount: true } });

@@ -24,11 +24,13 @@ registerPage({
   sourceFile: "src/app/track/page.tsx",
 });
 
-export default function TrackPage({
-  searchParams,
+export default async function TrackPage({
+  searchParams: requestSearchParams,
 }: {
-  searchParams: { error?: string };
+  searchParams: Promise<{ error?: string }>;
 }) {
+  const searchParams = await requestSearchParams;
+
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-bg px-6">
       <div className="w-full max-w-sm rounded-lg border border-border bg-bg-raised p-8">

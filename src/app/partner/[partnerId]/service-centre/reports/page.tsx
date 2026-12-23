@@ -40,12 +40,15 @@ type SearchParams = {
 export const dynamic = "force-dynamic";
 
 export default async function ReportBuilderPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams: SearchParams;
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<SearchParams>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const savedReports = await listBusinessRecords(params.partnerId, REPORT_DEFINITIONS_MODULE);
 
   const rawFields = searchParams.fields;

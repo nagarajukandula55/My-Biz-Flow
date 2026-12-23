@@ -26,12 +26,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function NewRentalsPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams?: { assetId?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams?: Promise<{ assetId?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("rentals");
   const assets = await listActiveAssets(params.partnerId);

@@ -22,7 +22,9 @@ const fields: FormFieldDef[] = [
   { key: "isActive", label: "Active", type: "boolean", required: false },
 ];
 
-export default async function NewEducationCoursePage({ params }: { params: { partnerId: string } }) {
+export default async function NewEducationCoursePage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   return (
     <AppShell topbarTitle="New Course">
       <div>

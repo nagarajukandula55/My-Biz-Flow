@@ -24,12 +24,15 @@ const ERROR_MESSAGES: Record<string, string> = {
 };
 
 export default async function StaffChangePasswordPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams: { error?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<{ error?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const session = await getStaffSession();
   if (!session || session.partnerId !== params.partnerId) {
     redirect(`/partner/${params.partnerId}/telecalling/login`);

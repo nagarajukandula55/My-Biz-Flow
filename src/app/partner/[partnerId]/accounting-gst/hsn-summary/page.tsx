@@ -26,7 +26,9 @@ const HSN_COLUMNS: Column[] = [
   { key: "taxAmount", label: "Tax Amount", type: "currency" },
 ];
 
-export default async function HsnSummaryPage({ params }: { params: { partnerId: string } }) {
+export default async function HsnSummaryPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const [invoices, items] = await Promise.all([
     listBusinessRecords(params.partnerId, "billing"),
     listBusinessRecords(params.partnerId, "billing-items"),

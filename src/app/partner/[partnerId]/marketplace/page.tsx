@@ -23,7 +23,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function MarketplacePage({ params }: { params: { partnerId: string } }) {
+export default async function MarketplacePage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("marketplace");
   const columns = await applyCustomizations("marketplace.list", marketplaceListingColumns);
   const listings = await listMarketplaceListings(params.partnerId);

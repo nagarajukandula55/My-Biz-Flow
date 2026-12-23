@@ -23,7 +23,9 @@ const fields: FormFieldDef[] = [
   { key: "isActive", label: "Active", type: "boolean", required: false },
 ];
 
-export default async function NewDriverPage({ params }: { params: { partnerId: string } }) {
+export default async function NewDriverPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("logistics-fleet");
 

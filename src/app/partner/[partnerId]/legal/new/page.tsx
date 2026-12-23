@@ -21,7 +21,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/legal/new/page.tsx",
 });
 
-export default async function NewLegalPage({ params }: { params: { partnerId: string } }) {
+export default async function NewLegalPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("legal");
   const clients = await listLegalClients(params.partnerId);
 

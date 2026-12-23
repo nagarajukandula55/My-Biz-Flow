@@ -24,7 +24,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/service-centre/[recordId]/edit/page.tsx",
 });
 
-export default async function EditServiceCentrePage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditServiceCentrePage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("service-centre");
   const record = await getBusinessRecord(params.partnerId, "service-centre", params.recordId);
   if (!record) notFound();

@@ -10,7 +10,9 @@ registerPage({ id: "wholesale-b2b.network", moduleSlug: "wholesale-b2b", title: 
 const CORE_TRACKED_MODULES = ["billing", "billing-payments", "inventory-stock", "inventory-stock-adjustments", "pos", "wholesale-b2b"];
 const formatDate = (date?: Date | null) => date ? date.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }) : "Never";
 
-export default async function WholesaleDealerNetworkPage({ params }: { params: { partnerId: string } }) {
+export default async function WholesaleDealerNetworkPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const session = await requirePartnerSessionForPage(params.partnerId);
   if (session.kind === "staff") return <AppShell topbarTitle="Dealer Network"><div className="mbf-page p-6">Owner access is required.</div></AppShell>;
   const links = await prisma.distributorDealerRelationship.findMany({

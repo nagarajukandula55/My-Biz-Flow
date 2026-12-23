@@ -6,7 +6,9 @@ export const dynamic = "force-dynamic";
 const STEPS = ["requested", "confirmed", "assigned", "en-route", "in-progress", "completed"];
 const LABELS: Record<string, string> = { requested: "Request received", confirmed: "Provider confirmed", assigned: "Provider assigned", "en-route": "Provider on the way", "in-progress": "Service in progress", completed: "Service completed", cancelled: "Booking cancelled" };
 
-export default async function PublicFieldForceTrackingPage({ params }: { params: { token: string } }) {
+export default async function PublicFieldForceTrackingPage({ params: requestParams }: { params: Promise<{ token: string }> }) {
+  const params = await requestParams;
+
   const booking = await getPublicBookingByToken(params.token);
   if (!booking) notFound();
   const current = booking.status === "cancelled" ? -1 : STEPS.indexOf(booking.status);

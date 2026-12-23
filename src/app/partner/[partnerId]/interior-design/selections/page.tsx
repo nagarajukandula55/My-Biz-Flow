@@ -5,7 +5,9 @@ import { registerPage } from "@/lib/designer/registry";
 import { createInteriorSelectionAction, convertInteriorSelectionToBoqAction } from "../controls/actions";
 
 registerPage({ id: "interior-design.selections", moduleSlug: "interior-design", title: "Material Selections", path: "/partner/[partnerId]/interior-design/selections", kind: "list", superAdminOnly: false, customizableRegions: [], explanation: "Project-linked room and material selections with client approval and procurement readiness status. Records are auditable and separate from the measurement BOQ until the designer is ready to convert the decision into a priced line.", sourceFile: "src/app/partner/[partnerId]/interior-design/selections/page.tsx" });
-export default async function InteriorSelectionsPage({ params }: { params: { partnerId: string } }) {
+export default async function InteriorSelectionsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const session = await requirePartnerSessionForPage(params.partnerId);
   if (session.kind === "staff") return <AppShell topbarTitle="Material Selections"><div className="mbf-page p-6">Owner access is required.</div></AppShell>;
   const [projects, selections] = await Promise.all([listBusinessRecords(params.partnerId, "interior-design"), listBusinessRecords(params.partnerId, "interior-selection")]);

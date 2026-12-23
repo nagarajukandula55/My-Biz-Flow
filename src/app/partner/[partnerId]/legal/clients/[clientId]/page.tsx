@@ -21,12 +21,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function LegalClientDetailPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string; clientId: string };
-  searchParams?: { created?: string; updated?: string };
+  params: Promise<{ partnerId: string; clientId: string }>;
+  searchParams?: Promise<{ created?: string; updated?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const mod = await getModule("legal");
   const client = await getLegalClient(params.partnerId, params.clientId);
   if (!client) notFound();

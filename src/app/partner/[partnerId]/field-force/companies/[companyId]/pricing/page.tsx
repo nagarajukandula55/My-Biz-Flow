@@ -10,7 +10,9 @@ registerPage({ id: "field-force.company-pricing", moduleSlug: "field-force", tit
 
 export const dynamic = "force-dynamic";
 
-export default async function CompanyPricingPage({ params }: { params: { partnerId: string; companyId: string } }) {
+export default async function CompanyPricingPage({ params: requestParams }: { params: Promise<{ partnerId: string; companyId: string }> }) {
+  const params = await requestParams;
+
   const partnerId = await requireSessionPartnerId(params.partnerId);
   const company = await getCompany(params.companyId, partnerId);
   if (!company) return null;

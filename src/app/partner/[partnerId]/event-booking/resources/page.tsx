@@ -27,7 +27,9 @@ const columns: Column[] = [
   { key: "isActive", label: "Active", type: "boolean" },
 ];
 
-export default async function ResourcesPage({ params }: { params: { partnerId: string } }) {
+export default async function ResourcesPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("event-booking");
   const resources = await listEventResources(params.partnerId);

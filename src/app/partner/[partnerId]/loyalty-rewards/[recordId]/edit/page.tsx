@@ -24,7 +24,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/loyalty-rewards/[recordId]/edit/page.tsx",
 });
 
-export default async function EditLoyaltyRewardsPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditLoyaltyRewardsPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("loyalty-rewards");
   const record = await getLoyaltyMember(params.partnerId, params.recordId);
   if (!record) notFound();

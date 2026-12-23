@@ -20,7 +20,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function SalonServicesPage({ params }: { params: { partnerId: string } }) {
+export default async function SalonServicesPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("salon-spa");
   const services = await listSalonServices(params.partnerId, true);
   const rows = services.map(salonServiceToRow);

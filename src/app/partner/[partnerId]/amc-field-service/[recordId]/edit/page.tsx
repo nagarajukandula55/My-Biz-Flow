@@ -24,7 +24,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/amc-field-service/[recordId]/edit/page.tsx",
 });
 
-export default async function EditAmcFieldServicePage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditAmcFieldServicePage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("amc-field-service");
   const contract = await getAmcContract(params.partnerId, params.recordId);
   if (!contract) notFound();

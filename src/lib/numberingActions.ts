@@ -15,7 +15,7 @@ import {
 } from "@/lib/designer/numbering";
 
 async function requireNumberingAccess(documentType: string, partnerId?: string): Promise<void> {
-  if (await isValidAdminCookie(cookies().get(ADMIN_COOKIE_NAME)?.value)) return;
+  if (await isValidAdminCookie((await cookies()).get(ADMIN_COOKIE_NAME)?.value)) return;
   if (!partnerId) throw new Error("Administrator access required");
   await requireSessionPartnerId(partnerId);
   const modules = await getVisibleModuleSlugs(partnerId);

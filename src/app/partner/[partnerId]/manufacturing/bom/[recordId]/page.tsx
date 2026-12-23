@@ -22,7 +22,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function BomDetailPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function BomDetailPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const bom = await getBom(params.partnerId, params.recordId);
   if (!bom) notFound();
   const materialOptions = await getBomOptionsForPartner(params.partnerId);

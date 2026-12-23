@@ -24,12 +24,15 @@ registerPage({
 });
 
 export default async function NewSalonSpaPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams: { conflict?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<{ conflict?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const mod = await getModule("salon-spa");
   const services = await listSalonServices(params.partnerId);
   const fields = await applyCustomizations("salon-spa.create", buildSalonSpaFormFields(services));

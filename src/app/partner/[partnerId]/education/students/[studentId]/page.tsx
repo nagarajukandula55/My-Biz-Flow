@@ -29,12 +29,15 @@ const fields: FormFieldDef[] = [
 ];
 
 export default async function EducationStudentDetailPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string; studentId: string };
-  searchParams?: { updated?: string };
+  params: Promise<{ partnerId: string; studentId: string }>;
+  searchParams?: Promise<{ updated?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const student = await getStudent(params.partnerId, params.studentId);
   if (!student) notFound();
 

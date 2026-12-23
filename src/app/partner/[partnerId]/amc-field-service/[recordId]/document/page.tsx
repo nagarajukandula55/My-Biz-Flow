@@ -21,10 +21,12 @@ registerPage({
 });
 
 export default async function AmcFieldServiceDocumentPage({
-  params,
+  params: requestParams,
 }: {
-  params: { partnerId: string; recordId: string };
+  params: Promise<{ partnerId: string; recordId: string }>;
 }) {
+  const params = await requestParams;
+
   const contract = await getAmcContract(params.partnerId, params.recordId);
   if (!contract) notFound();
   const latestVisit = contract.serviceVisits[0];

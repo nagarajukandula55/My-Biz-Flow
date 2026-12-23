@@ -52,12 +52,15 @@ function bucketFor(days: number): string {
 }
 
 export default async function OutstandingReportPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams?: { from?: string; to?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams?: Promise<{ from?: string; to?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const { from, to } = searchParams ?? {};
   const [invoices, payments] = await Promise.all([
     listBusinessRecords(params.partnerId, "billing"),

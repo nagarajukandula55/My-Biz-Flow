@@ -26,7 +26,9 @@ const columns: Column[] = [
   { key: "isActive", label: "Active", type: "boolean" },
 ];
 
-export default async function RentalAssetsPage({ params }: { params: { partnerId: string } }) {
+export default async function RentalAssetsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("rentals");
   const assets = await listAssets(params.partnerId);

@@ -24,7 +24,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/accounting-gst/[recordId]/edit/page.tsx",
 });
 
-export default async function EditAccountingGstPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditAccountingGstPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("accounting-gst");
   const record = await getBusinessRecord(params.partnerId, "accounting-gst", params.recordId);
   if (!record) notFound();

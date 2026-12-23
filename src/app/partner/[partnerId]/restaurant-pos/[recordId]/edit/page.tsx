@@ -13,6 +13,8 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/restaurant-pos/[recordId]/edit/page.tsx",
 });
 
-export default function EditRestaurantPosPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditRestaurantPosPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   redirect(`/partner/${params.partnerId}/restaurant-pos/${params.recordId}`);
 }

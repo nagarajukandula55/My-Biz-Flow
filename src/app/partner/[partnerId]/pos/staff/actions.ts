@@ -37,7 +37,7 @@ export async function signupPosStaffAction(partnerId: string, formData: FormData
   });
   });
 
-  cookies().set(POS_STAFF_SESSION_COOKIE, await createPosSessionToken(partnerId, staff.id), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: POS_SESSION_MAX_AGE });
+  (await cookies()).set(POS_STAFF_SESSION_COOKIE, await createPosSessionToken(partnerId, staff.id), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: POS_SESSION_MAX_AGE });
   redirect(`/partner/${partnerId}/pos`);
 }
 
@@ -49,11 +49,11 @@ export async function loginPosStaffAction(partnerId: string, formData: FormData)
   if (!staff) redirect(`/partner/${partnerId}/pos/staff/login?error=1`);
 
   await prisma.posStaff.update({ where: { id: staff.id }, data: { lastLoginAt: new Date() } });
-  cookies().set(POS_STAFF_SESSION_COOKIE, await createPosSessionToken(partnerId, staff.id), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: POS_SESSION_MAX_AGE });
+  (await cookies()).set(POS_STAFF_SESSION_COOKIE, await createPosSessionToken(partnerId, staff.id), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: POS_SESSION_MAX_AGE });
   redirect(`/partner/${partnerId}/pos`);
 }
 
 export async function logoutPosStaffAction(partnerId: string) {
-  cookies().delete(POS_STAFF_SESSION_COOKIE);
+  (await cookies()).delete(POS_STAFF_SESSION_COOKIE);
   redirect(`/partner/${partnerId}/pos/staff/login`);
 }

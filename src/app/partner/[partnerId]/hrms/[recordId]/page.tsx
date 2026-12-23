@@ -25,7 +25,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function HrmsDetailPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function HrmsDetailPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("hrms");
   const employee = await getEmployee(params.partnerId, params.recordId);

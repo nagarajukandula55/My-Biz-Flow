@@ -23,7 +23,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/inventory/return-orders/[recordId]/edit/page.tsx",
 });
 
-export default async function EditReturnOrderPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditReturnOrderPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const record = await getBusinessRecord(params.partnerId, "inventory-return-orders", params.recordId);
   if (!record) notFound();
   if ((RETURN_ORDER_FINAL_STATUSES as readonly string[]).includes(String(record["status"] ?? ""))) {

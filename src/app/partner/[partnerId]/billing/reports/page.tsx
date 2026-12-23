@@ -24,7 +24,9 @@ const REPORTS = [
   { href: "gst-export", title: "GST Export", description: "Bulk CSV export of invoices for a date range, split B2B/B2C, for GST return workpapers." },
 ];
 
-export default function BillingReportsPage({ params }: { params: { partnerId: string } }) {
+export default async function BillingReportsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   return (
     <AppShell topbarTitle="Reports">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

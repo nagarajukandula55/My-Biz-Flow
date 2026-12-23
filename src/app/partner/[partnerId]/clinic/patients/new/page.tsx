@@ -24,7 +24,9 @@ const fields: FormFieldDef[] = [
   { key: "insuranceProvider", label: "Insurance Provider", type: "text", required: false },
 ];
 
-export default async function NewClinicPatientPage({ params }: { params: { partnerId: string } }) {
+export default async function NewClinicPatientPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("clinic");
 

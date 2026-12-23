@@ -79,15 +79,17 @@ const SCREENSHOTS: { name: string; alt: string }[] = [
 ];
 
 export default async function RootPage({
-  searchParams,
+  searchParams: requestSearchParams,
 }: {
-  searchParams: { type?: string; ref?: string };
+  searchParams: Promise<{ type?: string; ref?: string }>;
 }) {
+  const searchParams = await requestSearchParams;
+
   const partnerTypes = await listActivePartnerTypes();
   const offerings = buildPublicBusinessCatalog(partnerTypes);
   const socialLinks = await getPublicSocialLinks();
 
-  const locale = getLocaleFromCookie();
+  const locale = (await getLocaleFromCookie());
   const tp = (key: Parameters<typeof tPublic>[1], vars?: Record<string, string | number>) => tPublic(locale, key, vars);
 
   // Service Centre variant triggers on an explicit ?type=service-centre

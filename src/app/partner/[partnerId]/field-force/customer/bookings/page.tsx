@@ -23,7 +23,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function CustomerBookingsPage({ params }: { params: { partnerId: string } }) {
+export default async function CustomerBookingsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const customer = await getCurrentCustomer(params.partnerId);
   if (!customer) redirect(`/partner/${params.partnerId}/field-force/customer/login`);
 
@@ -31,7 +33,7 @@ export default async function CustomerBookingsPage({ params }: { params: { partn
     listBookingsForCustomer(customer.id, params.partnerId),
     listNotifications(params.partnerId, "customer", customer.id),
   ]);
-  const locale = getLocaleFromCookie();
+  const locale = (await getLocaleFromCookie());
 
   return (
     <div dir={isRtl(locale) ? "rtl" : "ltr"} className="mx-auto max-w-2xl p-6">

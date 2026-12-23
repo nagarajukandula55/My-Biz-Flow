@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 
-export async function GET(_request: Request, { params }: { params: { partnerId: string } }) {
+export async function GET(_request: Request, { params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const basePath = `/partner/${params.partnerId}/hotel`;
   return NextResponse.json({
     name: "Hotel Desk - My Biz Flow",

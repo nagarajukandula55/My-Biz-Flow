@@ -21,7 +21,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/inventory/warehouses/new/page.tsx",
 });
 
-export default async function NewWarehousesPage({ params }: { params: { partnerId: string } }) {
+export default async function NewWarehousesPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const fields = await applyCustomizations("inventory.warehouses.create", warehouseFormFields);
 
   return (

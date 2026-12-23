@@ -20,7 +20,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function FiscalPeriodDetailPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function FiscalPeriodDetailPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const period = await getFiscalPeriod(params.partnerId, params.recordId);
   if (!period) notFound();
 

@@ -20,7 +20,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function EditChartOfAccountPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditChartOfAccountPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const account = await getChartOfAccount(params.partnerId, params.recordId);
   if (!account) notFound();
   const allAccounts = await listChartOfAccounts(params.partnerId);

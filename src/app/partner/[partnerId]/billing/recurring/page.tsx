@@ -21,7 +21,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function RecurringInvoicesPage({ params }: { params: { partnerId: string } }) {
+export default async function RecurringInvoicesPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "billing.recurring.list", "Recurring Invoices");
   if (tierGate) return <AppShell topbarTitle={"Recurring Invoices"}>{tierGate}</AppShell>;
 

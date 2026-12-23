@@ -7,7 +7,9 @@ import { listAmcContractsWithVisits, findOpenVisit, computeSlaBreach } from "@/l
 registerPage({ id: "amc-field-service.dispatch-board", moduleSlug: "amc-field-service", title: "Technician Dispatch Board", path: "/partner/[partnerId]/amc-field-service/dispatch-board", kind: "list", superAdminOnly: false, customizableRegions: [{ key: "filters", label: "Dispatch filters" }], explanation: "A live, read-only dispatch board for open AMC service requests, showing technician assignment, status, request age and SLA risk. Assignment remains on the audited contract detail workflow.", sourceFile: "src/app/partner/[partnerId]/amc-field-service/dispatch-board/page.tsx" });
 export const dynamic = "force-dynamic";
 
-export default async function DispatchBoardPage({ params }: { params: { partnerId: string } }) {
+export default async function DispatchBoardPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const contracts = await listAmcContractsWithVisits(params.partnerId);
   const rows = contracts.map((contract) => ({ contract, visit: findOpenVisit(contract) })).filter((row) => row.visit);
   const isBreached = ({ contract, visit }: (typeof rows)[number]) => computeSlaBreach({ contractStatus: contract.contractStatus, serviceStatus: visit!.status, slaHours: contract.slaHours, renewalTermMonths: contract.renewalTermMonths, serviceRequestRaisedAt: visit!.serviceRequestRaisedAt?.toISOString(), technicianId: visit!.technicianId ?? undefined });

@@ -22,12 +22,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function PosTillPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams?: { locationId?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams?: Promise<{ locationId?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const staff = await requirePosStaff(params.partnerId);
   const locationRecords = await listBusinessRecords(params.partnerId, "brand");
   const outlets = locationRecords.filter((r) => (r["status"] ?? "Active") === "Active" && r["mappedWarehouse"]);

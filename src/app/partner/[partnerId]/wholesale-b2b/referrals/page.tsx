@@ -9,7 +9,9 @@ registerPage({ id: "wholesale-b2b.referrals", moduleSlug: "wholesale-b2b", title
 const money = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
 const CORE = ["wholesale-b2b", "inventory", "pos", "billing"];
 
-export default async function WholesaleReferralsPage({ params }: { params: { partnerId: string } }) {
+export default async function WholesaleReferralsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const session = await requirePartnerSessionForPage(params.partnerId);
   const [program, rewards, partnerTypes] = await Promise.all([getWholesaleReferralProgram(params.partnerId), listWholesaleReferralRewards(params.partnerId), listActivePartnerTypes()]);
   const types = partnerTypes.filter((type) => CORE.every((module) => type.defaultModules.includes(module)));

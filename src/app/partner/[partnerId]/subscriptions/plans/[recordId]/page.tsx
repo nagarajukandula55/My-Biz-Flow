@@ -30,10 +30,12 @@ const fields: FormFieldDef[] = [
 ];
 
 export default async function SubscriptionPlanDetailPage({
-  params,
+  params: requestParams,
 }: {
-  params: { partnerId: string; recordId: string };
+  params: Promise<{ partnerId: string; recordId: string }>;
 }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("subscriptions");
   const plan = await getPlan(params.partnerId, params.recordId);

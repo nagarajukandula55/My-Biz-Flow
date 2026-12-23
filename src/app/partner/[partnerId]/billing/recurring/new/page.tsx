@@ -22,7 +22,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/billing/recurring/new/page.tsx",
 });
 
-export default async function NewRecurringInvoicePage({ params }: { params: { partnerId: string } }) {
+export default async function NewRecurringInvoicePage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "billing.recurring.create", "Recurring Invoices");
   if (tierGate) return <AppShell topbarTitle={"New Recurring Invoice"}>{tierGate}</AppShell>;
 

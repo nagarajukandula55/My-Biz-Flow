@@ -21,7 +21,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/real-estate/properties/[recordId]/edit/page.tsx",
 });
 
-export default async function EditPropertyPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditPropertyPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const property = await getProperty(params.partnerId, params.recordId);
   if (!property) notFound();
   const fields = await applyCustomizations("real-estate.properties.edit", propertyFormFields);

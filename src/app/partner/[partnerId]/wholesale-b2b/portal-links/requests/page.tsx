@@ -7,7 +7,9 @@ import { updateDealerOrderRequestAction } from "../actions";
 registerPage({ id: "wholesale-b2b.portal-requests", moduleSlug: "wholesale-b2b", title: "Dealer Order Requests", path: "/partner/[partnerId]/wholesale-b2b/portal-links/requests", kind: "list", superAdminOnly: false, customizableRegions: [], explanation: "Review and update requests submitted by dealers through signed portal links.", sourceFile: "src/app/partner/[partnerId]/wholesale-b2b/portal-links/requests/page.tsx" });
 
 const statuses = ["Open", "Reviewing", "Quoted", "Accepted", "Declined"];
-export default async function DealerOrderRequestsPage({ params }: { params: { partnerId: string } }) {
+export default async function DealerOrderRequestsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const session = await requirePartnerSessionForPage(params.partnerId);
   if (session.kind === "staff") return <AppShell topbarTitle="Dealer Order Requests"><div className="mbf-page p-6">Owner access is required.</div></AppShell>;
   const requests = await listBusinessRecords(params.partnerId, "dealer-order-request");

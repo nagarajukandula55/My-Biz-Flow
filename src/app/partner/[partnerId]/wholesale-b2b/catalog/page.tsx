@@ -7,7 +7,9 @@ import { saveWholesaleProductAction } from "./actions";
 
 registerPage({ id: "wholesale-b2b.catalog", moduleSlug: "wholesale-b2b", title: "Product Catalogue & Dealer Pricing", path: "/partner/[partnerId]/wholesale-b2b/catalog", kind: "list", superAdminOnly: false, customizableRegions: [{ key: "catalog-fields", label: "Catalogue fields" }], explanation: "Maps distributor products to real inventory materials, pricing, GST and serialized tracking so dealer POs reserve and ship actual stock.", sourceFile: "src/app/partner/[partnerId]/wholesale-b2b/catalog/page.tsx" });
 
-export default async function WholesaleCatalogPage({ params }: { params: { partnerId: string } }) {
+export default async function WholesaleCatalogPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const session = await requirePartnerSessionForPage(params.partnerId);
   const [products, materials] = await Promise.all([listWholesaleProducts(params.partnerId), getBomOptionsForPartner(params.partnerId)]);
   const materialOptions = <><option value="">Select inventory material</option>{materials.map((material) => <option key={material.value} value={material.value}>{material.label}{material.serialized ? " · Serialized" : ""}</option>)}</>;

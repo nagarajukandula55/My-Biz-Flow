@@ -36,7 +36,9 @@ function bandFor(pct: number | null): string {
   return "Healthy";
 }
 
-export default async function CreditAccountsReportPage({ params }: { params: { partnerId: string } }) {
+export default async function CreditAccountsReportPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const [contacts, invoices, payments] = await Promise.all([
     listBusinessRecords(params.partnerId, "billing-contacts"),
     listBusinessRecords(params.partnerId, "billing"),

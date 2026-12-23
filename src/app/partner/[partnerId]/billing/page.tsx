@@ -50,12 +50,15 @@ type SearchParams = {
 const SEARCH_FIELDS = ["id", "invoiceNumber", "sourceWorkorderId", "customer", "customerPhone", "customerGstin"];
 
 export default async function BillingPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams: SearchParams;
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<SearchParams>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const mod = await getModule("billing");
   const columns = await applyCustomizations("billing.list", billingColumns);
 

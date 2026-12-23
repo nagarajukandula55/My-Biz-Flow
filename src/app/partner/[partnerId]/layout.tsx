@@ -78,7 +78,9 @@ const PRINT_ROUTE_SUFFIXES = ["/document", "/estimate", "/invoice", "/service-re
  * Sidebar above already treats a missing partner as "no branding this
  * render" rather than failing the page).
  */
-export async function generateMetadata({ params }: { params: { partnerId: string } }): Promise<Metadata> {
+export async function generateMetadata({ params: requestParams }: { params: Promise<{ partnerId: string }> }): Promise<Metadata> {
+  const params = await requestParams;
+
   const partner = await getPartner(params.partnerId).catch(() => undefined);
   return {
     title: {
@@ -112,12 +114,14 @@ function isPrintRoute(pathname: string | null): boolean {
  */
 export default async function PartnerLayout({
   children,
-  params,
+  params: requestParams,
 }: {
   children: ReactNode;
-  params: { partnerId: string };
+  params: Promise<{ partnerId: string }>;
 }) {
-  const pathname = headers().get("x-pathname");
+  const params = await requestParams;
+
+  const pathname = (await headers()).get("x-pathname");
 
   // This exact self-service route has its own employee session guard. Never
   // exempt employee-access (the owner credential-management page).

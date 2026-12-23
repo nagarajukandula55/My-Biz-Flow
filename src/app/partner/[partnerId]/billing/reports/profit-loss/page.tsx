@@ -42,12 +42,15 @@ function defaultRange(): { from: string; to: string } {
 }
 
 export default async function ProfitLossReportPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams?: { from?: string; to?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams?: Promise<{ from?: string; to?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const tierGate = await renderTierGate(params.partnerId, "billing.reports.profit-loss", "the Profit & Loss report");
   if (tierGate) return <AppShell topbarTitle={"Profit & Loss"}>{tierGate}</AppShell>;
 

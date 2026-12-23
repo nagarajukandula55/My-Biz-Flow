@@ -9,7 +9,9 @@ import { requirePartnerSessionForPage } from "@/lib/requirePartnerSession";
 
 registerPage({ id: "wholesale-b2b.analytics", moduleSlug: "wholesale-b2b", title: "Wholesale B2B — Analytics", path: "/partner/[partnerId]/wholesale-b2b/analytics", kind: "dashboard", superAdminOnly: false, customizableRegions: [], explanation: "Distributor dashboard covering order funnel, dealer exposure, sales, collections and stock health.", sourceFile: "src/app/partner/[partnerId]/wholesale-b2b/analytics/page.tsx" });
 
-export default async function WholesaleAnalyticsPage({ params }: { params: { partnerId: string } }) {
+export default async function WholesaleAnalyticsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const [orders, customers, invoices, payments, stock] = await Promise.all([
     listWholesaleOrders(params.partnerId), listWholesaleCustomers(params.partnerId), listBusinessRecords(params.partnerId, "billing"), listBusinessRecords(params.partnerId, "billing-payments"), listBusinessRecords(params.partnerId, "inventory-stock"),

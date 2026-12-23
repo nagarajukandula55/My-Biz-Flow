@@ -22,7 +22,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/billing/expenses/new/page.tsx",
 });
 
-export default async function NewExpensePage({ params }: { params: { partnerId: string } }) {
+export default async function NewExpensePage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "billing.expenses.create", "Expenses");
   if (tierGate) return <AppShell topbarTitle={"New Expense"}>{tierGate}</AppShell>;
 

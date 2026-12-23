@@ -37,12 +37,15 @@ const STATUS_VARIANT: Record<string, StatusVariant> = {
 };
 
 export default async function ClinicAppointmentDetailPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string; recordId: string };
-  searchParams?: { created?: string; updated?: string };
+  params: Promise<{ partnerId: string; recordId: string }>;
+  searchParams?: Promise<{ created?: string; updated?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("clinic");
   const appointment = await getAppointment(params.partnerId, params.recordId);

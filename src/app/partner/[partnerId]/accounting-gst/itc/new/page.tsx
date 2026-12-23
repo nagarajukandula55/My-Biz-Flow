@@ -22,7 +22,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/accounting-gst/itc/new/page.tsx",
 });
 
-export default async function NewGstItcPage({ params }: { params: { partnerId: string } }) {
+export default async function NewGstItcPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "accounting-gst.itc.create", "ITC Register");
   if (tierGate) return <AppShell topbarTitle="ITC Register">{tierGate}</AppShell>;
   const fields = await applyCustomizations("accounting-gst.itc.create", gstItcFormFields);

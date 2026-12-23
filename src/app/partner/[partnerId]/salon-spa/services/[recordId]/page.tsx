@@ -21,7 +21,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/salon-spa/services/[recordId]/page.tsx",
 });
 
-export default async function EditSalonServicePage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditSalonServicePage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("salon-spa");
   const service = await getSalonService(params.partnerId, params.recordId);
   if (!service) notFound();

@@ -23,7 +23,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function LegalPage({ params }: { params: { partnerId: string } }) {
+export default async function LegalPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("legal");
   const [rows, clients] = await Promise.all([
     listLegalMatters(params.partnerId),

@@ -9,7 +9,9 @@ import { assertModuleAccess } from "@/lib/tenant";
  * a real app icon that opens straight into this partner's Restaurant POS
  * in standalone mode.
  */
-export async function generateMetadata({ params }: { params: { partnerId: string } }): Promise<Metadata> {
+export async function generateMetadata({ params: requestParams }: { params: Promise<{ partnerId: string }> }): Promise<Metadata> {
+  const params = await requestParams;
+
   return {
     manifest: `/partner/${params.partnerId}/restaurant-pos/manifest.webmanifest`,
     appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Restaurant POS" },
@@ -19,7 +21,9 @@ export async function generateMetadata({ params }: { params: { partnerId: string
 
 export const viewport: Viewport = { themeColor: "#0B0F19" };
 
-export default async function RestaurantPosLayout({ children, params }: { children: ReactNode; params: { partnerId: string } }) {
+export default async function RestaurantPosLayout({ children, params: requestParams }: { children: ReactNode; params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requireSessionPartnerId(params.partnerId);
   await assertModuleAccess(params.partnerId, "restaurant-pos");
   return children;

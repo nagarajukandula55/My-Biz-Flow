@@ -26,12 +26,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function ProformaInvoicesPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams: { page?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const tierGate = await renderTierGate(params.partnerId, "billing.proforma-invoices.list", "Proforma Invoices");
   if (tierGate) return <AppShell topbarTitle={"Proforma Invoices"}>{tierGate}</AppShell>;
 

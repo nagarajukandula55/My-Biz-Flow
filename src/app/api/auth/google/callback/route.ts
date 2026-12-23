@@ -56,9 +56,9 @@ export async function GET(request: Request) {
 
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
-  const cookieState = cookies().get(GOOGLE_OAUTH_STATE_COOKIE)?.value;
+  const cookieState = (await cookies()).get(GOOGLE_OAUTH_STATE_COOKIE)?.value;
   // Clear the one-time state cookie regardless of outcome — it must never be reusable.
-  cookies().delete(GOOGLE_OAUTH_STATE_COOKIE);
+  (await cookies()).delete(GOOGLE_OAUTH_STATE_COOKIE);
 
   if (!code || !state || !cookieState || state !== cookieState) {
     return loginErrorRedirect("google_invalid_state");

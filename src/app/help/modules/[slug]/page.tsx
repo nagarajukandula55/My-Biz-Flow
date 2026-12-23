@@ -30,7 +30,9 @@ export function generateStaticParams() {
   return MODULES.map((m) => ({ slug: m.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+export async function generateMetadata({ params: requestParams }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await requestParams;
+
   const mod = getModule(params.slug);
   if (!mod) return {};
   return {
@@ -43,7 +45,9 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 const TIER_LABEL = { basic: "Basic", pro: "Pro", ultimate: "Ultimate" } as const;
 const TIER_VARIANT = { basic: "neutral", pro: "teal", ultimate: "amber" } as const;
 
-export default async function ModuleGuideDetailPage({ params }: { params: { slug: string } }) {
+export default async function ModuleGuideDetailPage({ params: requestParams }: { params: Promise<{ slug: string }> }) {
+  const params = await requestParams;
+
   const mod = getModule(params.slug);
   if (!mod) notFound();
   const tiers = MODULE_TIER_FEATURES[params.slug];

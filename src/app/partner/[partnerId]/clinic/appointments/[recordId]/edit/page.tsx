@@ -30,10 +30,12 @@ function toDatetimeLocal(d: Date): string {
 }
 
 export default async function EditClinicAppointmentPage({
-  params,
+  params: requestParams,
 }: {
-  params: { partnerId: string; recordId: string };
+  params: Promise<{ partnerId: string; recordId: string }>;
 }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("clinic");
   const appointment = await getAppointment(params.partnerId, params.recordId);

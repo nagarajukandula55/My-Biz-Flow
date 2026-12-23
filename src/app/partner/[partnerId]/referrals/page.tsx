@@ -20,7 +20,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/referrals/page.tsx",
 });
 
-export default async function ReferralsPage({ params }: { params: { partnerId: string } }) {
+export default async function ReferralsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const partner = await getPartner(params.partnerId);
   if (!partner) notFound();
 

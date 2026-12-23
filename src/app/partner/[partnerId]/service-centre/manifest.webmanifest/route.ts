@@ -8,7 +8,9 @@ import { NextResponse } from "next/server";
  * needs no session-gate exemption — it's only ever fetched by an already
  * signed-in browser.
  */
-export async function GET(_request: Request, { params }: { params: { partnerId: string } }) {
+export async function GET(_request: Request, { params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const { partnerId } = params;
   const basePath = `/partner/${partnerId}/service-centre`;
 

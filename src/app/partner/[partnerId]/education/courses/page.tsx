@@ -26,7 +26,9 @@ const columns: Column[] = [
   { key: "statusLabel", label: "Status", type: "select-chip", chipVariantMap: { Active: "success", Inactive: "neutral" } },
 ];
 
-export default async function EducationCoursesPage({ params }: { params: { partnerId: string } }) {
+export default async function EducationCoursesPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const courses = await listCourses(params.partnerId);
   const rows: Row[] = courses.map((c) => ({
     id: c.id,

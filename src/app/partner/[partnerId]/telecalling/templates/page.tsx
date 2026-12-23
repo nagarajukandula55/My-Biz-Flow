@@ -20,7 +20,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function TemplatesPage({ params }: { params: { partnerId: string } }) {
+export default async function TemplatesPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requireTelecallingManager(params.partnerId);
   const tierGate = await renderTierGate(params.partnerId, "telecalling.templates", "Message Templates");
   if (tierGate) return <AppShell topbarTitle="Telecalling — Message Templates">{tierGate}</AppShell>;

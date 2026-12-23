@@ -24,7 +24,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/education/[recordId]/edit/page.tsx",
 });
 
-export default async function EditEducationPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditEducationPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("education");
   const record = await getBusinessRecord(params.partnerId, "education", params.recordId);
   if (!record) notFound();

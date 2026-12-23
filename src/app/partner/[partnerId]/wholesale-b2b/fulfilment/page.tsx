@@ -7,7 +7,9 @@ import { listWholesaleOrders } from "@/lib/wholesaleData";
 registerPage({ id: "wholesale-b2b.fulfilment", moduleSlug: "wholesale-b2b", title: "Warehouse Fulfilment Report", path: "/partner/[partnerId]/wholesale-b2b/fulfilment", kind: "list", superAdminOnly: false, customizableRegions: [], explanation: "Order-level warehouse handoff report showing Picked and Packed stages with recorded timestamps. Read-only and separate from inventory mutations.", sourceFile: "src/app/partner/[partnerId]/wholesale-b2b/fulfilment/page.tsx" });
 export const dynamic = "force-dynamic";
 
-export default async function WholesaleFulfilmentPage({ params }: { params: { partnerId: string } }) {
+export default async function WholesaleFulfilmentPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const [orders, records] = await Promise.all([listWholesaleOrders(params.partnerId), listBusinessRecords(params.partnerId, "wholesale-fulfillment")]);
   const byOrder = new Map(records.map((record) => [String(record.orderId ?? ""), record]));
   const rows = orders.filter((order) => ["Confirmed", "Dispatched", "Delivered"].includes(order.status)).map((order) => ({ order, record: byOrder.get(order.id) }));

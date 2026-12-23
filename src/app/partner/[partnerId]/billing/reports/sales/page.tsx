@@ -38,12 +38,15 @@ const SALES_COLUMNS: Column[] = [
 ];
 
 export default async function SalesRegisterPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams?: { from?: string; to?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams?: Promise<{ from?: string; to?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const { from, to } = searchParams ?? {};
   const invoices = await listBusinessRecords(params.partnerId, "billing");
   const rows: Row[] = prepareBillingExportRows(invoices

@@ -21,7 +21,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function AttendancePage({ params }: { params: { partnerId: string } }) {
+export default async function AttendancePage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("hrms");
   const employees = await listEmployees(params.partnerId);

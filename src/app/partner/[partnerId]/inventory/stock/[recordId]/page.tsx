@@ -25,12 +25,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function StockDetailPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string; recordId: string };
-  searchParams?: { created?: string; updated?: string };
+  params: Promise<{ partnerId: string; recordId: string }>;
+  searchParams?: Promise<{ created?: string; updated?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const record = await getBusinessRecord(params.partnerId, "inventory-stock", params.recordId);
   if (!record) notFound();
   const fields = await applyCustomizationsToDetailFields("inventory.stock.detail", getStockDetailFields(record), stockColumns);

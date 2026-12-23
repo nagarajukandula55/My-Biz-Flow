@@ -41,7 +41,9 @@ const columns: Column[] = [
   { key: "status", label: "Status", type: "select-chip", chipVariantMap: STATUS_VARIANT },
 ];
 
-export default async function ClinicAppointmentsPage({ params }: { params: { partnerId: string } }) {
+export default async function ClinicAppointmentsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("clinic");
   const appointments = await listAppointments(params.partnerId);

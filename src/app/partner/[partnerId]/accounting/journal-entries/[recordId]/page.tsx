@@ -24,7 +24,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function JournalEntryDetailPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function JournalEntryDetailPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const entry = await getJournalEntry(params.partnerId, params.recordId);
   if (!entry) notFound();
   const reversal = await prisma.journalEntry.findFirst({ where: { partnerId: params.partnerId, sourceType: "journal-reversal", sourceRecordId: entry.id }, select: { id: true, entryNumber: true } });

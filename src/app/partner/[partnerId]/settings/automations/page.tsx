@@ -17,7 +17,9 @@ const triggers = [
   ["procurement.rfq-created", "Procurement RFQ is created", "inventory"],
 ] as const;
 
-export default async function WorkflowAutomationsPage({ params }: { params: { partnerId: string } }) {
+export default async function WorkflowAutomationsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const session = await requirePartnerSessionForPage(params.partnerId);
   if (session.kind !== "owner") return <AppShell topbarTitle="Workflow Automations"><div className="mbf-page p-6">Owner access is required.</div></AppShell>;
   const rules = await listWorkflowRules(params.partnerId);

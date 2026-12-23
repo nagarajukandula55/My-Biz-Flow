@@ -23,7 +23,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function PriceTiersPage({ params }: { params: { partnerId: string } }) {
+export default async function PriceTiersPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "wholesale-b2b.price-tiers.list", "Price Tiers");
   if (tierGate) return <AppShell topbarTitle="Price Tiers — Wholesale B2B">{tierGate}</AppShell>;
   const columns = await applyCustomizations("wholesale-b2b.price-tiers.list", priceTierColumns);

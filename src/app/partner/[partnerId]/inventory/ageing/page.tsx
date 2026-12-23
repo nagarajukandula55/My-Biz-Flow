@@ -20,7 +20,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function InventoryAgeingPage({ params }: { params: { partnerId: string } }) {
+export default async function InventoryAgeingPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const thresholdDays = await getAgeingThresholdDays(params.partnerId);
   const rows = await computeAgeingRows(params.partnerId, thresholdDays);
 

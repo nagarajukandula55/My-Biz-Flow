@@ -23,10 +23,12 @@ registerPage({
 });
 
 export default async function EditBrandLocationPage({
-  params,
+  params: requestParams,
 }: {
-  params: { partnerId: string; recordId: string; locationId: string };
+  params: Promise<{ partnerId: string; recordId: string; locationId: string }>;
 }) {
+  const params = await requestParams;
+
   const brand = await getBrand(params.partnerId, params.recordId);
   if (!brand) notFound();
   const location = await getLocation(params.partnerId, params.recordId, params.locationId);

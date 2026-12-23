@@ -27,7 +27,9 @@ const columns: Column[] = [
   { key: "isActive", label: "Active", type: "boolean" },
 ];
 
-export default async function DriversPage({ params }: { params: { partnerId: string } }) {
+export default async function DriversPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("logistics-fleet");
   const drivers = await listDrivers(params.partnerId);

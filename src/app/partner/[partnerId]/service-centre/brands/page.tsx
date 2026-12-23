@@ -24,7 +24,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function ScBrandListPage({ params }: { params: { partnerId: string } }) {
+export default async function ScBrandListPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "service-centre.brands.list", "Device Brands");
   if (tierGate) return <AppShell topbarTitle={"Device Brands"}>{tierGate}</AppShell>;
 

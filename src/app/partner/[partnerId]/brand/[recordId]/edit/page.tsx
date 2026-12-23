@@ -24,7 +24,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/brand/[recordId]/edit/page.tsx",
 });
 
-export default async function EditBrandPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditBrandPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("brand");
   const brand = await getBrand(params.partnerId, params.recordId);
   if (!brand) notFound();

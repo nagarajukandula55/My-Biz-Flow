@@ -19,7 +19,7 @@ function siteUrl(request: Request): string {
   return process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin;
 }
 
-export function GET(request: Request) {
+export async function GET(request: Request) {
   if (!googleOAuthConfigured()) {
     return NextResponse.redirect(new URL("/login?error=google_not_configured", request.url));
   }
@@ -36,7 +36,7 @@ export function GET(request: Request) {
   authUrl.searchParams.set("prompt", "select_account");
 
   const response = NextResponse.redirect(authUrl.toString());
-  cookies().set(GOOGLE_OAUTH_STATE_COOKIE, state, {
+  (await cookies()).set(GOOGLE_OAUTH_STATE_COOKIE, state, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",

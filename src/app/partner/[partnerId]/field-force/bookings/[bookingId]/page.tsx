@@ -22,7 +22,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function BookingDetailPage({ params }: { params: { partnerId: string; bookingId: string } }) {
+export default async function BookingDetailPage({ params: requestParams }: { params: Promise<{ partnerId: string; bookingId: string }> }) {
+  const params = await requestParams;
+
   const [booking, providers, partner] = await Promise.all([
     getBooking(params.bookingId, params.partnerId),
     listProviders(params.partnerId),

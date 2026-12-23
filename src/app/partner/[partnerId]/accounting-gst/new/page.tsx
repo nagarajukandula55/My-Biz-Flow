@@ -22,7 +22,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/accounting-gst/new/page.tsx",
 });
 
-export default async function NewAccountingGstPage({ params }: { params: { partnerId: string } }) {
+export default async function NewAccountingGstPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("accounting-gst");
   const fields = await applyCustomizations("accounting-gst.create", accountingGstFormFields);
 

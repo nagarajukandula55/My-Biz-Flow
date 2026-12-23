@@ -26,7 +26,7 @@ import { ADMIN_COOKIE_NAME, isValidAdminCookie } from "@/lib/adminAuth";
  */
 
 async function requireAdmin(): Promise<boolean> {
-  const adminCookie = cookies().get(ADMIN_COOKIE_NAME)?.value;
+  const adminCookie = (await cookies()).get(ADMIN_COOKIE_NAME)?.value;
   return isValidAdminCookie(adminCookie);
 }
 

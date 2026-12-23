@@ -21,7 +21,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function BookingsPage({ params }: { params: { partnerId: string } }) {
+export default async function BookingsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const [bookings, opsNotifications] = await Promise.all([
     listBookingsForPartner(params.partnerId),
     listNotifications(params.partnerId, "ops"),

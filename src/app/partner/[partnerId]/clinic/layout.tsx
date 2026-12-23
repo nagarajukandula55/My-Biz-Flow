@@ -5,7 +5,9 @@ import type { Metadata, Viewport } from "next";
  * Centre's layout.tsx. Lets staff "Add to Home Screen" and get a real app
  * icon that opens straight into this partner's Clinic in standalone mode.
  */
-export async function generateMetadata({ params }: { params: { partnerId: string } }): Promise<Metadata> {
+export async function generateMetadata({ params: requestParams }: { params: Promise<{ partnerId: string }> }): Promise<Metadata> {
+  const params = await requestParams;
+
   return {
     manifest: `/partner/${params.partnerId}/clinic/manifest.webmanifest`,
     appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Clinic" },

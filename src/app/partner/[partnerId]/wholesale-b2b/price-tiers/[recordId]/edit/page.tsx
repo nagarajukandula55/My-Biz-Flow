@@ -22,7 +22,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/wholesale-b2b/price-tiers/[recordId]/edit/page.tsx",
 });
 
-export default async function EditPriceTierPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditPriceTierPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "wholesale-b2b.price-tiers.edit", "Price Tiers");
   if (tierGate) return <AppShell topbarTitle="Edit Price Tier — Wholesale B2B">{tierGate}</AppShell>;
   const tier = await getPriceTier(params.partnerId, params.recordId);

@@ -26,12 +26,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function GstItcPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams: { page?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const tierGate = await renderTierGate(params.partnerId, "accounting-gst.itc.list", "ITC Register");
   if (tierGate) return <AppShell topbarTitle="ITC Register">{tierGate}</AppShell>;
   const columns = await applyCustomizations("accounting-gst.itc.list", gstItcColumns);

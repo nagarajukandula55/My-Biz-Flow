@@ -30,10 +30,12 @@ registerPage({
 });
 
 export default async function SignupPickerPage({
-  searchParams,
+  searchParams: requestSearchParams,
 }: {
-  searchParams: { type?: string; error?: string; ref?: string };
+  searchParams: Promise<{ type?: string; error?: string; ref?: string }>;
 }) {
+  const searchParams = await requestSearchParams;
+
   const partnerTypes = (await listActivePartnerTypes()).filter((type) => type.id !== "field-force");
   const offerings = buildPublicBusinessCatalog(partnerTypes);
   const represented = new Set(offerings.flatMap(card => card.signupOptions.map(option => option.id)));

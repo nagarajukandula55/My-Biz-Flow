@@ -24,7 +24,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/inventory/bom/new/page.tsx",
 });
 
-export default async function NewBomPage({ params }: { params: { partnerId: string } }) {
+export default async function NewBomPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "inventory.bom.create", "Material Catalog (BOM)");
   if (tierGate) return <AppShell topbarTitle={"New Material"}>{tierGate}</AppShell>;
 

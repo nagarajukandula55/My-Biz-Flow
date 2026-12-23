@@ -21,7 +21,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/subscriptions/new/page.tsx",
 });
 
-export default async function NewSubscriptionsPage({ params }: { params: { partnerId: string } }) {
+export default async function NewSubscriptionsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("subscriptions");
   const plans = await listPlans(params.partnerId);

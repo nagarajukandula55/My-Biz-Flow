@@ -24,7 +24,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function EditLogisticsFleetPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditLogisticsFleetPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("logistics-fleet");
   const trip = await getTrip(params.partnerId, params.recordId);

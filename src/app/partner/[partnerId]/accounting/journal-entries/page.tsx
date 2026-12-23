@@ -20,7 +20,10 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function JournalEntriesPage({ params, searchParams }: { params: { partnerId: string }; searchParams: { page?: string } }) {
+export default async function JournalEntriesPage({ params: requestParams, searchParams: requestSearchParams }: { params: Promise<{ partnerId: string }>; searchParams: Promise<{ page?: string }> }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const result = await listJournalEntriesPaginated(params.partnerId, { page: Number(searchParams.page) || 1 });
   const entries = result.rows;
 

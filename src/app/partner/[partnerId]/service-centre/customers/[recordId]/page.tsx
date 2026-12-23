@@ -32,12 +32,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function ScCustomerDetailPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string; recordId: string };
-  searchParams?: { created?: string; updated?: string };
+  params: Promise<{ partnerId: string; recordId: string }>;
+  searchParams?: Promise<{ created?: string; updated?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const unlocked = await isCustomerDataUnlocked(params.partnerId);
   if (!unlocked) {
     return (

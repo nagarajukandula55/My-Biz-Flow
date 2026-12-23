@@ -21,7 +21,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/inventory/stock-transfers/new/page.tsx",
 });
 
-export default async function NewStockTransferPage({ params }: { params: { partnerId: string } }) {
+export default async function NewStockTransferPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const formFields = await getStockTransferFormFields(params.partnerId);
   const fields = await applyCustomizations("inventory.stock-transfers.create", formFields);
 

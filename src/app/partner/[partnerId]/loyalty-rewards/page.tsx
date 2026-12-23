@@ -25,7 +25,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function LoyaltyRewardsPage({ params }: { params: { partnerId: string } }) {
+export default async function LoyaltyRewardsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("loyalty-rewards");
   const columns = await applyCustomizations("loyalty-rewards.list", loyaltyRewardsColumns);
   const rows = await listLoyaltyMembers(params.partnerId);

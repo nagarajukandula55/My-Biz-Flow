@@ -22,7 +22,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/service-centre/brands/new/page.tsx",
 });
 
-export default async function NewScBrandPage({ params }: { params: { partnerId: string } }) {
+export default async function NewScBrandPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "service-centre.brands.create", "Device Brands");
   if (tierGate) return <AppShell topbarTitle={"New Brand"}>{tierGate}</AppShell>;
 

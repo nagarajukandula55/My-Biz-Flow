@@ -21,7 +21,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/billing/items/new/page.tsx",
 });
 
-export default async function NewBillingItemPage({ params }: { params: { partnerId: string } }) {
+export default async function NewBillingItemPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const fields = await applyCustomizations("billing.items.create", billingItemFormFields);
 
   return (

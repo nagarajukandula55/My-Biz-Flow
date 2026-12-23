@@ -19,7 +19,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function NewBookingPage({ params }: { params: { partnerId: string } }) {
+export default async function NewBookingPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const services = await listServices();
   const action = createBookingAction.bind(null, params.partnerId);
 

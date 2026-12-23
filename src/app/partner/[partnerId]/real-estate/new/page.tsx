@@ -23,7 +23,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/real-estate/new/page.tsx",
 });
 
-export default async function NewRealEstatePage({ params }: { params: { partnerId: string } }) {
+export default async function NewRealEstatePage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("real-estate");
   const fields = await applyCustomizations("real-estate.create", realEstateFormFields);
   const properties = await listProperties(params.partnerId);

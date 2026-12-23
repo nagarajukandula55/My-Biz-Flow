@@ -41,7 +41,7 @@ export async function issueEmployeeAccess(partnerId: string, employeeId: string,
 async function setSession(staff: { id: string; partnerId: string; passwordHash: string }, employeeId: string) {
   const token = await new SignJWT({ purpose: PURPOSE, partnerId: staff.partnerId, staffId: staff.id, employeeId, version: fingerprint(staff.passwordHash) })
     .setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("8h").sign(key());
-  cookies().set(EMPLOYEE_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 28800 });
+  (await cookies()).set(EMPLOYEE_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 28800 });
 }
 
 export async function loginEmployee(partnerId: string, loginId: string, password: string): Promise<boolean> {
@@ -75,7 +75,7 @@ export async function loginEmployee(partnerId: string, loginId: string, password
 
 export async function getEmployeeSession(partnerId: string, allowTemporaryPassword = false) {
   try {
-    const token = cookies().get(EMPLOYEE_COOKIE)?.value;
+    const token = (await cookies()).get(EMPLOYEE_COOKIE)?.value;
     if (!token) return null;
     const { payload } = await jwtVerify(token, key(), { algorithms: ["HS256"] });
     if (payload.purpose !== PURPOSE || payload.partnerId !== partnerId || typeof payload.staffId !== "string" || typeof payload.employeeId !== "string") return null;

@@ -40,11 +40,13 @@ const TELEGRAM_ERROR_MESSAGES: Record<string, string> = {
     "This Telegram account isn't connected to any business yet — log in with your phone/id and password first, then connect Telegram from your settings page.",
 };
 
-export default function LoginPage({
-  searchParams,
+export default async function LoginPage({
+  searchParams: requestSearchParams,
 }: {
-  searchParams: { error?: string; reset?: string; role?: string };
+  searchParams: Promise<{ error?: string; reset?: string; role?: string }>;
 }) {
+  const searchParams = await requestSearchParams;
+
   const showGoogle = googleOAuthConfigured();
   const showTelegram = telegramLoginConfigured();
   const showWhatsAppOtp = whatsappOtpLoginConfigured();

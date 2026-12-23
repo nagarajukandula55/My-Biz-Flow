@@ -32,10 +32,12 @@ const STATUS_VARIANT: Record<string, StatusVariant> = {
 };
 
 export default async function SubscriptionsDetailPage({
-  params,
+  params: requestParams,
 }: {
-  params: { partnerId: string; recordId: string };
+  params: Promise<{ partnerId: string; recordId: string }>;
 }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("subscriptions");
   const subscriber = await getSubscriber(params.partnerId, params.recordId);

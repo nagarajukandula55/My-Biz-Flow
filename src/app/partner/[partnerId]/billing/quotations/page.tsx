@@ -26,12 +26,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function QuotationsPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams: { page?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const tierGate = await renderTierGate(params.partnerId, "billing.quotations.list", "Quotations");
   if (tierGate) return <AppShell topbarTitle={"Quotations"}>{tierGate}</AppShell>;
 

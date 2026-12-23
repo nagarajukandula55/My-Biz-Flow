@@ -23,7 +23,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/billing/proforma-invoices/[recordId]/edit/page.tsx",
 });
 
-export default async function EditProformaInvoicePage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditProformaInvoicePage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const record = await getBusinessRecord(params.partnerId, "billing-proforma-invoices", params.recordId);
   if (!record) notFound();
   const items = (record["items"] as LineItem[] | undefined) ?? [];

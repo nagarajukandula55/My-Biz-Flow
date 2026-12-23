@@ -22,7 +22,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/billing/credit-notes/new/page.tsx",
 });
 
-export default async function NewCreditNotePage({ params }: { params: { partnerId: string } }) {
+export default async function NewCreditNotePage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "billing.credit-notes.create", "Credit & Debit Notes");
   if (tierGate) return <AppShell topbarTitle={"New Credit Note"}>{tierGate}</AppShell>;
 

@@ -19,7 +19,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/event-booking/[recordId]/edit/page.tsx",
 });
 
-export default async function EditEventBookingPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditEventBookingPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("event-booking");
   const [booking, venues, resources] = await Promise.all([

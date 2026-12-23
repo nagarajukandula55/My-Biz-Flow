@@ -22,7 +22,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function PaymentsSettlementsPage({ params }: { params: { partnerId: string } }) {
+export default async function PaymentsSettlementsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const [subscriptionPayments, customerPayments] = await Promise.all([
     prisma.subscriptionPayment.findMany({ where: { partnerId: params.partnerId }, orderBy: { capturedAt: "desc" } }),
     listBusinessRecords(params.partnerId, "billing-payments"),

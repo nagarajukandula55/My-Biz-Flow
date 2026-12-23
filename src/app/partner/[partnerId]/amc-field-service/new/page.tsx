@@ -22,7 +22,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/amc-field-service/new/page.tsx",
 });
 
-export default async function NewAmcFieldServicePage({ params }: { params: { partnerId: string } }) {
+export default async function NewAmcFieldServicePage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("amc-field-service");
   const fields = await applyCustomizations("amc-field-service.create", amcFieldServiceFormFields);
 

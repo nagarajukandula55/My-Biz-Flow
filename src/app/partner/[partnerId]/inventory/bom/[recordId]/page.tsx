@@ -31,12 +31,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function BomDetailPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string; recordId: string };
-  searchParams?: { created?: string; updated?: string };
+  params: Promise<{ partnerId: string; recordId: string }>;
+  searchParams?: Promise<{ created?: string; updated?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const record = await getBusinessRecord(params.partnerId, "inventory-bom", params.recordId);
   if (!record) notFound();
   const hasPos = (await getVisibleModuleSlugs(params.partnerId)).includes("pos");

@@ -34,10 +34,12 @@ const ESTIMATE_DECLARATION =
   "Parts still awaiting stock are not priced here. Signing below authorises the repair at the amount shown.";
 
 export default async function ServiceCentreEstimatePage({
-  params,
+  params: requestParams,
 }: {
-  params: { partnerId: string; recordId: string };
+  params: Promise<{ partnerId: string; recordId: string }>;
 }) {
+  const params = await requestParams;
+
   const record = await getBusinessRecord(params.partnerId, "service-centre", params.recordId);
   if (!record) notFound();
   await appendDocumentPrintedLogEntry(params.partnerId, params.recordId, "Estimate");

@@ -34,13 +34,13 @@ export class PartnerAuthorizationError extends Error {
 
 /** Reads the signed-in partner id from the session cookie, or undefined if not signed in. */
 export async function getSessionPartnerId(): Promise<string | undefined> {
-  return verifyPartnerSessionToken(cookies().get(PARTNER_SESSION_COOKIE)?.value);
+  return verifyPartnerSessionToken((await cookies()).get(PARTNER_SESSION_COOKIE)?.value);
 }
 
 /** Reads the signed-in PartnerStaff session (see src/lib/telecalling/agentAuth.ts, the first
  * feature to actually issue this cookie), or undefined if not signed in as staff. */
 export async function getStaffSession(): Promise<StaffSessionClaims | undefined> {
-  const session = await verifyStaffSessionToken(cookies().get(STAFF_SESSION_COOKIE)?.value);
+  const session = await verifyStaffSessionToken((await cookies()).get(STAFF_SESSION_COOKIE)?.value);
   if (!session) return undefined;
   const { getPartnerStaff } = await import("@/lib/partnerStaff");
   const staff = await getPartnerStaff(session.partnerId, session.staffId);
@@ -80,7 +80,7 @@ export async function requireSessionOrStaffPartnerId(partnerId: string): Promise
   const sessionPartnerId = await getSessionPartnerId();
   if (sessionPartnerId === partnerId) return partnerId;
 
-  const adminCookie = cookies().get(ADMIN_COOKIE_NAME)?.value;
+  const adminCookie = (await cookies()).get(ADMIN_COOKIE_NAME)?.value;
   if (await isValidAdminCookie(adminCookie)) return partnerId;
 
   const staffSession = await getStaffSession();
@@ -121,7 +121,7 @@ export async function requirePartnerSessionForPage(partnerId: string): Promise<P
   const sessionPartnerId = await getSessionPartnerId();
   if (sessionPartnerId === partnerId) return { kind: "owner" };
 
-  const adminCookie = cookies().get(ADMIN_COOKIE_NAME)?.value;
+  const adminCookie = (await cookies()).get(ADMIN_COOKIE_NAME)?.value;
   if (await isValidAdminCookie(adminCookie)) return { kind: "admin" };
 
   const staffSession = await getStaffSession();

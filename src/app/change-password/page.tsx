@@ -24,8 +24,10 @@ const ERROR_MESSAGE: Record<string, string> = {
   mismatch: "Passwords don't match.",
 };
 
-export default async function ChangePasswordPage({ searchParams }: { searchParams: { error?: string; welcome?: string } }) {
-  const partnerId = await verifyPartnerSessionToken(cookies().get(PARTNER_SESSION_COOKIE)?.value);
+export default async function ChangePasswordPage({ searchParams: requestSearchParams }: { searchParams: Promise<{ error?: string; welcome?: string }> }) {
+  const searchParams = await requestSearchParams;
+
+  const partnerId = await verifyPartnerSessionToken((await cookies()).get(PARTNER_SESSION_COOKIE)?.value);
   if (!partnerId) redirect("/login");
 
   const partner = searchParams.welcome ? await getPartner(partnerId) : undefined;

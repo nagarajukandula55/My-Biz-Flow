@@ -18,7 +18,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/hrms/new/page.tsx",
 });
 
-export default async function NewHrmsPage({ params }: { params: { partnerId: string } }) {
+export default async function NewHrmsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("hrms");
   const employees = await listEmployees(params.partnerId);

@@ -30,12 +30,15 @@ function inRange(iso: string, from?: string, to?: string): boolean {
 }
 
 export default async function PosReportsPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams?: { from?: string; to?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams?: Promise<{ from?: string; to?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const staff = await requirePosStaff(params.partnerId);
   if (staff.role !== "Manager") {
     return <AppShell topbarTitle="POS - Reports"><p className="mt-6 rounded-md border border-border bg-bg-raised p-5 text-sm text-text-muted">Manager access is required to view POS sales reports.</p></AppShell>;

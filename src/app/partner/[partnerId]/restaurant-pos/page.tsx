@@ -25,7 +25,10 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function RestaurantPosPage({ params, searchParams }: { params: { partnerId: string }; searchParams?: { page?: string } }) {
+export default async function RestaurantPosPage({ params: requestParams, searchParams: requestSearchParams }: { params: Promise<{ partnerId: string }>; searchParams?: Promise<{ page?: string }> }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const mod = await getModule("restaurant-pos");
   const columns = await applyCustomizations("restaurant-pos.list", restaurantPosColumns);
   const result = await listOrdersForPartner(params.partnerId, Number(searchParams?.page ?? 1));

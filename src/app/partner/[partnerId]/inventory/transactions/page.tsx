@@ -54,12 +54,15 @@ function sourceRecordHref(partnerId: string, sourceType: string, sourceRecordId:
 }
 
 export default async function InventoryTransactionsPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams?: { from?: string; to?: string; sourceType?: string; page?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams?: Promise<{ from?: string; to?: string; sourceType?: string; page?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const tierGate = await renderTierGate(params.partnerId, "inventory.transactions.list", "Inventory Transactions / Statement");
   if (tierGate) return <AppShell topbarTitle="Inventory Transactions">{tierGate}</AppShell>;
 

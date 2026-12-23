@@ -18,7 +18,10 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function InventoryLotsPage({ params, searchParams }: { params: { partnerId: string }; searchParams?: { q?: string } }) {
+export default async function InventoryLotsPage({ params: requestParams, searchParams: requestSearchParams }: { params: Promise<{ partnerId: string }>; searchParams?: Promise<{ q?: string }> }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const query = String(searchParams?.q ?? "").trim().toLowerCase();
   const lots = await prisma.stockLot.findMany({
     where: { partnerId: params.partnerId },

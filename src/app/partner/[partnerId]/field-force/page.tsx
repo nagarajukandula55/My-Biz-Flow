@@ -51,7 +51,9 @@ const columns: Column[] = [
   { key: "verification", label: "Verification", type: "select-chip", chipVariantMap: { verified: "success", pending: "warning", rejected: "danger", unverified: "neutral" } },
 ];
 
-export default async function FieldForcePage({ params }: { params: { partnerId: string } }) {
+export default async function FieldForcePage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const providers = await listProviders(params.partnerId);
   const signupLink = `${SITE_URL}/partner/${params.partnerId}/field-force/provider/signup`;
   const qrDataUrl = await generateProviderInviteQrDataUrl(signupLink);

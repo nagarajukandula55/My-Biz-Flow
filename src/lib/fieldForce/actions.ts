@@ -365,7 +365,7 @@ export async function loginCustomerAction(partnerId: string, formData: FormData)
 }
 
 export async function logoutCustomerAction(partnerId: string) {
-  cookies().delete(CUSTOMER_SESSION_COOKIE);
+  (await cookies()).delete(CUSTOMER_SESSION_COOKIE);
   redirect(`/partner/${partnerId}/field-force/customer/login`);
 }
 
@@ -518,7 +518,7 @@ export async function loginProviderAction(partnerId: string, formData: FormData)
 }
 
 export async function logoutProviderAction(partnerId: string) {
-  cookies().delete(PROVIDER_SESSION_COOKIE);
+  (await cookies()).delete(PROVIDER_SESSION_COOKIE);
   redirect(`/partner/${partnerId}/field-force/provider/login`);
 }
 
@@ -661,7 +661,7 @@ export async function markNotificationReadAction(partnerId: string, id: string) 
 // --- Platform-level commission config (Super Admin, global) ---
 
 export async function updatePlatformFeeConfigAction(formData: FormData) {
-  const adminCookie = cookies().get(ADMIN_COOKIE_NAME)?.value;
+  const adminCookie = (await cookies()).get(ADMIN_COOKIE_NAME)?.value;
   if (!(await isValidAdminCookie(adminCookie))) {
     throw new Error("Super Admin session required.");
   }

@@ -9,7 +9,10 @@ import { getWholesaleReferralProgram } from "@/lib/wholesaleReferrals";
 
 const CORE = ["wholesale-b2b", "inventory", "pos", "billing"];
 
-export default async function DealerReferralSignupPage({ params, searchParams }: { params: { token: string }; searchParams?: { error?: string } }) {
+export default async function DealerReferralSignupPage({ params: requestParams, searchParams: requestSearchParams }: { params: Promise<{ token: string }>; searchParams?: Promise<{ error?: string }> }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   let claims: Awaited<ReturnType<typeof verifyDealerReferralToken>>;
   try { claims = await verifyDealerReferralToken(params.token); } catch { notFound(); }
   const [referrer, distributor, program, partnerType] = await Promise.all([

@@ -35,7 +35,9 @@ const columns: Column[] = [
   { key: "status", label: "Status", type: "select-chip", chipVariantMap: STATUS_VARIANT },
 ];
 
-export default async function EducationBatchesPage({ params }: { params: { partnerId: string } }) {
+export default async function EducationBatchesPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const batches = await listBatches(params.partnerId);
   const rows: Row[] = batches.map((b) => ({
     id: b.id,

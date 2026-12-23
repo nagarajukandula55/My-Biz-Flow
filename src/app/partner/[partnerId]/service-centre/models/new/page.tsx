@@ -23,7 +23,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/service-centre/models/new/page.tsx",
 });
 
-export default async function NewScModelPage({ params }: { params: { partnerId: string } }) {
+export default async function NewScModelPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "service-centre.models.create", "Device Models");
   if (tierGate) return <AppShell topbarTitle={"New Model"}>{tierGate}</AppShell>;
 

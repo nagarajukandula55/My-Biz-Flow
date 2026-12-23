@@ -28,7 +28,9 @@ const columns: Column[] = [
   { key: "isActive", label: "Active", type: "text" },
 ];
 
-export default async function SubscriptionPlansPage({ params }: { params: { partnerId: string } }) {
+export default async function SubscriptionPlansPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("subscriptions");
   const plans = await listPlans(params.partnerId);

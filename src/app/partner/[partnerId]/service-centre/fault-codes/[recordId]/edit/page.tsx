@@ -23,7 +23,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/service-centre/fault-codes/[recordId]/edit/page.tsx",
 });
 
-export default async function EditScFaultCodePage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditScFaultCodePage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const record = await getBusinessRecord(params.partnerId, "service-centre-fault-codes", params.recordId);
   if (!record) notFound();
   const fields = await applyCustomizations("service-centre.fault-codes.edit", scFaultCodeFormFields);

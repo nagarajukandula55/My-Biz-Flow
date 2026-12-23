@@ -24,12 +24,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function BrandLocationDetailPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string; recordId: string; locationId: string };
-  searchParams?: { created?: string; updated?: string };
+  params: Promise<{ partnerId: string; recordId: string; locationId: string }>;
+  searchParams?: Promise<{ created?: string; updated?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const brand = await getBrand(params.partnerId, params.recordId);
   if (!brand) notFound();
   const location = await getLocation(params.partnerId, params.recordId, params.locationId);

@@ -22,7 +22,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/billing/delivery-challans/new/page.tsx",
 });
 
-export default async function NewDeliveryChallanPage({ params }: { params: { partnerId: string } }) {
+export default async function NewDeliveryChallanPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "billing.delivery-challans.create", "Delivery Challans");
   if (tierGate) return <AppShell topbarTitle={"New Delivery Challan"}>{tierGate}</AppShell>;
 

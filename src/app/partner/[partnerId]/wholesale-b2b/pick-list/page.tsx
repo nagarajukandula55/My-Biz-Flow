@@ -8,7 +8,9 @@ import { listWholesaleOrders } from "@/lib/wholesaleData";
 registerPage({ id: "wholesale-b2b.pick-list", moduleSlug: "wholesale-b2b", title: "Warehouse Pick List", path: "/partner/[partnerId]/wholesale-b2b/pick-list", kind: "list", superAdminOnly: false, customizableRegions: [{ key: "pick-columns", label: "Pick list columns" }], explanation: "Aggregates remaining allocated quantities from POs in the Picking stage and links warehouse users to the enforced serial-aware picking action.", sourceFile: "src/app/partner/[partnerId]/wholesale-b2b/pick-list/page.tsx" });
 export const dynamic = "force-dynamic";
 
-export default async function WholesalePickListPage({ params }: { params: { partnerId: string } }) {
+export default async function WholesalePickListPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const orders = (await listWholesaleOrders(params.partnerId)).filter((order) => order.status === "Picking");
   const materials = new Map<string, { label: string; quantity: number; orders: string[] }>();
   for (const order of orders) for (const line of order.lines) {

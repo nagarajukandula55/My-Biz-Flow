@@ -23,7 +23,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/billing/credit-notes/[recordId]/edit/page.tsx",
 });
 
-export default async function EditCreditNotePage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditCreditNotePage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const record = await getBusinessRecord(params.partnerId, "billing-credit-notes", params.recordId);
   if (!record) notFound();
   const items = (record["items"] as LineItem[] | undefined) ?? [];

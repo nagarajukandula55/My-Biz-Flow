@@ -22,7 +22,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/subscriptions/[recordId]/edit/page.tsx",
 });
 
-export default async function EditSubscriptionsPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditSubscriptionsPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("subscriptions");
   const subscriber = await getSubscriber(params.partnerId, params.recordId);

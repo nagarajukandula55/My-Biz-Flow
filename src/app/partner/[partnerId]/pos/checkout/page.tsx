@@ -24,12 +24,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function PosCheckoutPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams?: { locationId?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams?: Promise<{ locationId?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const staff = await requirePosStaff(params.partnerId);
   const mod = await getModule("pos");
   const [stockRecords, materialRecords, locationRecords] = await Promise.all([
