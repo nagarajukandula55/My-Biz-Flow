@@ -20,7 +20,7 @@
   "src/app/partner/[partnerId]/service-centre/inquiries/InquiryClientTable.tsx": "3bb525c40d9d933aed4a14bf6dd877c3e9d3ff2d240c2c04a74bcbcf4c30dbfc",
   "src/app/partner/[partnerId]/service-centre/inquiries/InquiryNewButton.tsx": "e48da2249a901dcf11e4d843235a22ebface5f5f5287477729ea11ead2e93a31",
   "src/app/partner/[partnerId]/service-centre/inquiries/page.tsx": "fca15a9b23b578d9cb990148d29ae46a51bd33c4aec39d7b15218774b887c121",
-  "src/app/partner/[partnerId]/service-centre/manifest.webmanifest/route.ts": "b80e91e965cd485dda7671630a2542f72e3ea6d49b7f1c40eb3da698d56c305b",
+  "src/app/partner/[partnerId]/service-centre/manifest.webmanifest/route.ts": "196106fa0d2d5266b28afb560850483358dbe7eed394a13d2251c152e2abf98b",
   "src/app/partner/[partnerId]/service-centre/models/page.tsx": "982ff2307d565b2706425bc9de24b91c63f3dbde295e2e5ceeac893e823d71fa",
   "src/app/partner/[partnerId]/service-centre/models/ScModelClientTable.tsx": "a3ad75d27dc78d95be526eecda4b696b767b1a1322e5269c7c4f0a6da0e0abaa",
   "src/app/partner/[partnerId]/service-centre/models/ScModelNewButton.tsx": "0eeae71617f58158d108ab06261bd644e27e58ec506ed165f2e8739bee52f3cd",
