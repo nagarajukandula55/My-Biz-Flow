@@ -28,7 +28,7 @@ export default async function ProviderSignupPage({ params }: { params: { partner
     getFieldForceSettings(params.partnerId),
     listServices(),
   ]);
-  const locale = getLocaleFromCookie();
+  const locale = (await getLocaleFromCookie());
   const action = signupProviderAction.bind(null, params.partnerId);
 
   return (

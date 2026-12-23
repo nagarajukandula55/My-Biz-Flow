@@ -17,18 +17,20 @@ import { findPartnerStaffByLoginId, verifyPartnerStaffPassword, setPartnerStaffP
 import { createStaffSessionToken, STAFF_SESSION_COOKIE, STAFF_SESSION_MAX_AGE_SECONDS } from "@/lib/partnerSession";
 import { getStaffSession } from "@/lib/requirePartnerSession";
 import { prisma } from "@/lib/prisma";
+import { guardedPasswordAttempt } from "@/lib/passwordAttemptGuard";
 
 export async function staffLoginAction(partnerId: string, formData: FormData) {
   const agentLoginId = String(formData.get("agentId") ?? "").trim();
   const password = String(formData.get("password") ?? "");
 
   const staff = await findPartnerStaffByLoginId(partnerId, agentLoginId);
-  if (!staff || staff.role !== "Telecaller" || staff.status !== "Active" || !(await verifyPartnerStaffPassword(partnerId, staff.id, password))) {
+  if (!staff || staff.role !== "Telecaller" || staff.status !== "Active" || !(await guardedPasswordAttempt("telecaller", staff.id, async () =>
+    await verifyPartnerStaffPassword(partnerId, staff.id, password) ? staff : null))) {
     redirect(`/partner/${partnerId}/telecalling/login?error=1`);
   }
 
   const token = await createStaffSessionToken({ partnerId, staffId: staff.id });
-  cookies().set(STAFF_SESSION_COOKIE, token, {
+  (await cookies()).set(STAFF_SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -45,7 +47,7 @@ export async function staffLoginAction(partnerId: string, formData: FormData) {
 }
 
 export async function staffLogoutAction(partnerId: string) {
-  cookies().delete(STAFF_SESSION_COOKIE);
+  (await cookies()).delete(STAFF_SESSION_COOKIE);
   redirect(`/partner/${partnerId}/telecalling/login`);
 }
 

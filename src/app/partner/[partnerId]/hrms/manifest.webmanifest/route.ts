@@ -11,7 +11,9 @@ import { NextResponse } from "next/server";
  * unauthenticated staff login, so this route needs no session-gate
  * exemption in middleware.
  */
-export async function GET(_request: Request, { params }: { params: { partnerId: string } }) {
+export async function GET(_request: Request, { params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const { partnerId } = params;
   const basePath = `/partner/${partnerId}/hrms`;
 

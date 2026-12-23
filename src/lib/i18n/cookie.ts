@@ -6,7 +6,7 @@
 import { cookies } from "next/headers";
 import { isSupportedLocale, LOCALE_COOKIE, type Locale } from "./locales";
 
-export function getLocaleFromCookie(): Locale {
-  const value = cookies().get(LOCALE_COOKIE)?.value;
+export async function getLocaleFromCookie(): Promise<Locale> {
+  const value = (await cookies()).get(LOCALE_COOKIE)?.value;
   return value && isSupportedLocale(value) ? value : "en";
 }

@@ -12,7 +12,9 @@ import { assertModuleAccess } from "@/lib/tenant";
  * pattern), so iOS "Add to Home Screen" picks up this module's own icon
  * instead of falling back to the generic root icon.
  */
-export async function generateMetadata({ params }: { params: { partnerId: string } }): Promise<Metadata> {
+export async function generateMetadata({ params: requestParams }: { params: Promise<{ partnerId: string }> }): Promise<Metadata> {
+  const params = await requestParams;
+
   return {
     manifest: `/partner/${params.partnerId}/accounting/manifest.webmanifest`,
     appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Accounting" },
@@ -22,7 +24,9 @@ export async function generateMetadata({ params }: { params: { partnerId: string
 
 export const viewport: Viewport = { themeColor: "#0B0F19" };
 
-export default async function AccountingLayout({ children, params }: { children: React.ReactNode; params: { partnerId: string } }) {
+export default async function AccountingLayout({ children, params: requestParams }: { children: React.ReactNode; params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requireSessionPartnerId(params.partnerId);
   await assertModuleAccess(params.partnerId, "accounting");
   return children;

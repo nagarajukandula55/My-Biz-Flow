@@ -6,6 +6,26 @@ const policy = load('src/lib/cronAuthorization.ts', {
 });
 const fs = require('node:fs');
 
+test('password attempts lock after five failures and reset after expiry', async () => {
+  let state, calls = 0, locks = 0;
+  const guard = load('src/lib/passwordAttemptGuard.ts', {
+    'node:crypto': require('node:crypto'),
+    '@/lib/withRecordLock': { withRecordLock: async (_scope, _key, fn) => { locks++; return fn(); } },
+    '@/lib/prisma': { prisma: { businessRecord: {
+      findUnique: async () => state ? { data: state } : null,
+      upsert: async ({ update }) => { state = update.data; },
+    } } },
+  });
+  const verify = async () => { calls++; return null; };
+  for (let i = 0; i < 6; i++) assert.equal(await guard.guardedPasswordAttempt('partner', 'p1', verify), null);
+  assert.equal(calls, 5);
+  assert.equal(locks, 6);
+  state.until = 1;
+  assert.equal(await guard.guardedPasswordAttempt('partner', 'p1', async () => 'ok'), 'ok');
+  assert.equal(state.count, 0);
+  assert.equal(state.until, 0);
+});
+
 test('cron rejects absent, empty and incorrect secrets', () => {
   for (const secret of [undefined, '', '   ']) {
     assert.equal(policy.isAuthorizedCronRequest(null, secret), false);

@@ -30,7 +30,7 @@ export default async function CustomerBookingDetailPage({ params }: { params: { 
   const booking = await getBooking(params.bookingId, params.partnerId);
   if (!booking || booking.customerId !== customer.id) notFound();
 
-  const locale = getLocaleFromCookie();
+  const locale = (await getLocaleFromCookie());
 
   return (
     <div dir={isRtl(locale) ? "rtl" : "ltr"} className="mx-auto max-w-2xl p-6">

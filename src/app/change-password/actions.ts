@@ -8,7 +8,7 @@ import { getPartnerHomePath } from "@/lib/partnerHome";
 import { prisma } from "@/lib/prisma";
 
 export async function changePasswordAction(formData: FormData) {
-  const partnerId = await verifyPartnerSessionToken(cookies().get(PARTNER_SESSION_COOKIE)?.value);
+  const partnerId = await verifyPartnerSessionToken((await cookies()).get(PARTNER_SESSION_COOKIE)?.value);
   if (!partnerId) redirect("/login");
 
   const newPassword = String(formData.get("newPassword") ?? "");

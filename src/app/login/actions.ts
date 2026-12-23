@@ -14,6 +14,7 @@ import { requestLoginOtp, verifyLoginOtp } from "@/lib/whatsappOtp";
 import { isOtpLoginEnabledForPartner } from "@/lib/telecalling/whatsappGate";
 import { verifyCustomerLogin, setCustomerSession } from "@/lib/fieldForce/customerAuth";
 import { verifyProviderLogin, setProviderSession } from "@/lib/fieldForce/providerAuth";
+import { guardedPasswordAttempt } from "@/lib/passwordAttemptGuard";
 
 function loginOtpRequestError(reason: "not_configured" | "send_failed" | "rate_limited"): string {
   if (reason === "not_configured") return "WhatsApp OTP login isn't available right now.";
@@ -49,7 +50,8 @@ export async function signInAsPartner(formData: FormData) {
   const password = String(formData.get("password") ?? "");
 
   const partner = await findPartnerByLoginIdentifier(identifier);
-  if (!partner || !(await verifyPartnerPassword(partner.id, password))) {
+  if (!partner || !(await guardedPasswordAttempt("partner", partner.id, async () =>
+    await verifyPartnerPassword(partner.id, password) ? partner : null))) {
     redirect("/login?error=invalid_credentials");
   }
 
@@ -66,7 +68,7 @@ export async function signInAsPartner(formData: FormData) {
   } catch {
     redirect("/login?error=server_misconfigured");
   }
-  cookies().set(PARTNER_SESSION_COOKIE, token, {
+  (await cookies()).set(PARTNER_SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -110,7 +112,7 @@ export async function signInFromUnifiedLogin(formData: FormData) {
 
 /** Clears the partner session cookie and returns to the public login page. */
 export async function signOutAction() {
-  cookies().delete(PARTNER_SESSION_COOKIE);
+  (await cookies()).delete(PARTNER_SESSION_COOKIE);
   redirect("/login");
 }
 
@@ -163,7 +165,7 @@ export async function verifyPartnerWhatsAppOtpAction(phone: string, code: string
   } catch {
     return { error: "Sign-in is temporarily unavailable due to a server configuration issue." };
   }
-  cookies().set(PARTNER_SESSION_COOKIE, token, {
+  (await cookies()).set(PARTNER_SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",

@@ -21,8 +21,8 @@ registerPage({
   sourceFile: "src/app/help/modules/page.tsx",
 });
 
-export default function ModuleGuideIndexPage() {
-  const locale = getLocaleFromCookie();
+export default async function ModuleGuideIndexPage() {
+  const locale = (await getLocaleFromCookie());
   const tp = (key: Parameters<typeof tPublic>[1]) => tPublic(locale, key);
   const TAXONOMY_LABEL: Record<string, string> = {
     vertical: tp("taxBusinessModule"),

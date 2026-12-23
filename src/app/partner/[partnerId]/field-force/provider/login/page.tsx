@@ -19,14 +19,14 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default function ProviderLoginPage({
+export default async function ProviderLoginPage({
   params,
   searchParams,
 }: {
   params: { partnerId: string };
   searchParams: { error?: string };
 }) {
-  const locale = getLocaleFromCookie();
+  const locale = (await getLocaleFromCookie());
   const action = loginProviderAction.bind(null, params.partnerId);
 
   return (

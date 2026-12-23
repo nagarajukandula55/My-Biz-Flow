@@ -29,7 +29,7 @@ export default async function CustomerBookPage({ params }: { params: { partnerId
   if (!customer) redirect(`/partner/${params.partnerId}/field-force/customer/login`);
 
   const services = await listServices();
-  const locale = getLocaleFromCookie();
+  const locale = (await getLocaleFromCookie());
   const action = createCustomerBookingAction.bind(null, params.partnerId, customer.id);
 
   return (

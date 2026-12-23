@@ -87,7 +87,7 @@ export default async function RootPage({
   const offerings = buildPublicBusinessCatalog(partnerTypes);
   const socialLinks = await getPublicSocialLinks();
 
-  const locale = getLocaleFromCookie();
+  const locale = (await getLocaleFromCookie());
   const tp = (key: Parameters<typeof tPublic>[1], vars?: Record<string, string | number>) => tPublic(locale, key, vars);
 
   // Service Centre variant triggers on an explicit ?type=service-centre

@@ -41,8 +41,8 @@ const HELP_FAQ_KEYS = [
   ["hFaq9Q", "hFaq9A"],
 ] as const;
 
-export default function HelpPage() {
-  const locale = getLocaleFromCookie();
+export default async function HelpPage() {
+  const locale = (await getLocaleFromCookie());
   const tp = (key: Parameters<typeof tPublic>[1], vars?: Record<string, string | number>) => tPublic(locale, key, vars);
   const faqs = HELP_FAQ_KEYS.map(([qKey, aKey]) => ({ q: tp(qKey), a: tp(aKey) }));
   const jsonLd = {

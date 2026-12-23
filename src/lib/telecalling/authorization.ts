@@ -5,7 +5,7 @@ import { getPartnerStaff } from "@/lib/partnerStaff";
 import { getLead } from "@/lib/telecalling/leadsData";
 
 async function isManager(partnerId: string): Promise<boolean> {
-  return await getSessionPartnerId() === partnerId || await isValidAdminCookie(cookies().get(ADMIN_COOKIE_NAME)?.value);
+  return await getSessionPartnerId() === partnerId || await isValidAdminCookie((await cookies()).get(ADMIN_COOKIE_NAME)?.value);
 }
 
 export async function requireTelecallingManager(partnerId: string): Promise<string> {

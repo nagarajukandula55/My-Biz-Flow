@@ -20,7 +20,7 @@ export async function employeePasswordAction(partnerId: string, values: Record<s
     return {};
   } catch (error) { return { error: error instanceof Error ? error.message : "Could not change password." }; }
 }
-export async function employeeLogoutAction() { cookies().delete(EMPLOYEE_COOKIE); }
+export async function employeeLogoutAction() { (await cookies()).delete(EMPLOYEE_COOKIE); }
 
 export async function employeePunchAction(partnerId: string, mode: "in" | "out", location: AttendanceLocation) {
   const session = await getEmployeeSession(partnerId);

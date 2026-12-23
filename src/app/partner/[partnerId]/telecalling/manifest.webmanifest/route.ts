@@ -14,7 +14,9 @@ import { NextResponse } from "next/server";
  * PartnerLayout's STAFF_AUTH_ROUTE_SUFFIXES, which exempts this exact path
  * from the partner-session gate for that reason.
  */
-export async function GET(_request: Request, { params }: { params: { partnerId: string } }) {
+export async function GET(_request: Request, { params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const { partnerId } = params;
   const basePath = `/partner/${partnerId}/telecalling`;
 

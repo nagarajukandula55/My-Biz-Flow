@@ -25,7 +25,7 @@ const ERROR_MESSAGE: Record<string, string> = {
 };
 
 export default async function ChangePasswordPage({ searchParams }: { searchParams: { error?: string; welcome?: string } }) {
-  const partnerId = await verifyPartnerSessionToken(cookies().get(PARTNER_SESSION_COOKIE)?.value);
+  const partnerId = await verifyPartnerSessionToken((await cookies()).get(PARTNER_SESSION_COOKIE)?.value);
   if (!partnerId) redirect("/login");
 
   const partner = searchParams.welcome ? await getPartner(partnerId) : undefined;

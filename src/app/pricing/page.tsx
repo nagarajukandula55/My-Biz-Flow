@@ -160,7 +160,7 @@ export default async function PricingPage({
 }: {
   searchParams: { type?: string };
 }) {
-  const locale = getLocaleFromCookie();
+  const locale = (await getLocaleFromCookie());
   const tp = (key: Parameters<typeof tPublic>[1], vars?: Record<string, string | number>) => tPublic(locale, key, vars);
   // Preview fixtures are deliberately never customer-facing. They are used
   // only by the isolated homepage smoke test and must not replace the live

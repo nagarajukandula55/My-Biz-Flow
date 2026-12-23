@@ -6,6 +6,7 @@
  * doesn't exist yet, this is a cookie holding a Customer id.
  */
 import { cookies } from "next/headers";
+import { guardedPasswordAttempt } from "@/lib/passwordAttemptGuard";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, verifyPassword } from "@/lib/passwords";
 import { getNextNumber } from "@/lib/designer/numbering";
@@ -15,7 +16,7 @@ export const CUSTOMER_SESSION_COOKIE = "mbf_ff_customer_session";
 
 export async function setCustomerSession(partnerId: string, customerId: string): Promise<void> {
   const token = await createCustomerSessionToken(partnerId, customerId);
-  cookies().set(CUSTOMER_SESSION_COOKIE, token, {
+  (await cookies()).set(CUSTOMER_SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -48,8 +49,8 @@ export async function createCustomerAccount(
 export async function verifyCustomerLogin(partnerId: string, phone: string, password: string) {
   const customer = await prisma.customer.findUnique({ where: { partnerId_phone: { partnerId, phone } } });
   if (!customer || !customer.passwordHash) return null;
-  if (!verifyPassword(password, customer.passwordHash)) return null;
-  return customer;
+  return guardedPasswordAttempt("field-force-customer", customer.id, async () =>
+    verifyPassword(password, customer.passwordHash!) ? customer : null);
 }
 
 /**
@@ -64,7 +65,7 @@ export async function findCustomerByPhone(partnerId: string, phone: string) {
 }
 
 export async function getCurrentCustomer(partnerId: string) {
-  const session = await verifyCustomerSessionToken(cookies().get(CUSTOMER_SESSION_COOKIE)?.value);
+  const session = await verifyCustomerSessionToken((await cookies()).get(CUSTOMER_SESSION_COOKIE)?.value);
   if (!session || session.partnerId !== partnerId) return null;
   const customer = await prisma.customer.findUnique({ where: { id: session.principalId } });
   if (!customer || customer.partnerId !== partnerId) return null;

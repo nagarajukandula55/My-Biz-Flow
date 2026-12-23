@@ -7,7 +7,9 @@ import { computeEligibleItcForPeriod } from "@/lib/sample-data/accounting-gst-it
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: Request, { params }: { params: { partnerId: string } }) {
+export async function GET(request: Request, { params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const partnerId = await requireSessionPartnerId(params.partnerId);
   const url = new URL(request.url);
   const period = url.searchParams.get("period") || currentPeriodKey();

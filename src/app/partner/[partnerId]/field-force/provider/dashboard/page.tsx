@@ -39,7 +39,7 @@ export default async function ProviderDashboardPage({ params }: { params: { part
     listNotifications(params.partnerId, "provider", provider.id),
   ]);
 
-  const locale = getLocaleFromCookie();
+  const locale = (await getLocaleFromCookie());
 
   return (
     <div dir={isRtl(locale) ? "rtl" : "ltr"} className="mx-auto max-w-2xl p-6">
