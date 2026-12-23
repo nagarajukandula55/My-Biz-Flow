@@ -11,6 +11,7 @@ import { getPartner } from "@/lib/partnerData";
 import { runBulkImport, type BulkImportResult } from "@/lib/bulkImportCsv";
 import { getStockTransferFormFields, getWarehouseOptionsForPartner, type StockTransferLineItem } from "@/lib/sample-data/warehouse";
 import { getBomOptionsForPartner } from "@/lib/sample-data/bom";
+import { findMaterialOption } from "@/lib/materialStatus";
 import { getQtyOnHand, adjustStockQty, parseSerialNumbers, validateSerialNumbers, type StockCondition } from "@/lib/inventoryStock";
 import { createStockLots, consumeFifo } from "@/lib/stockLots";
 import { recordInventoryTransaction } from "@/lib/inventoryLedger";
@@ -69,7 +70,8 @@ async function createOwnWarehouseTransferCore(
     if (!materialId || !Number.isFinite(quantity) || quantity <= 0) {
       return { error: `Line ${i + 1}: Material and a positive Quantity are required.` };
     }
-    const meta = bomOptions.find((o) => o.label === materialId);
+    const meta = findMaterialOption(bomOptions, materialId);
+    if (!meta) return { error: `Line ${i + 1}: Material is inactive or no longer in the catalog.` };
     const serialNumbers = parseSerialNumbers(line.serialNumbers);
     if (meta?.serialized) {
       const error = validateSerialNumbers(serialNumbers, quantity, materialId);
@@ -257,6 +259,8 @@ async function verifyAndCloseStockTransferActionInner(
   const toWarehouse = warehouseOptions.find((w) => w.label === toWarehouseName);
   const bomOptions = await getBomOptionsForPartner(partnerId);
   const lineItems = (record["lineItems"] as StockTransferLineItem[] | undefined) ?? [];
+  const invalid = lineItems.find((line) => !findMaterialOption(bomOptions, line.materialId));
+  if (invalid) return { verified: true, error: `Material ${invalid.materialId} is inactive or no longer in the catalog.` };
 
   for (const line of lineItems) {
     const available = await getQtyOnHand(partnerId, line.materialId, fromWarehouseName, line.condition);

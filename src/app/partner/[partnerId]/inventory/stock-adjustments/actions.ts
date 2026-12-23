@@ -9,6 +9,7 @@ import { createBusinessRecord, getBusinessRecord, updateBusinessRecord } from "@
 import { runBulkImport, type BulkImportResult } from "@/lib/bulkImportCsv";
 import { getStockAdjustmentFormFields, getWarehouseOptionsForPartner } from "@/lib/sample-data/warehouse";
 import { getBomOptionsForPartner } from "@/lib/sample-data/bom";
+import { findMaterialOption } from "@/lib/materialStatus";
 import { adjustStockQty, getQtyOnHand, parseSerialNumbers, validateSerialNumbers } from "@/lib/inventoryStock";
 import { createStockLots, consumeFifo } from "@/lib/stockLots";
 import { recordInventoryTransaction } from "@/lib/inventoryLedger";
@@ -106,6 +107,9 @@ async function createStockAdjustmentCore(
     return { error: "Material, Warehouse and a positive Quantity are required." };
   }
 
+  const material = findMaterialOption(await getBomOptionsForPartner(partnerId), materialId);
+  if (!material) return { error: "Material is inactive or no longer in the catalog. Select an active material." };
+
   const delta = adjustmentType === "Decrease" ? -quantity : quantity;
   if (delta < 0) {
     const available = await getQtyOnHand(partnerId, materialId, warehouseName);
@@ -117,8 +121,7 @@ async function createStockAdjustmentCore(
   // A serialized material (BOM's own "Serialized" flag) needs one barcode/
   // serial collected per unit, not just a bare quantity — a non-serialized
   // material goes through on quantity alone, nothing else asked.
-  const bomOptions = await getBomOptionsForPartner(partnerId);
-  const isSerialized = bomOptions.some((o) => o.label === materialId && o.serialized);
+  const isSerialized = material.serialized;
   const serialNumbers = parseSerialNumbers(values["serialNumbers"]);
   if (isSerialized) {
     const error = validateSerialNumbers(serialNumbers, quantity, materialId);
@@ -272,6 +275,9 @@ async function updateStockAdjustmentActionInner(
     return { error: "Material, Warehouse and a positive Quantity are required." };
   }
 
+  const material = findMaterialOption(await getBomOptionsForPartner(partnerId), materialId);
+  if (!material) return { error: "Material is inactive or no longer in the catalog. Select an active material." };
+
   const originalMaterialId = String(existing["materialId"] ?? "").trim();
   const originalWarehouseName = String(existing["warehouseName"] ?? "").trim();
   const originalDelta = existing["adjustmentType"] === "Decrease" ? -Number(existing["quantity"] ?? 0) : Number(existing["quantity"] ?? 0);
@@ -293,8 +299,7 @@ async function updateStockAdjustmentActionInner(
     }
   }
 
-  const bomOptions = await getBomOptionsForPartner(partnerId);
-  const isSerialized = bomOptions.some((o) => o.label === materialId && o.serialized);
+  const isSerialized = material.serialized;
   const serialNumbers = parseSerialNumbers(values["serialNumbers"]);
   if (isSerialized) {
     const error = validateSerialNumbers(serialNumbers, quantity, materialId);
@@ -331,7 +336,9 @@ export async function bulkImportStockAdjustmentsAction(partnerId: string, formDa
     const quantity = Number(values["quantity"] ?? 0);
     if (!materialId || !warehouseName || !Number.isFinite(quantity) || quantity <= 0) return values;
 
-    const isSerialized = bomOptions.some((o) => o.label === materialId && o.serialized);
+    const material = findMaterialOption(bomOptions, materialId);
+    if (!material) throw new Error(`Material "${materialId}" is inactive or no longer in the catalog.`);
+    const isSerialized = material.serialized;
     const serialNumbers = parseSerialNumbers(values["serialNumbers"]);
     if (isSerialized) {
       const error = validateSerialNumbers(serialNumbers, quantity, materialId);

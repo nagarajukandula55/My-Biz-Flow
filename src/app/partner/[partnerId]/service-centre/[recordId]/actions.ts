@@ -21,6 +21,20 @@ import { workorderClosedMessage, workorderCancelledMessage, lowStockAlertMessage
 import { adjustExistingStockRecordQty, adjustStockQty, getAvailableStockRows, materialCode, moveDefectiveToGood, type AvailableStockRow } from "@/lib/inventoryStock";
 import { withRecordLock } from "@/lib/withRecordLock";
 import { isWorkorderReopenUnlocked, consumeWorkorderReopenUnlock } from "@/lib/workorderReopenAccess";
+import { getBomOptionsForPartner } from "@/lib/sample-data/bom";
+import { findMaterialOption } from "@/lib/materialStatus";
+
+async function assertWorkorderMaterialsActive(partnerId: string, record: Record<string, unknown>): Promise<void> {
+  const lifecycle = extractLifecycleFromRecord(record);
+  if (lifecycle.inventoryDeducted) return;
+  const lines = lifecycle.partLines.filter((line) => !line.pending && line.materialId);
+  if (!lines.length) return;
+  const options = await getBomOptionsForPartner(partnerId);
+  const invalid = lines.find((line) => !findMaterialOption(options, line.materialId));
+  if (invalid) {
+    throw new WorkorderValidationError(`Material ${invalid.materialLabel || invalid.materialId} is inactive or no longer in the catalog. Replace or remove it before completing the workorder.`);
+  }
+}
 
 /**
  * Every mutating action below runs its actual read-modify-write body
@@ -214,6 +228,9 @@ export async function patchServiceCentreWorkorderAction(
     if (typeof patch["stage"] === "string") {
       const nextStage = patch["stage"] as WorkorderStage;
       await assertLegalStageTransition(partnerId, existing, nextStage);
+      if (nextStage === "Completed" || nextStage === "Closed") {
+        await assertWorkorderMaterialsActive(partnerId, { ...existing, ...patch });
+      }
       if (nextStage !== existing["stage"]) {
         // Log the real transition so the activity timeline has something
         // true to render instead of fabricating a history.
@@ -377,6 +394,7 @@ export async function deductInventoryForWorkorderAction(partnerId: string, worko
     const record = await requireWorkorder(partnerId, workorderId);
     const lifecycle = extractLifecycleFromRecord(record);
     if (lifecycle.inventoryDeducted) return; // already deducted — don't double-count
+    await assertWorkorderMaterialsActive(partnerId, record);
 
     const partner = await getPartner(partnerId);
     const strict = Boolean(partner?.serializedInventoryEnabled);

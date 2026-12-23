@@ -9,6 +9,7 @@ import { requireSessionPartnerId } from "@/lib/requirePartnerSession";
 import { runBulkImport, type BulkImportResult } from "@/lib/bulkImportCsv";
 import { getStockTakeCsvFields, getWarehouseOptionsForPartner, type StockTakeLineItem } from "@/lib/sample-data/warehouse";
 import { getBomOptionsForPartner } from "@/lib/sample-data/bom";
+import { findMaterialOption } from "@/lib/materialStatus";
 import { setStockQty, getQtyOnHand, adjustReservedQty, parseSerialNumbers, validateSerialNumbers, type StockCondition } from "@/lib/inventoryStock";
 import { createStockLots, consumeFifo } from "@/lib/stockLots";
 import { recordInventoryTransaction } from "@/lib/inventoryLedger";
@@ -103,7 +104,8 @@ async function createStockTakeMultiActionInner(
       return { error: `Line ${i + 1} (${materialId}): Expected Qty and Counted Qty must be valid, non-negative numbers.` };
     }
 
-    const meta = bomOptions.find((o) => o.label === materialId);
+    const meta = findMaterialOption(bomOptions, materialId);
+    if (!meta) return { error: `Line ${i + 1}: Material is inactive or no longer in the catalog.` };
     const serialNumbers = parseSerialNumbers(line.serialNumbers);
     if (meta?.serialized) {
       const error = validateSerialNumbers(serialNumbers, countedQty, materialId);
@@ -197,6 +199,8 @@ async function verifyAndReconcileStockTakeActionInner(
   const warehouse = warehouseOptions.find((w) => w.label === warehouseName);
   const bomOptions = await getBomOptionsForPartner(partnerId);
   const lineItems = (record["lineItems"] as StockTakeLineItem[] | undefined) ?? [];
+  const invalid = lineItems.find((line) => !findMaterialOption(bomOptions, line.materialId));
+  if (invalid) return { verified: true, error: `Material ${invalid.materialId} is inactive or no longer in the catalog.` };
 
   let netValuePaise = 0;
   for (const line of lineItems) {
@@ -321,7 +325,8 @@ export async function bulkImportStockTakeAction(partnerId: string, formData: For
     const expectedQty = Number(values["expectedQty"] ?? 0);
     const countedQty = Number(values["countedQty"] ?? 0);
     const condition = stockCondition(values["condition"]);
-    const meta = bomOptions.find((o) => o.label === materialId);
+    const meta = findMaterialOption(bomOptions, materialId);
+    if (materialId && !meta) throw new Error(`Material "${materialId}" is inactive or no longer in the catalog.`);
     const serialNumbers = parseSerialNumbers(values["serialNumbers"]);
     if (meta?.serialized) {
       const error = validateSerialNumbers(serialNumbers, countedQty, materialId);

@@ -336,12 +336,9 @@ export function getBomOptions(): { value: string; label: string }[] {
 /**
  * The real, partner-scoped material list for every stock-moving picker
  * (Stock Adjustment/Take/Transfer, Return & Part Orders, Manufacturing BOM,
- * Wholesale) — EVERY material this partner has in their BOM catalog, plus any
- * material that only exists as a stock row. Inactive materials are included
- * on purpose: stock can still sit on the shelf for a material retired from
- * sale, and a picker that hides it makes that stock impossible to adjust,
- * count, transfer or return. (Selling/invoicing is stricter — see
- * getLineItemCatalogOptions, which excludes explicit-Inactive materials.)
+ * Wholesale) — active materials in this partner's BOM catalog only.
+ * Retired and stock-only materials remain in historical stock records but
+ * cannot be selected for new movements.
  * Label format matches what part-line/stock-lookup code elsewhere normalizes
  * against (materialCode() in inventoryStock.ts splits on " — ", so this
  * "CODE — Description" shape is load-bearing, not cosmetic).
@@ -349,11 +346,8 @@ export function getBomOptions(): { value: string; label: string }[] {
 export async function getBomOptionsForPartner(
   partnerId: string
 ): Promise<{ value: string; label: string; serialized: boolean; rate?: number; inactive?: boolean }[]> {
-  const [rows, stockRows] = await Promise.all([
-    listBusinessRecords(partnerId, "inventory-bom"),
-    listBusinessRecords(partnerId, "inventory-stock"),
-  ]);
-  const options: { value: string; label: string; serialized: boolean; rate?: number; inactive?: boolean }[] = rows.map((r) => ({
+  const rows = await listBusinessRecords(partnerId, "inventory-bom");
+  const options: { value: string; label: string; serialized: boolean; rate?: number; inactive?: boolean }[] = rows.filter(isActiveMaterial).map((r) => ({
     value: String(r["id"]),
     // Trim the description — stray leading/trailing whitespace from data
     // entry (CSV import, a trailing space typed in the form) otherwise
@@ -372,15 +366,5 @@ export async function getBomOptionsForPartner(
     // MaterialLineItemsTable's addRow/updateRow).
     rate: typeof r["rate"] === "number" ? r["rate"] : Number(r["rate"]) || undefined,
   }));
-  // Stock rows whose material isn't (or is no longer) in the BOM catalog —
-  // keep them selectable so their stock can still be adjusted/counted.
-  const known = new Set(options.map((o) => o.value));
-  for (const r of stockRows) {
-    const label = String(r["materialId"] ?? "").trim();
-    const code = label.split(" — ")[0].trim();
-    if (!code || known.has(code)) continue;
-    known.add(code);
-    options.push({ value: code, label, serialized: false });
-  }
   return options;
 }

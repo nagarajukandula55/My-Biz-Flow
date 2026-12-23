@@ -9,6 +9,7 @@ import { createBusinessRecord } from "@/lib/businessRecords";
 import { runBulkImport, type BulkImportResult } from "@/lib/bulkImportCsv";
 import { getPartOrderFormFields } from "@/lib/sample-data/warehouse";
 import { getBomOptionsForPartner } from "@/lib/sample-data/bom";
+import { findMaterialOption } from "@/lib/materialStatus";
 import { adjustStockQty, getQtyOnHand, parseSerialNumbers, validateSerialNumbers } from "@/lib/inventoryStock";
 import { recordInventoryTransaction } from "@/lib/inventoryLedger";
 import { getBusinessRecord, updateBusinessRecord } from "@/lib/businessRecords";
@@ -187,7 +188,9 @@ async function dispatchPartOrderActionInner(
   }
 
   const bomOptions = await getBomOptionsForPartner(partnerId);
-  const isSerialized = bomOptions.some((o) => o.label === materialId && o.serialized);
+  const material = findMaterialOption(bomOptions, materialId);
+  if (!material) return { error: "Material is inactive or no longer in the catalog." };
+  const isSerialized = material.serialized;
   const serialNumbers = parseSerialNumbers(serialNumbersRaw);
   if (isSerialized) {
     const error = validateSerialNumbers(serialNumbers, quantity, materialId);
