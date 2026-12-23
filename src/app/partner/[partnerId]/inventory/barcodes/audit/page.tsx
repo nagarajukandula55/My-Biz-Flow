@@ -8,7 +8,9 @@ import { getVisibleModuleSlugs } from "@/lib/designer/entitlements";
 
 registerPage({ id: "inventory.barcodes.audit", moduleSlug: "inventory", title: "Barcode Audit", path: "/partner/[partnerId]/inventory/barcodes/audit", kind: "list", superAdminOnly: false, customizableRegions: [], explanation: "POS Pro audit trail of barcode generation, unique-unit ranges and requested label print jobs.", sourceFile: "src/app/partner/[partnerId]/inventory/barcodes/audit/page.tsx" });
 export const dynamic = "force-dynamic";
-export default async function BarcodeAuditPage({ params }: { params: { partnerId: string } }) {
+export default async function BarcodeAuditPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   if (!(await getVisibleModuleSlugs(params.partnerId)).includes("pos")) {
     redirect(`/partner/${params.partnerId}/inventory`);
   }

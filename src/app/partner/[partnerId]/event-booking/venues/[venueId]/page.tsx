@@ -27,7 +27,9 @@ const fields: FormFieldDef[] = [
   { key: "isActive", label: "Active", type: "boolean", required: false },
 ];
 
-export default async function EditVenuePage({ params }: { params: { partnerId: string; venueId: string } }) {
+export default async function EditVenuePage({ params: requestParams }: { params: Promise<{ partnerId: string; venueId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("event-booking");
   const venue = await getVenue(params.partnerId, params.venueId);

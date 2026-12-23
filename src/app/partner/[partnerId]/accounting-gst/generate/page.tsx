@@ -31,12 +31,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function GenerateGstReturnPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams: { period?: string; returnType?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<{ period?: string; returnType?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const period = searchParams.period ?? currentPeriodKey();
   const returnType = searchParams.returnType ?? "GSTR-1";
   const periods = recentPeriodKeys(12).map((p) => ({ value: p, label: periodLabel(p) }));

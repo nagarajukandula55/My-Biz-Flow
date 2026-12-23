@@ -23,7 +23,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function BrandLocationsPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function BrandLocationsPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const brand = await getBrand(params.partnerId, params.recordId);
   if (!brand) notFound();
   const columns = await applyCustomizations("brand.locations.list", locationColumns);

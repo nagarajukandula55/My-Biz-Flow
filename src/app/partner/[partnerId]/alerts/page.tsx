@@ -30,7 +30,9 @@ const SEVERITY_LABEL: Record<AlertSeverity, string> = {
   info: "For review",
 };
 
-export default async function AlertsPage({ params }: { params: { partnerId: string } }) {
+export default async function AlertsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const alerts = await computeAlerts(params.partnerId);
 
   return (

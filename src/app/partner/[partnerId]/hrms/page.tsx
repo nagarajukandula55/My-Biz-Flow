@@ -30,7 +30,9 @@ const columns: Column[] = [
   { key: "status", label: "Status", type: "text" },
 ];
 
-export default async function HrmsPage({ params }: { params: { partnerId: string } }) {
+export default async function HrmsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("hrms");
   const employees = await listEmployees(params.partnerId);

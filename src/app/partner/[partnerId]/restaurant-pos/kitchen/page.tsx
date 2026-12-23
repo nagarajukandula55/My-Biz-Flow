@@ -19,7 +19,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function RestaurantKitchenPage({ params }: { params: { partnerId: string } }) {
+export default async function RestaurantKitchenPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const [module, orders, settings] = await Promise.all([getModule("restaurant-pos"), listOpenOrdersForPartner(params.partnerId), getRestaurantSettings(params.partnerId)]);
   const kitchenOrders = orders.filter(order => order.status === "In kitchen");
   return <AppShell topbarTitle={`${module?.label ?? "Restaurant POS"} - Kitchen`}>

@@ -9,7 +9,9 @@ import type { Metadata, Viewport } from "next";
  * /public file, so this works correctly for any Service Centre partner
  * with zero further code changes.
  */
-export async function generateMetadata({ params }: { params: { partnerId: string } }): Promise<Metadata> {
+export async function generateMetadata({ params: requestParams }: { params: Promise<{ partnerId: string }> }): Promise<Metadata> {
+  const params = await requestParams;
+
   return {
     manifest: `/partner/${params.partnerId}/service-centre/manifest.webmanifest`,
     appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Service Centre" },

@@ -37,7 +37,9 @@ const DESTINATION_LABELS: Record<AlertDestination, string> = {
 
 const ROUTING_DESTINATIONS: AlertDestination[] = ["personal", "group", "both", "none"];
 
-export default async function TelegramAlertsPage({ params }: { params: { partnerId: string } }) {
+export default async function TelegramAlertsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const [settings, connectionIssue] = await Promise.all([
     getTelegramSettings(params.partnerId),
     getRecentTelegramConnectionIssue(params.partnerId),

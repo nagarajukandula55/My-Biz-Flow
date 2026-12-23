@@ -15,7 +15,9 @@ registerPage({
   sourceFile: "src/app/signup/pending/page.tsx",
 });
 
-export default function SignupPendingPage({ searchParams }: { searchParams: { businessName?: string } }) {
+export default async function SignupPendingPage({ searchParams: requestSearchParams }: { searchParams: Promise<{ businessName?: string }> }) {
+  const searchParams = await requestSearchParams;
+
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-bg px-6 py-12">
       <div className="w-full max-w-lg rounded-lg border border-border bg-bg-raised p-8 text-center">

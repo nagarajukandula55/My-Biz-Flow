@@ -10,7 +10,9 @@ import type { Metadata, Viewport } from "next";
  * pattern), so iOS "Add to Home Screen" picks up this module's own icon
  * instead of falling back to the generic root icon.
  */
-export async function generateMetadata({ params }: { params: { partnerId: string } }): Promise<Metadata> {
+export async function generateMetadata({ params: requestParams }: { params: Promise<{ partnerId: string }> }): Promise<Metadata> {
+  const params = await requestParams;
+
   return {
     manifest: `/partner/${params.partnerId}/brand/manifest.webmanifest`,
     appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Brand" },

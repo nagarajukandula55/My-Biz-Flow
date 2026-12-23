@@ -34,12 +34,15 @@ function inRange(dateStr: string, from?: string, to?: string): boolean {
 }
 
 export default async function ConsumptionPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams?: { from?: string; to?: string; warehouseName?: string; materialId?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams?: Promise<{ from?: string; to?: string; warehouseName?: string; materialId?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const { from, to, warehouseName, materialId } = searchParams ?? {};
   const [customizedColumns, rawConsumptionRows, bomRows] = await Promise.all([
     applyCustomizations("inventory.consumption.list", consumptionColumns),

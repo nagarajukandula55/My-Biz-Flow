@@ -8,7 +8,9 @@ import { registerPage } from "@/lib/designer/registry";
 registerPage({ id: "hrms.employee-access", moduleSlug: "hrms", title: "Employee attendance access", path: "/partner/[partnerId]/hrms/employee-access", kind: "form", superAdminOnly: false,
   customizableRegions: [], explanation: "Business owners issue, reset or disable dedicated employee attendance credentials. No existing staff role or business access is modified.", sourceFile: "src/app/partner/[partnerId]/hrms/employee-access/page.tsx" });
 export const dynamic = "force-dynamic";
-export default async function EmployeeAccessPage({ params }: { params: { partnerId: string } }) {
+export default async function EmployeeAccessPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requireSessionPartnerId(params.partnerId);
   await assertModuleAccess(params.partnerId, "hrms");
   const employees = await listEmployees(params.partnerId);

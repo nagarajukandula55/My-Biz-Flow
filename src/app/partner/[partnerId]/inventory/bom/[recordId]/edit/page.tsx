@@ -25,7 +25,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/inventory/bom/[recordId]/edit/page.tsx",
 });
 
-export default async function EditBomPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditBomPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const record = await getBusinessRecord(params.partnerId, "inventory-bom", params.recordId);
   if (!record) notFound();
   const hasPos = (await getVisibleModuleSlugs(params.partnerId)).includes("pos");

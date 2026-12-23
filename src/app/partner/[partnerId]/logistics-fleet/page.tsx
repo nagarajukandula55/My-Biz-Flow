@@ -41,7 +41,9 @@ const columns: Column[] = [
   { key: "deliveryStage", label: "Delivery Stage", type: "select-chip", chipVariantMap: STATUS_VARIANT },
 ];
 
-export default async function LogisticsFleetPage({ params }: { params: { partnerId: string } }) {
+export default async function LogisticsFleetPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("logistics-fleet");
   const trips = await listTrips(params.partnerId);

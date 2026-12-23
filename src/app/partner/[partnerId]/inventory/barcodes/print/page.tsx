@@ -9,7 +9,9 @@ import { getVisibleModuleSlugs } from "@/lib/designer/entitlements";
 
 registerPage({ id: "inventory.barcodes.print", moduleSlug: "inventory", title: "Print Barcode Labels", path: "/partner/[partnerId]/inventory/barcodes/print", kind: "form", superAdminOnly: false, customizableRegions: [], explanation: "POS-only batch product-label print queue. The owner selects product quantities; output uses the partner's Barcode & Labels series, fields and dimensions.", sourceFile: "src/app/partner/[partnerId]/inventory/barcodes/print/page.tsx" });
 export const dynamic = "force-dynamic";
-export default async function BatchLabelPrintPage({ params }: { params: { partnerId: string } }) {
+export default async function BatchLabelPrintPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   if (!(await getVisibleModuleSlugs(params.partnerId)).includes("pos")) {
     redirect(`/partner/${params.partnerId}/inventory`);
   }

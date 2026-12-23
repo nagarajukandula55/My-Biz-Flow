@@ -24,7 +24,9 @@ const fields: FormFieldDef[] = [
   ...rentalAssetPolicyFields,
 ];
 
-export default async function NewRentalAssetPage({ params }: { params: { partnerId: string } }) {
+export default async function NewRentalAssetPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("rentals");
 

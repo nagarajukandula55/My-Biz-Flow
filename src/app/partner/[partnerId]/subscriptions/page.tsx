@@ -38,7 +38,9 @@ const columns: Column[] = [
   },
 ];
 
-export default async function SubscriptionsPage({ params }: { params: { partnerId: string } }) {
+export default async function SubscriptionsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("subscriptions");
   const subscribers = await listSubscribers(params.partnerId);

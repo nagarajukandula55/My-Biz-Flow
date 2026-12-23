@@ -22,7 +22,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/service-centre/customers/new/page.tsx",
 });
 
-export default async function NewScCustomerPage({ params }: { params: { partnerId: string } }) {
+export default async function NewScCustomerPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "service-centre.customers.create", "Customers");
   if (tierGate) return <AppShell topbarTitle={"New Customer"}>{tierGate}</AppShell>;
 

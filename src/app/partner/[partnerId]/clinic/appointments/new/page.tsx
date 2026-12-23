@@ -25,12 +25,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function NewClinicAppointmentPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams?: { patientId?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams?: Promise<{ patientId?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("clinic");
   const patients = await listPatients(params.partnerId);

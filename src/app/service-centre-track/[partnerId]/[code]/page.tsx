@@ -48,10 +48,12 @@ const MILESTONE_LABEL: Record<MilestoneStatus, string> = {
 export const dynamic = "force-dynamic";
 
 export default async function TrackWorkorderPage({
-  params,
+  params: requestParams,
 }: {
-  params: { partnerId: string; code: string };
+  params: Promise<{ partnerId: string; code: string }>;
 }) {
+  const params = await requestParams;
+
   const record = await getBusinessRecord(params.partnerId, "service-centre", params.code);
   if (!record) notFound();
   const partner = await getPartner(params.partnerId);

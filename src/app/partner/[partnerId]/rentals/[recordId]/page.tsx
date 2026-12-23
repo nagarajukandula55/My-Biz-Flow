@@ -44,12 +44,15 @@ const STATUS_VARIANT: Record<string, StatusVariant> = {
 };
 
 export default async function RentalsDetailPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string; recordId: string };
-  searchParams?: { created?: string; updated?: string };
+  params: Promise<{ partnerId: string; recordId: string }>;
+  searchParams?: Promise<{ created?: string; updated?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("rentals");
   const agreement = await getAgreement(params.partnerId, params.recordId);

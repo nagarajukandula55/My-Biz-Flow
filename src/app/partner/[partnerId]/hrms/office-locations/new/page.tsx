@@ -24,7 +24,9 @@ const fields: FormFieldDef[] = [
   { key: "geofenceRadiusMeters", label: "Geofence Radius (meters)", type: "number", required: false, placeholder: "200" },
 ];
 
-export default async function NewOfficeLocationPage({ params }: { params: { partnerId: string } }) {
+export default async function NewOfficeLocationPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("hrms");
 

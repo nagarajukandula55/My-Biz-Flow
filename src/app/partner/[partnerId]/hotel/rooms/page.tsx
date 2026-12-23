@@ -9,7 +9,10 @@ import { registerPage } from "@/lib/designer/registry";
 import { OfflineReferenceCache } from "@/components/OfflineReferenceCache";
 registerPage({id:"hotel.rooms",moduleSlug:"hotel",title:"Hotel rooms and housekeeping",path:"/partner/[partnerId]/hotel/rooms",kind:"form",superAdminOnly:false,customizableRegions:[{key:"form-fields",label:"Room configuration"},{key:"table",label:"Room inventory"}],explanation:"Room names, types, capacity and nightly rates plus Ready/Dirty/Out of service housekeeping states. Occupied rooms cannot be edited.",sourceFile:"src/app/partner/[partnerId]/hotel/rooms/page.tsx"});
 export const dynamic="force-dynamic";
-export default async function HotelRooms({params,searchParams}:{params:{partnerId:string};searchParams?:{room?:string}}) {
+export default async function HotelRooms({params: requestParams,searchParams: requestSearchParams}:{params:Promise<{partnerId:string}>;searchParams?:Promise<{room?:string}>}) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const rooms=await listHotelRooms(params.partnerId),room=rooms.find(r=>r.id===searchParams?.room);
   const tasks=room?await listHotelRoomTasks(params.partnerId,room.id):[],openTasks=tasks.filter(task=>task.status==="Open");
   return <AppShell topbarTitle="Rooms and housekeeping">

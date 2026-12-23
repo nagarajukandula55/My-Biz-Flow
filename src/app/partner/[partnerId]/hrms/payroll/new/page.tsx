@@ -19,7 +19,10 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/hrms/payroll/new/page.tsx",
 });
 
-export default async function NewPayslipPage({ params, searchParams }: { params: { partnerId: string }; searchParams?: { basis?: string } }) {
+export default async function NewPayslipPage({ params: requestParams, searchParams: requestSearchParams }: { params: Promise<{ partnerId: string }>; searchParams?: Promise<{ basis?: string }> }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const now = new Date();
   await requirePartnerSessionForPage(params.partnerId);
   const tierGate = await renderTierGate(params.partnerId, "hrms.payroll.create", "Payroll");

@@ -20,10 +20,12 @@ registerPage({
 });
 
 export default async function PosDocumentPage({
-  params,
+  params: requestParams,
 }: {
-  params: { partnerId: string; recordId: string };
+  params: Promise<{ partnerId: string; recordId: string }>;
 }) {
+  const params = await requestParams;
+
   await requirePosStaff(params.partnerId);
   const record = await getBusinessRecord(params.partnerId, "pos", params.recordId);
   if (!record) notFound();

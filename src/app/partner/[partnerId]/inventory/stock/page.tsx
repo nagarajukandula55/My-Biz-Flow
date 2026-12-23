@@ -26,7 +26,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function StockPage({ params }: { params: { partnerId: string } }) {
+export default async function StockPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const columns = await applyCustomizations("inventory.stock.list", stockColumns);
   const rows = await listBusinessRecords(params.partnerId, "inventory-stock");
 

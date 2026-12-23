@@ -19,7 +19,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/wholesale-b2b/customers/new/page.tsx",
 });
 
-export default async function NewWholesaleCustomerPage({ params }: { params: { partnerId: string } }) {
+export default async function NewWholesaleCustomerPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const fields = await applyCustomizations("wholesale-b2b.customers.create", wholesaleCustomerFormFields);
 
   return (

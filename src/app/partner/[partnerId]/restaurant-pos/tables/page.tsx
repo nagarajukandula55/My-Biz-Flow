@@ -22,7 +22,10 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function RestaurantTablesPage({ params, searchParams }: { params: { partnerId: string }; searchParams?: { tableSaved?: string; tableRemoved?: string } }) {
+export default async function RestaurantTablesPage({ params: requestParams, searchParams: requestSearchParams }: { params: Promise<{ partnerId: string }>; searchParams?: Promise<{ tableSaved?: string; tableRemoved?: string }> }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const [mod, restaurantTables, openOrders, settings, menuItems] = await Promise.all([getModule("restaurant-pos"), listRestaurantTables(params.partnerId), listOpenOrdersForPartner(params.partnerId), getRestaurantSettings(params.partnerId), listRestaurantMenuItems(params.partnerId)]);
   const openByTable = new Map(openOrders.map((o) => [o.tableNumber, o] as const));
   const activeTables = restaurantTables.filter(table => table.isActive);

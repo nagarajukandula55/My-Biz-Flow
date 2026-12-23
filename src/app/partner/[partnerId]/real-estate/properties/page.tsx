@@ -22,7 +22,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function PropertiesPage({ params }: { params: { partnerId: string } }) {
+export default async function PropertiesPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const columns = await applyCustomizations("real-estate.properties.list", propertyColumns);
   const properties = await listProperties(params.partnerId);
   const rows = properties.map(propertyToRow);

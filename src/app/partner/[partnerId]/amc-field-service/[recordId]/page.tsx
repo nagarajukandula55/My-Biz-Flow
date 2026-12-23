@@ -34,12 +34,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function AmcFieldServiceDetailPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string; recordId: string };
-  searchParams?: { created?: string; updated?: string };
+  params: Promise<{ partnerId: string; recordId: string }>;
+  searchParams?: Promise<{ created?: string; updated?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const mod = await getModule("amc-field-service");
   const contract = await getAmcContract(params.partnerId, params.recordId);
   if (!contract) notFound();

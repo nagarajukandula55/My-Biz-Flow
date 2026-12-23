@@ -40,12 +40,15 @@ function describeAuditShift(value: unknown) {
 }
 
 export default async function AttendanceHistoryPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams?: { employeeId?: string; from?: string; to?: string; page?: string; correct?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams?: Promise<{ employeeId?: string; from?: string; to?: string; page?: string; correct?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("hrms");
   const employees = await listEmployees(params.partnerId);

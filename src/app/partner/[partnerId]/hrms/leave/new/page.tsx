@@ -21,7 +21,9 @@ registerPage({
 
 const LEAVE_TYPES = ["Casual", "Sick", "Earned", "Unpaid"];
 
-export default async function NewLeaveRequestPage({ params }: { params: { partnerId: string } }) {
+export default async function NewLeaveRequestPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const tierGate = await renderTierGate(params.partnerId, "hrms.leave.create", "Leave");
   if (tierGate) return <AppShell topbarTitle="Request Leave — HRMS / Payroll">{tierGate}</AppShell>;

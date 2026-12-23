@@ -26,7 +26,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function SalonSpaPage({ params }: { params: { partnerId: string } }) {
+export default async function SalonSpaPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("salon-spa");
   const columns = await applyCustomizations("salon-spa.list", salonSpaColumns);
   const appointments = await listSalonAppointments(params.partnerId);

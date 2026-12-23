@@ -16,7 +16,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/settings/notifications/page.tsx",
 });
 
-export default async function ModuleNotifications({ params }: { params: { partnerId: string } }) {
+export default async function ModuleNotifications({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const session = await requirePartnerSessionForPage(params.partnerId);
   if (session.kind === "staff") redirect(`/partner/${params.partnerId}/telecalling/queue`);
   const modules = await getVisibleModuleSlugs(params.partnerId);

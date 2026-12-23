@@ -23,7 +23,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function ProviderSignupPage({ params }: { params: { partnerId: string } }) {
+export default async function ProviderSignupPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const [settings, services] = await Promise.all([
     getFieldForceSettings(params.partnerId),
     listServices(),

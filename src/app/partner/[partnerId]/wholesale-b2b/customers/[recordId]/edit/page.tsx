@@ -21,7 +21,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/wholesale-b2b/customers/[recordId]/edit/page.tsx",
 });
 
-export default async function EditWholesaleCustomerPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditWholesaleCustomerPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const customer = await getWholesaleCustomer(params.partnerId, params.recordId);
   if (!customer) notFound();
   const fields = await applyCustomizations("wholesale-b2b.customers.edit", wholesaleCustomerFormFields);

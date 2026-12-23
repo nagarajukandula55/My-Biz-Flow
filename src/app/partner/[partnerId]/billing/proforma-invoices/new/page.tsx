@@ -22,7 +22,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/billing/proforma-invoices/new/page.tsx",
 });
 
-export default async function NewProformaInvoicePage({ params }: { params: { partnerId: string } }) {
+export default async function NewProformaInvoicePage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "billing.proforma-invoices.create", "Proforma Invoices");
   if (tierGate) return <AppShell topbarTitle={"New Proforma Invoice"}>{tierGate}</AppShell>;
 

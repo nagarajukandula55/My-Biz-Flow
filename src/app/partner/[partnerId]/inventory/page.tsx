@@ -102,7 +102,9 @@ const SECTIONS = [
 
 export const dynamic = "force-dynamic";
 
-export default async function InventoryHubPage({ params }: { params: { partnerId: string } }) {
+export default async function InventoryHubPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("inventory");
   // Inventory is shared with Service Centre, but retail barcode generation is
   // intentionally a POS-only Pro feature. Do not advertise a route that this

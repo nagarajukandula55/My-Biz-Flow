@@ -12,7 +12,10 @@ import { createMyDealerReferralLinkAction, receiveDealerPurchaseAction } from ".
 
 registerPage({ id: "wholesale-b2b.purchases", moduleSlug: "wholesale-b2b", title: "My Distributor Purchases", path: "/partner/[partnerId]/wholesale-b2b/purchases", kind: "list", superAdminOnly: false, customizableRegions: [{ key: "purchase-columns", label: "Purchase list columns" }], explanation: "Dealer-side view of POs from its linked distributor, including order entry, shipment progress, warehouse receipt and referral link generation.", sourceFile: "src/app/partner/[partnerId]/wholesale-b2b/purchases/page.tsx" });
 
-export default async function DealerPurchasesPage({ params, searchParams }: { params: { partnerId: string }; searchParams?: { referral?: string } }) {
+export default async function DealerPurchasesPage({ params: requestParams, searchParams: requestSearchParams }: { params: Promise<{ partnerId: string }>; searchParams?: Promise<{ referral?: string }> }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const session = await requirePartnerSessionForPage(params.partnerId);
   if (session.kind === "staff") notFound();
   const relationship = await prisma.distributorDealerRelationship.findUnique({ where: { dealerPartnerId: params.partnerId }, include: { distributor: { select: { businessName: true } } } });

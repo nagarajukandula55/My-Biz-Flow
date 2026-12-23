@@ -18,7 +18,10 @@ registerPage({
   sourceFile: "src/app/subscribe/[planId]/page.tsx",
 });
 
-export default async function SubscribePage({ params, searchParams }: { params: { planId: string }; searchParams: { type?: string } }) {
+export default async function SubscribePage({ params: requestParams, searchParams: requestSearchParams }: { params: Promise<{ planId: string }>; searchParams: Promise<{ type?: string }> }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const plan = await getPlan(params.planId);
 
   if (!plan) {

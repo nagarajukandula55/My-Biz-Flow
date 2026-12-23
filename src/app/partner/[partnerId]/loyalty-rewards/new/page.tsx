@@ -22,7 +22,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/loyalty-rewards/new/page.tsx",
 });
 
-export default async function NewLoyaltyRewardsPage({ params }: { params: { partnerId: string } }) {
+export default async function NewLoyaltyRewardsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("loyalty-rewards");
   const fields = await applyCustomizations("loyalty-rewards.create", loyaltyRewardsFormFields);
 

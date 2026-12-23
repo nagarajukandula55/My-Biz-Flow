@@ -22,7 +22,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/brand/new/page.tsx",
 });
 
-export default async function NewBrandPage({ params }: { params: { partnerId: string } }) {
+export default async function NewBrandPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("brand");
   const fields = await applyCustomizations("brand.create", brandFormFields);
 

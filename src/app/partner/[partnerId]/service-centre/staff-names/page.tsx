@@ -25,7 +25,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function ScStaffNameListPage({ params }: { params: { partnerId: string } }) {
+export default async function ScStaffNameListPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "service-centre.staff-names.list", "Staff Names");
   if (tierGate) return <AppShell topbarTitle={"Staff Names"}>{tierGate}</AppShell>;
 

@@ -9,7 +9,10 @@ registerPage({ id: "restaurant-pos.settings", moduleSlug: "restaurant-pos", titl
 
 export const dynamic = "force-dynamic";
 
-export default async function RestaurantSettingsPage({ params, searchParams }: { params: { partnerId: string }; searchParams?: { saved?: string } }) {
+export default async function RestaurantSettingsPage({ params: requestParams, searchParams: requestSearchParams }: { params: Promise<{ partnerId: string }>; searchParams?: Promise<{ saved?: string }> }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const settings = await getRestaurantSettings(params.partnerId);
   const base = `/partner/${params.partnerId}/restaurant-pos`;
   return <AppShell topbarTitle="Restaurant setup">

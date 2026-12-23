@@ -12,7 +12,10 @@ import { requirePartnerSessionForPage } from "@/lib/requirePartnerSession";
 
 registerPage({ id: "accounting.reconciliation", moduleSlug: "accounting", title: "Accounting — Billing reconciliation", path: "/partner/[partnerId]/accounting/reconciliation", kind: "list", superAdminOnly: false, customizableRegions: [], explanation: "Owner review of invoice totals against linked ledger revenue, tax liability and asset balances. Requires Accounting and Billing. Paginates fifty invoices and never changes an invoice or creates a posting automatically.", sourceFile: "src/app/partner/[partnerId]/accounting/reconciliation/page.tsx" });
 export const dynamic = "force-dynamic";
-export default async function ReconciliationPage({ params, searchParams }: { params: { partnerId: string }; searchParams?: { after?: string; kind?: string } }) {
+export default async function ReconciliationPage({ params: requestParams, searchParams: requestSearchParams }: { params: Promise<{ partnerId: string }>; searchParams?: Promise<{ after?: string; kind?: string }> }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   if (!await hasActiveAccessKey(params.partnerId, "billing")) return <AppShell topbarTitle="Billing reconciliation"><p className="text-sm text-text-muted">Enable Billing alongside Accounting to reconcile invoice amounts with the ledger.</p></AppShell>;
   const kind = billingDocumentKind(searchParams?.kind ?? "billing");

@@ -19,12 +19,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function ContactStatementIndexPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams: { page?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const page = Math.max(1, Number(searchParams.page) || 1);
   const { rows: contacts, total, totalPages, pageSize } = await listBusinessRecordsPaginated(params.partnerId, "billing-contacts", { page });
 

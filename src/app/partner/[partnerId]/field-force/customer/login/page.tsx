@@ -23,12 +23,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function CustomerLoginPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams: { error?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<{ error?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const locale = (await getLocaleFromCookie());
   const action = loginCustomerAction.bind(null, params.partnerId);
   const showWhatsAppOtp = whatsappOtpLoginConfigured();

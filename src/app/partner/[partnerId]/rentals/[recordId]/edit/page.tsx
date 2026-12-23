@@ -29,7 +29,9 @@ function toDateInput(d: Date): string {
   return new Date(d.getTime() + 330 * 60000).toISOString().slice(0, 16);
 }
 
-export default async function EditRentalsPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditRentalsPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("rentals");
   const agreement = await getAgreement(params.partnerId, params.recordId);

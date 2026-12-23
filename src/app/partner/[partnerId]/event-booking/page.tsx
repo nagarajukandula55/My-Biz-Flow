@@ -44,7 +44,9 @@ const columns: Column[] = [
   { key: "status", label: "Status", type: "select-chip", chipVariantMap: STATUS_VARIANT },
 ];
 
-export default async function EventBookingPage({ params }: { params: { partnerId: string } }) {
+export default async function EventBookingPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("event-booking");
   const bookings = await listEventBookings(params.partnerId);

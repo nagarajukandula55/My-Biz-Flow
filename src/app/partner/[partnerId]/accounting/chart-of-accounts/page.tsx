@@ -20,7 +20,9 @@ export const dynamic = "force-dynamic";
 
 const TYPE_ORDER = ["Asset", "Liability", "Equity", "Income", "Expense"] as const;
 
-export default async function ChartOfAccountsPage({ params }: { params: { partnerId: string } }) {
+export default async function ChartOfAccountsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const accounts = await listChartOfAccounts(params.partnerId);
 
   return (

@@ -26,7 +26,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function StockAdjustmentsPage({ params }: { params: { partnerId: string } }) {
+export default async function StockAdjustmentsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const columns = await applyCustomizations("inventory.stock-adjustments.list", stockAdjustmentColumns);
   const rows = await listBusinessRecords(params.partnerId, "inventory-stock-adjustments");
   // Partner-scoped Warehouse/Material options — see getWarehouseOptionsForPartner/getBomOptionsForPartner's doc comments.

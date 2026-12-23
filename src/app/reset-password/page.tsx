@@ -24,10 +24,12 @@ const ERROR_MESSAGE: Record<string, string> = {
 };
 
 export default async function ResetPasswordPage({
-  searchParams,
+  searchParams: requestSearchParams,
 }: {
-  searchParams: { token?: string; error?: string };
+  searchParams: Promise<{ token?: string; error?: string }>;
 }) {
+  const searchParams = await requestSearchParams;
+
   const token = searchParams.token ?? "";
   const partnerId = await verifyPasswordResetToken(token);
   const tokenValid = !!partnerId && searchParams.error !== "invalid_token";

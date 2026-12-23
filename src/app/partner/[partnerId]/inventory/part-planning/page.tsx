@@ -20,7 +20,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function PartPlanningPage({ params }: { params: { partnerId: string } }) {
+export default async function PartPlanningPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const windowDays = await getForecastWindowDays(params.partnerId);
   const forecast = await computePartPlanningForecast(params.partnerId, windowDays);
   const reorderSoonCutoff = Math.max(1, Math.round(windowDays / 2));

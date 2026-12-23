@@ -7,7 +7,10 @@ import { createDealerPortalLinkAction, createDealerReferralLinkAction, createDir
 
 registerPage({ id: "wholesale-b2b.portal-links", moduleSlug: "wholesale-b2b", title: "Dealer Portal Links", path: "/partner/[partnerId]/wholesale-b2b/portal-links", kind: "list", superAdminOnly: false, customizableRegions: [{ key: "dealer-actions", label: "Dealer link actions" }], explanation: "Issues tenant-scoped dealer ordering links, direct distributor invitations and dealer-attributed plan referral links.", sourceFile: "src/app/partner/[partnerId]/wholesale-b2b/portal-links/page.tsx" });
 
-export default async function DealerPortalLinksPage({ params, searchParams }: { params: { partnerId: string }; searchParams?: { link?: string; referral?: string } }) {
+export default async function DealerPortalLinksPage({ params: requestParams, searchParams: requestSearchParams }: { params: Promise<{ partnerId: string }>; searchParams?: Promise<{ link?: string; referral?: string }> }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const session = await requirePartnerSessionForPage(params.partnerId);
   if (session.kind === "staff") return <AppShell topbarTitle="Dealer Links"><div className="mbf-page p-6">Owner access is required.</div></AppShell>;
   const [customers, program] = await Promise.all([listWholesaleCustomers(params.partnerId), getWholesaleReferralProgram(params.partnerId)]);

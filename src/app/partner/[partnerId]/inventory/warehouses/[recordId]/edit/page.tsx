@@ -23,7 +23,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/inventory/warehouses/[recordId]/edit/page.tsx",
 });
 
-export default async function EditWarehousesPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditWarehousesPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const record = await getBusinessRecord(params.partnerId, "inventory-warehouses", params.recordId);
   if (!record) notFound();
   const fields = await applyCustomizations("inventory.warehouses.edit", warehouseFormFields);

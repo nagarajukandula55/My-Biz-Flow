@@ -24,7 +24,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function PnaPage({ params }: { params: { partnerId: string } }) {
+export default async function PnaPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const [records, availability, warehouseOptions, overview] = await Promise.all([
     listBusinessRecords(params.partnerId, "service-centre-pna"),
     getAvailabilityDetailByMaterial(params.partnerId),

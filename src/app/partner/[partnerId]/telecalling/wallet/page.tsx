@@ -23,7 +23,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function AgentWalletPage({ params }: { params: { partnerId: string } }) {
+export default async function AgentWalletPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const session = await getStaffSession();
   if (!session || session.partnerId !== params.partnerId) {
     redirect(`/partner/${params.partnerId}/telecalling/login`);

@@ -28,12 +28,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function PartOrdersPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams: { page?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const columns = await applyCustomizations("inventory.part-orders.list", partOrderColumns);
   const page = Math.max(1, Number(searchParams.page) || 1);
   const { rows, total, totalPages, pageSize } = await listBusinessRecordsPaginated(params.partnerId, "inventory-part-orders", { page });

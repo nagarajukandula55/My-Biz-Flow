@@ -10,7 +10,9 @@ import type { PurchaseLine } from "@/lib/procurementData";
 
 registerPage({ id: "inventory.procurement", moduleSlug: "inventory", title: "Procurement & Goods Receipts", path: "/partner/[partnerId]/inventory/procurement", kind: "list", superAdminOnly: false, customizableRegions: [{ key: "purchase-order-fields", label: "Purchase order fields" }, { key: "receipt-fields", label: "Goods receipt fields" }], explanation: "Raises supplier POs and posts partial or complete goods receipts into real warehouse stock, including per-unit serial and barcode capture.", sourceFile: "src/app/partner/[partnerId]/inventory/procurement/page.tsx" });
 
-export default async function ProcurementPage({ params }: { params: { partnerId: string } }) {
+export default async function ProcurementPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const session = await requirePartnerSessionForPage(params.partnerId);
   if (session.kind === "staff") return <AppShell topbarTitle="Procurement"><div className="mbf-page p-6">Owner access is required.</div></AppShell>;
   const [suppliers, orders, materials, warehouses] = await Promise.all([listBusinessRecords(params.partnerId, "inventory-supplier"), listBusinessRecords(params.partnerId, "inventory-purchase-order"), getBomOptionsForPartner(params.partnerId), getWarehouseOptionsForPartner(params.partnerId)]);

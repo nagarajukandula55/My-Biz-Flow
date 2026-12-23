@@ -28,7 +28,9 @@ const CHILD_COLUMNS: Column[] = [
   { key: "status", label: "Status", type: "select-chip" },
 ];
 
-export default async function SubScsPage({ params }: { params: { partnerId: string } }) {
+export default async function SubScsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "service-centre.sub-scs", "Sub-Centres");
   if (tierGate) return <AppShell topbarTitle={"Sub-Centres"}>{tierGate}</AppShell>;
 

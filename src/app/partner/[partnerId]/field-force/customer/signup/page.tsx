@@ -21,7 +21,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function CustomerSignupPage({ params }: { params: { partnerId: string } }) {
+export default async function CustomerSignupPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const settings = await getFieldForceSettings(params.partnerId);
   const locale = (await getLocaleFromCookie());
   const action = signupCustomerAction.bind(null, params.partnerId);

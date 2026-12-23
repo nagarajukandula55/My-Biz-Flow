@@ -47,7 +47,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function PartnerSubscriptionPage({ params }: { params: { partnerId: string } }) {
+export default async function PartnerSubscriptionPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const partner = await getPartner(params.partnerId);
   if (!partner) notFound();
   const partnerType = await getPartnerType(partner.partnerTypeId);

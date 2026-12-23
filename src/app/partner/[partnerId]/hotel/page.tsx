@@ -6,7 +6,10 @@ import { hotelBalance } from "@/lib/hotelRules";
 import { registerPage } from "@/lib/designer/registry";
 registerPage({id:"hotel.list",moduleSlug:"hotel",title:"Hotel reservations",path:"/partner/[partnerId]/hotel",kind:"list",superAdminOnly:false,customizableRegions:[{key:"table",label:"Reservation table"}],explanation:"Paginated guest reservations with room, dates, status and outstanding folio balance. Booking details provide check-in/out and payment recording.",sourceFile:"src/app/partner/[partnerId]/hotel/page.tsx"});
 export const dynamic="force-dynamic";
-export default async function HotelPage({params,searchParams}:{params:{partnerId:string};searchParams?:{page?:string}}) {
+export default async function HotelPage({params: requestParams,searchParams: requestSearchParams}:{params:Promise<{partnerId:string}>;searchParams?:Promise<{page?:string}>}) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const result=await listHotelStays(params.partnerId,Number(searchParams?.page??1));
   const root=`/partner/${params.partnerId}/hotel`;
   return <AppShell topbarTitle="Hotel reservations" topbarActions={<Link className="btn-accent min-h-11" href={`${root}/new`}>New reservation</Link>}>

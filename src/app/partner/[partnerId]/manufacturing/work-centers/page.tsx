@@ -19,7 +19,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function WorkCentersListPage({ params }: { params: { partnerId: string } }) {
+export default async function WorkCentersListPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "manufacturing.work-centers.list", "Work Centers");
   if (tierGate) return <AppShell topbarTitle="Work Centers">{tierGate}</AppShell>;
   const workCenters = await listWorkCenters(params.partnerId);

@@ -24,7 +24,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function CustomerBookPage({ params }: { params: { partnerId: string } }) {
+export default async function CustomerBookPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const customer = await getCurrentCustomer(params.partnerId);
   if (!customer) redirect(`/partner/${params.partnerId}/field-force/customer/login`);
 

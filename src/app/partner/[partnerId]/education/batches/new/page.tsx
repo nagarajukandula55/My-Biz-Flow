@@ -19,7 +19,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/education/batches/new/page.tsx",
 });
 
-export default async function NewEducationBatchPage({ params }: { params: { partnerId: string } }) {
+export default async function NewEducationBatchPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const courses = await listCourses(params.partnerId);
 
   const fields: FormFieldDef[] = [

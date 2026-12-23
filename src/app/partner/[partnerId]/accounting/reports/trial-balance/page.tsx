@@ -21,12 +21,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function TrialBalancePage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams?: { from?: string; to?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams?: Promise<{ from?: string; to?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const tierGate = await renderTierGate(params.partnerId, "accounting.reports.trial-balance", "Trial Balance");
   if (tierGate) return <AppShell topbarTitle="Trial Balance">{tierGate}</AppShell>;
 

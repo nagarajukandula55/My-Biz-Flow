@@ -40,12 +40,15 @@ function defaultRange(): { from: string; to: string } {
 }
 
 export default async function GstExportPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams?: { from?: string; to?: string; filter?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams?: Promise<{ from?: string; to?: string; filter?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const fallback = defaultRange();
   const from = searchParams?.from || fallback.from;
   const to = searchParams?.to || fallback.to;

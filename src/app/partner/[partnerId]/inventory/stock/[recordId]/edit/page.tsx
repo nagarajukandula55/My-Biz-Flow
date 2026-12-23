@@ -24,7 +24,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/inventory/stock/[recordId]/edit/page.tsx",
 });
 
-export default async function EditStockPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditStockPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const record = await getBusinessRecord(params.partnerId, "inventory-stock", params.recordId);
   if (!record) notFound();
   const condition = record["condition"] === "Defective" ? "Defective" : "Good";

@@ -20,7 +20,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/marketplace/new/page.tsx",
 });
 
-export default async function NewMarketplacePage({ params }: { params: { partnerId: string } }) {
+export default async function NewMarketplacePage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("marketplace");
   const fields = await applyCustomizations("marketplace.create", marketplaceListingFormFields);
 

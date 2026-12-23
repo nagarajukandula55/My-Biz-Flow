@@ -14,11 +14,13 @@ registerPage({
   sourceFile: "src/app/book-appointment/confirmed/page.tsx",
 });
 
-export default function BookAppointmentConfirmedPage({
-  searchParams,
+export default async function BookAppointmentConfirmedPage({
+  searchParams: requestSearchParams,
 }: {
-  searchParams: { ref?: string; business?: string };
+  searchParams: Promise<{ ref?: string; business?: string }>;
 }) {
+  const searchParams = await requestSearchParams;
+
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-bg px-6">
       <div className="w-full max-w-sm rounded-lg border border-border bg-bg-raised p-8 text-center">

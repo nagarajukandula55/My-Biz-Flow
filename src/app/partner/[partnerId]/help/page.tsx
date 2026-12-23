@@ -337,7 +337,9 @@ const HELP_SECTIONS: HelpSection[] = [
   },
 ];
 
-export default async function HelpPage({ params }: { params: { partnerId: string } }) {
+export default async function HelpPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const videos = await getTutorialVideosForPartner(params.partnerId);
   const generalVideos = videos.filter((v) => !v.sectionSlug);
   const videosBySection = videos.reduce<Record<string, TutorialVideo[]>>((acc, v) => {

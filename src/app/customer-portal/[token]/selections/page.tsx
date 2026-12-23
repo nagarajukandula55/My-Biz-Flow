@@ -3,7 +3,9 @@ import { listBusinessRecords } from "@/lib/businessRecords";
 import { verifyCustomerPortalToken } from "@/lib/customerPortal";
 import { submitInteriorSelectionResponse } from "../actions";
 
-export default async function CustomerPortalSelectionsPage({ params }: { params: { token: string } }) {
+export default async function CustomerPortalSelectionsPage({ params: requestParams }: { params: Promise<{ token: string }> }) {
+  const params = await requestParams;
+
   let claims: { partnerId: string; customer: string };
   try { claims = await verifyCustomerPortalToken(params.token); } catch { notFound(); }
   const [projects, selections, responses] = await Promise.all([listBusinessRecords(claims!.partnerId, "interior-design"), listBusinessRecords(claims!.partnerId, "interior-selection"), listBusinessRecords(claims!.partnerId, "interior-selection-response")]);

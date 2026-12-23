@@ -25,7 +25,10 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function WholesaleB2bPage({ params, searchParams }: { params: { partnerId: string }; searchParams: { page?: string } }) {
+export default async function WholesaleB2bPage({ params: requestParams, searchParams: requestSearchParams }: { params: Promise<{ partnerId: string }>; searchParams: Promise<{ page?: string }> }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const mod = await getModule("wholesale-b2b");
   const columns = await applyCustomizations("wholesale-b2b.list", wholesaleB2bColumns);
   const [{ rows: pageOrders, ...pagination }, orders] = await Promise.all([

@@ -28,12 +28,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function InquiryListPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams: { page?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const columns = await applyCustomizations("service-centre.inquiries.list", inquiryColumns);
   const { rows, total, totalPages, pageSize, page } = await listServiceCentrePage(params.partnerId, "service-centre-inquiry", searchParams.page);
 

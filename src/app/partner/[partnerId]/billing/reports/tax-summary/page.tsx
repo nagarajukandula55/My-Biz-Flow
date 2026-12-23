@@ -34,12 +34,15 @@ const TAX_COLUMNS: Column[] = [
 ];
 
 export default async function TaxSummaryPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams?: { from?: string; to?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams?: Promise<{ from?: string; to?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const { from, to } = searchParams ?? {};
   const [invoices, notes] = await Promise.all([
     listBusinessRecords(params.partnerId, "billing"),

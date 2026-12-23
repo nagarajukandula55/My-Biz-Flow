@@ -27,7 +27,9 @@ const fields: FormFieldDef[] = [
 
 export const dynamic = "force-dynamic";
 
-export default async function EditWorkCenterPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditWorkCenterPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "manufacturing.work-centers.detail", "Work Centers");
   if (tierGate) return <AppShell topbarTitle="Edit Work Center">{tierGate}</AppShell>;
   const workCenter = await getWorkCenter(params.partnerId, params.recordId);

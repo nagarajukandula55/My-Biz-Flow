@@ -22,7 +22,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function WholesaleCustomersPage({ params }: { params: { partnerId: string } }) {
+export default async function WholesaleCustomersPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const columns = await applyCustomizations("wholesale-b2b.customers.list", wholesaleCustomerColumns);
   const customers = await listWholesaleCustomers(params.partnerId);
   const rows = customers.map(wholesaleCustomerToRow);

@@ -21,7 +21,9 @@ const fields: FormFieldDef[] = [
   { key: "endDate", label: "End Date", type: "date", required: true },
 ];
 
-export default async function NewFiscalPeriodPage({ params }: { params: { partnerId: string } }) {
+export default async function NewFiscalPeriodPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   return (
     <AppShell topbarTitle="New Fiscal Period">
       <div>

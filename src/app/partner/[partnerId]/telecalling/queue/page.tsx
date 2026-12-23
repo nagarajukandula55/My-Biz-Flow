@@ -26,12 +26,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function QueuePage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams: { view?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<{ view?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const session = await getStaffSession();
   if (!session || session.partnerId !== params.partnerId) {
     redirect(`/partner/${params.partnerId}/telecalling/login`);

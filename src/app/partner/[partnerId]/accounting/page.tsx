@@ -8,7 +8,9 @@ registerPage({ id: "accounting.home", moduleSlug: "accounting", title: "Accounti
   explanation: "Entry point for the Accounting module; sends authenticated partners to their chart of accounts.",
   sourceFile: "src/app/partner/[partnerId]/accounting/page.tsx" });
 
-export default async function AccountingHome({ params }: { params: { partnerId: string } }) {
+export default async function AccountingHome({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   redirect(`/partner/${params.partnerId}/accounting/chart-of-accounts`);
 }

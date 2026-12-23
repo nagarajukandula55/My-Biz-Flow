@@ -22,7 +22,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/service-centre/symptom-codes/new/page.tsx",
 });
 
-export default async function NewScSymptomCodePage({ params }: { params: { partnerId: string } }) {
+export default async function NewScSymptomCodePage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "service-centre.symptom-codes.create", "Symptom Codes");
   if (tierGate) return <AppShell topbarTitle={"New Symptom Code"}>{tierGate}</AppShell>;
 

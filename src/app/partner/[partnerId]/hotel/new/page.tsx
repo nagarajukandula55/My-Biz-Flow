@@ -5,7 +5,9 @@ import { reserveHotelAction } from "../actions";
 import { registerPage } from "@/lib/designer/registry";
 registerPage({id:"hotel.create",moduleSlug:"hotel",title:"New hotel reservation",path:"/partner/[partnerId]/hotel/new",kind:"form",superAdminOnly:false,customizableRegions:[{key:"form-fields",label:"Reservation fields"}],explanation:"Reserves one room or an atomic group of up to 20 rooms. Dates, capacity, availability and nightly rate snapshots are validated together; each group room retains an independent folio.",sourceFile:"src/app/partner/[partnerId]/hotel/new/page.tsx"});
 export const dynamic="force-dynamic";
-export default async function NewHotelStay({params}:{params:{partnerId:string}}) {
+export default async function NewHotelStay({params: requestParams}:{params:Promise<{partnerId:string}>}) {
+  const params = await requestParams;
+
   const rooms=(await listHotelRooms(params.partnerId)).filter(room=>room.status!=="Out of service");
   return <AppShell topbarTitle="New hotel reservation"><p className="mb-4 text-sm text-text-muted">Arrival is inclusive; departure is exclusive. The current room rate is saved with this reservation. For a single-room booking, you may enter a negotiated nightly rate; leave it blank to use the room's current rate. Group bookings use each room's configured rate. All operational dates use IST.</p>
     <p className="mb-4 text-sm text-text-muted">For a group, select additional rooms. Guest count applies to each room; every room must have that capacity. All rooms are reserved together or none are. Each room has a separate folio and can be managed independently.</p>

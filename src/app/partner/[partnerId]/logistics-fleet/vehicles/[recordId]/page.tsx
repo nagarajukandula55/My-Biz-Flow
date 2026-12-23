@@ -31,10 +31,12 @@ const fields: FormFieldDef[] = [
 ];
 
 export default async function VehicleDetailPage({
-  params,
+  params: requestParams,
 }: {
-  params: { partnerId: string; recordId: string };
+  params: Promise<{ partnerId: string; recordId: string }>;
 }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("logistics-fleet");
   const vehicle = await getVehicle(params.partnerId, params.recordId);

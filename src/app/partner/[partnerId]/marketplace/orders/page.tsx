@@ -22,7 +22,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function MarketplaceOrdersPage({ params }: { params: { partnerId: string } }) {
+export default async function MarketplaceOrdersPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const columns = await applyCustomizations("marketplace.orders.list", marketplaceOrderColumns);
   const orders = await listMarketplaceOrders(params.partnerId);
   const rows = orders.map(marketplaceOrderToRow);

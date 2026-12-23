@@ -26,7 +26,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function AccountingGstPage({ params }: { params: { partnerId: string } }) {
+export default async function AccountingGstPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("accounting-gst");
   const columns = await applyCustomizations("accounting-gst.list", accountingGstColumns);
   const rows = await listBusinessRecords(params.partnerId, "accounting-gst");

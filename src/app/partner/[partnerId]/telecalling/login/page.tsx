@@ -16,13 +16,16 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default function StaffLoginPage({
-  params,
-  searchParams,
+export default async function StaffLoginPage({
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams: { error?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<{ error?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const action = staffLoginAction.bind(null, params.partnerId);
 
   return (

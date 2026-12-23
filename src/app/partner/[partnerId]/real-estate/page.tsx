@@ -26,7 +26,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function RealEstatePage({ params }: { params: { partnerId: string } }) {
+export default async function RealEstatePage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("real-estate");
   const columns = await applyCustomizations("real-estate.list", realEstateColumns);
   const enquiries = await listEnquiries(params.partnerId);

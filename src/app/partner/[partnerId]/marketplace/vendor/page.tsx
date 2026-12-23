@@ -18,7 +18,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function MarketplaceVendorSettingsPage({ params }: { params: { partnerId: string } }) {
+export default async function MarketplaceVendorSettingsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const vendor = await getOrCreateMarketplaceVendor(params.partnerId);
 
   return (

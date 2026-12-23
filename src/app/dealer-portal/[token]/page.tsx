@@ -8,7 +8,9 @@ import { DealerOrderForm } from "./DealerOrderForm";
 
 export const dynamic = "force-dynamic";
 
-export default async function DealerPortalPage({ params }: { params: { token: string } }) {
+export default async function DealerPortalPage({ params: requestParams }: { params: Promise<{ token: string }> }) {
+  const params = await requestParams;
+
   let claims: Awaited<ReturnType<typeof verifyDealerPortalToken>>;
   try { claims = await verifyDealerPortalToken(params.token); } catch { notFound(); }
   const customer = await getWholesaleCustomer(claims!.partnerId, claims!.customerId);

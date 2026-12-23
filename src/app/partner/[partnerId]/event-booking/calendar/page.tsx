@@ -46,12 +46,15 @@ function dateKey(d: Date): string {
 }
 
 export default async function EventBookingCalendarPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams?: { month?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams?: Promise<{ month?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("event-booking");
   const { year, monthIndex } = parseMonth(searchParams?.month);

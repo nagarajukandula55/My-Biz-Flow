@@ -28,7 +28,9 @@ const columns: Column[] = [
   { key: "insuranceProvider", label: "Insurance Provider", type: "text" },
 ];
 
-export default async function ClinicPatientsPage({ params }: { params: { partnerId: string } }) {
+export default async function ClinicPatientsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("clinic");
   const patients = await listPatients(params.partnerId);

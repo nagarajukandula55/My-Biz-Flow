@@ -20,7 +20,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function AgentsPage({ params }: { params: { partnerId: string } }) {
+export default async function AgentsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requireTelecallingManager(params.partnerId);
   const allStaff = await listPartnerStaff(params.partnerId);
   const agents = allStaff.filter((s) => s.role === "Telecaller");

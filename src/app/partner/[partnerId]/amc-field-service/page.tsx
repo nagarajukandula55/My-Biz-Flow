@@ -31,7 +31,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function AmcFieldServicePage({ params }: { params: { partnerId: string } }) {
+export default async function AmcFieldServicePage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("amc-field-service");
   const baseColumns = await applyCustomizations("amc-field-service.list", amcFieldServiceColumns);
   const alertsColumn: Column = {

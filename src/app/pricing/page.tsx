@@ -156,10 +156,12 @@ function fallbackCopyForType(type: PartnerTypeRecord): { heading: string; intro:
 }
 
 export default async function PricingPage({
-  searchParams,
+  searchParams: requestSearchParams,
 }: {
-  searchParams: { type?: string };
+  searchParams: Promise<{ type?: string }>;
 }) {
+  const searchParams = await requestSearchParams;
+
   const locale = (await getLocaleFromCookie());
   const tp = (key: Parameters<typeof tPublic>[1], vars?: Record<string, string | number>) => tPublic(locale, key, vars);
   // Preview fixtures are deliberately never customer-facing. They are used

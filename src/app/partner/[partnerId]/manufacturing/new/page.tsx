@@ -22,7 +22,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function NewManufacturingPage({ params }: { params: { partnerId: string } }) {
+export default async function NewManufacturingPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("manufacturing");
   const [boms, workCenters] = await Promise.all([listBoms(params.partnerId), listWorkCenters(params.partnerId)]);
 

@@ -29,12 +29,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function StockTransfersPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams: { page?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const columns = await applyCustomizations("inventory.stock-transfers.list", stockTransferColumns);
   const page = Math.max(1, Number(searchParams.page) || 1);
   const { rows, total, totalPages, pageSize } = await listBusinessRecordsPaginated(params.partnerId, "inventory-stock-transfers", { page });

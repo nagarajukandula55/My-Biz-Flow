@@ -19,7 +19,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function ReferralsPage({ params }: { params: { partnerId: string } }) {
+export default async function ReferralsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const code = referralCodeForPartner(params.partnerId);
   const link = referralLinkForPartner(params.partnerId);
   const referred = await listReferredPartners(params.partnerId);

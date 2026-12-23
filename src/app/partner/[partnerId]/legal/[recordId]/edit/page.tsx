@@ -18,7 +18,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/legal/[recordId]/edit/page.tsx",
 });
 
-export default async function EditLegalPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditLegalPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("legal");
   const [record, clients] = await Promise.all([
     getLegalMatter(params.partnerId, params.recordId),

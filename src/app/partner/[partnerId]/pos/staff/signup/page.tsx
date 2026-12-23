@@ -18,7 +18,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function PosStaffSignupPage({ params }: { params: { partnerId: string } }) {
+export default async function PosStaffSignupPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requireSessionPartnerId(params.partnerId);
   const action = signupPosStaffAction.bind(null, params.partnerId);
   const account = await prisma.posAccount.findUnique({ where: { partnerId: params.partnerId } });

@@ -6,7 +6,9 @@ import { createSupplierAction } from "./actions";
 
 registerPage({ id: "inventory.suppliers", moduleSlug: "inventory", title: "Suppliers", path: "/partner/[partnerId]/inventory/suppliers", kind: "list", superAdminOnly: false, customizableRegions: [], explanation: "Supplier master with GST/contact/payment terms, used by procurement and material purchasing workflows.", sourceFile: "src/app/partner/[partnerId]/inventory/suppliers/page.tsx" });
 
-export default async function SuppliersPage({ params }: { params: { partnerId: string } }) {
+export default async function SuppliersPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const session = await requirePartnerSessionForPage(params.partnerId);
   if (session.kind === "staff") return <AppShell topbarTitle="Suppliers"><div className="mbf-page p-6">Owner access is required.</div></AppShell>;
   const suppliers = await listBusinessRecords(params.partnerId, "inventory-supplier");

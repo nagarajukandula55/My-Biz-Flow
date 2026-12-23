@@ -24,12 +24,15 @@ registerPage({
 });
 
 export default async function NewEducationPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams: { blocked?: string; batch?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<{ blocked?: string; batch?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const mod = await getModule("education");
   const fields = await applyCustomizations("education.create", educationFormFields);
   const blocked = searchParams.blocked === "1";

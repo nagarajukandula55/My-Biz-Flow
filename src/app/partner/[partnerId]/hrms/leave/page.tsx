@@ -24,7 +24,10 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function LeavePage({ params, searchParams }: { params: { partnerId: string }; searchParams: { page?: string } }) {
+export default async function LeavePage({ params: requestParams, searchParams: requestSearchParams }: { params: Promise<{ partnerId: string }>; searchParams: Promise<{ page?: string }> }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const tierGate = await renderTierGate(params.partnerId, "hrms.leave.list", "Leave");
   if (tierGate) return <AppShell topbarTitle="Leave — HRMS / Payroll">{tierGate}</AppShell>;

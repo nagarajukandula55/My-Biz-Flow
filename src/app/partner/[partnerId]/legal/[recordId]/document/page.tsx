@@ -21,10 +21,12 @@ registerPage({
 });
 
 export default async function LegalDocumentPage({
-  params,
+  params: requestParams,
 }: {
-  params: { partnerId: string; recordId: string };
+  params: Promise<{ partnerId: string; recordId: string }>;
 }) {
+  const params = await requestParams;
+
   const record = await getLegalMatter(params.partnerId, params.recordId);
   if (!record) notFound();
   const partner = await getPartner(params.partnerId);

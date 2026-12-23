@@ -21,7 +21,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/brand/[recordId]/locations/new/page.tsx",
 });
 
-export default async function NewBrandLocationPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function NewBrandLocationPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const brand = await getBrand(params.partnerId, params.recordId);
   if (!brand) notFound();
   const formFields = await getLocationFormFields(params.partnerId);

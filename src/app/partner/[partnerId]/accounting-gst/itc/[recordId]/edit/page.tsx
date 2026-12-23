@@ -24,7 +24,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/accounting-gst/itc/[recordId]/edit/page.tsx",
 });
 
-export default async function EditGstItcPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditGstItcPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "accounting-gst.itc.edit", "ITC Register");
   if (tierGate) return <AppShell topbarTitle="ITC Register">{tierGate}</AppShell>;
   const record = await getBusinessRecord(params.partnerId, "accounting-gst-itc", params.recordId);

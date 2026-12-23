@@ -25,7 +25,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function BrandPage({ params }: { params: { partnerId: string } }) {
+export default async function BrandPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("brand");
   const columns = await applyCustomizations("brand.list", brandColumns);
   const brands = await listBrands(params.partnerId);

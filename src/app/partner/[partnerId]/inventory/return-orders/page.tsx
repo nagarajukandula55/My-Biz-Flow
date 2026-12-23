@@ -28,7 +28,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function ReturnOrdersPage({ params }: { params: { partnerId: string } }) {
+export default async function ReturnOrdersPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const columns = await applyCustomizations("inventory.return-orders.list", returnOrderColumns);
   const rows = await listBusinessRecords(params.partnerId, "inventory-return-orders");
   const formFields = await getReturnOrderFormFields(params.partnerId);

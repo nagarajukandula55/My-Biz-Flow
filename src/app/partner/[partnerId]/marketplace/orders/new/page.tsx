@@ -15,7 +15,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/marketplace/orders/new/page.tsx",
 });
 
-export default async function NewMarketplaceOrderPage({ params }: { params: { partnerId: string } }) {
+export default async function NewMarketplaceOrderPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const listings = await listMarketplaceListings(params.partnerId);
 
   return (

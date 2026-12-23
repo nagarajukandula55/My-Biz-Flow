@@ -22,7 +22,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function PosReturnPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function PosReturnPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   await requirePosStaff(params.partnerId);
   const record = await getBusinessRecord(params.partnerId, "pos", params.recordId);
   if (!record) notFound();

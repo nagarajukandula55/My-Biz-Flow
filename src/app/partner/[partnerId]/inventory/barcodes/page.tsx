@@ -20,7 +20,9 @@ registerPage({
 });
 
 export const dynamic = "force-dynamic";
-export default async function BarcodeSettingsPage({ params }: { params: { partnerId: string } }) {
+export default async function BarcodeSettingsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   if (!(await getVisibleModuleSlugs(params.partnerId)).includes("pos")) {
     redirect(`/partner/${params.partnerId}/inventory`);
   }

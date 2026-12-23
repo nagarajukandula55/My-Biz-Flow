@@ -12,7 +12,9 @@ import type { Metadata, Viewport } from "next";
  * static /public file — so this works correctly for CC0001, CC0002, or any
  * future Telecalling partner with zero further code changes.
  */
-export async function generateMetadata({ params }: { params: { partnerId: string } }): Promise<Metadata> {
+export async function generateMetadata({ params: requestParams }: { params: Promise<{ partnerId: string }> }): Promise<Metadata> {
+  const params = await requestParams;
+
   return {
     manifest: `/partner/${params.partnerId}/telecalling/manifest.webmanifest`,
     appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Telecalling" },

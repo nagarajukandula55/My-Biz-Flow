@@ -21,10 +21,12 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function StockTransferDocumentPage({
-  params,
+  params: requestParams,
 }: {
-  params: { partnerId: string; recordId: string };
+  params: Promise<{ partnerId: string; recordId: string }>;
 }) {
+  const params = await requestParams;
+
   const record = await getBusinessRecord(params.partnerId, "inventory-stock-transfers", params.recordId);
   if (!record) notFound();
   const partner = await getPartner(params.partnerId);

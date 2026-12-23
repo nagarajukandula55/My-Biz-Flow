@@ -22,7 +22,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/service-centre/new/page.tsx",
 });
 
-export default async function NewServiceCentrePage({ params }: { params: { partnerId: string } }) {
+export default async function NewServiceCentrePage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("service-centre");
   // Shared with the list page's quick-create modal — see
   // lib/serviceCentreCreateFields.ts. Domain-scoped Device Type,

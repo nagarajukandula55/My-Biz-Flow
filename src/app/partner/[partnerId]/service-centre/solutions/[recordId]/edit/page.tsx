@@ -23,7 +23,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/service-centre/solutions/[recordId]/edit/page.tsx",
 });
 
-export default async function EditSolutionPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditSolutionPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const record = await getBusinessRecord(params.partnerId, "service-centre-solutions", params.recordId);
   if (!record) notFound();
   const fields = await applyCustomizations("service-centre.solutions.edit", solutionsFormFields);

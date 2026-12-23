@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
  * route stays only as a redirect for anything that still links here
  * directly, rather than 404ing.
  */
-export default function PartnerNumberingRedirectPage({ params }: { params: { partnerId: string } }) {
+export default async function PartnerNumberingRedirectPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   redirect(`/partner/${params.partnerId}/settings`);
 }

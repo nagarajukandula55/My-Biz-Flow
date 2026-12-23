@@ -28,7 +28,9 @@ const columns: Column[] = [
   { key: "geofenceRadiusMeters", label: "Geofence Radius (m)", type: "text" },
 ];
 
-export default async function OfficeLocationsPage({ params }: { params: { partnerId: string } }) {
+export default async function OfficeLocationsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("hrms");
   const locations = await listOfficeLocations(params.partnerId);

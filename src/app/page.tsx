@@ -79,10 +79,12 @@ const SCREENSHOTS: { name: string; alt: string }[] = [
 ];
 
 export default async function RootPage({
-  searchParams,
+  searchParams: requestSearchParams,
 }: {
-  searchParams: { type?: string; ref?: string };
+  searchParams: Promise<{ type?: string; ref?: string }>;
 }) {
+  const searchParams = await requestSearchParams;
+
   const partnerTypes = await listActivePartnerTypes();
   const offerings = buildPublicBusinessCatalog(partnerTypes);
   const socialLinks = await getPublicSocialLinks();

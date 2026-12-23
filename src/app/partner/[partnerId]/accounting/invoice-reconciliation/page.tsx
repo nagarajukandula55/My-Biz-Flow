@@ -8,7 +8,9 @@ import { postInvoiceJournalAction } from "./actions";
 registerPage({ id: "accounting.invoice-reconciliation", moduleSlug: "accounting", title: "Invoice Reconciliation", path: "/partner/[partnerId]/accounting/invoice-reconciliation", kind: "list", superAdminOnly: false, customizableRegions: [{ key: "filters", label: "Reconciliation filters" }], explanation: "Audits sales invoices against linked double-entry journals for amount, tax, date, account type, tenant ownership, duplicate links and reversals. Review-only; it never silently posts accounting entries.", sourceFile: "src/app/partner/[partnerId]/accounting/invoice-reconciliation/page.tsx" });
 export const dynamic = "force-dynamic";
 
-export default async function InvoiceReconciliationPage({ params }: { params: { partnerId: string } }) {
+export default async function InvoiceReconciliationPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const [result, accounts] = await Promise.all([billingReconciliation(params.partnerId), listChartOfAccounts(params.partnerId)]);
   const issues = result.rows.filter((row) => row.status !== "Amounts match");
   const assetAccounts = accounts.filter(account => account.accountType === "Asset"); const revenueAccounts = accounts.filter(account => account.accountType === "Income"); const taxAccounts = accounts.filter(account => account.accountType === "Liability");

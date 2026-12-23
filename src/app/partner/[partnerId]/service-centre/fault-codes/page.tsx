@@ -24,7 +24,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function ScFaultCodeListPage({ params }: { params: { partnerId: string } }) {
+export default async function ScFaultCodeListPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "service-centre.fault-codes.list", "Fault Codes");
   if (tierGate) return <AppShell topbarTitle={"Fault Codes"}>{tierGate}</AppShell>;
 

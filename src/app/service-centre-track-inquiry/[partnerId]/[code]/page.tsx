@@ -30,10 +30,12 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function TrackInquiryPage({
-  params,
+  params: requestParams,
 }: {
-  params: { partnerId: string; code: string };
+  params: Promise<{ partnerId: string; code: string }>;
 }) {
+  const params = await requestParams;
+
   const record = await getBusinessRecord(params.partnerId, "service-centre-inquiry", params.code);
   if (!record) notFound();
   const partner = await getPartner(params.partnerId);

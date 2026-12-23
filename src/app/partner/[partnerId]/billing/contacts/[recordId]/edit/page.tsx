@@ -23,7 +23,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/billing/contacts/[recordId]/edit/page.tsx",
 });
 
-export default async function EditBillingContactPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function EditBillingContactPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const record = await getBusinessRecord(params.partnerId, "billing-contacts", params.recordId);
   if (!record) notFound();
   const fields = await applyCustomizations("billing.contacts.edit", billingContactFormFields);

@@ -34,12 +34,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function EducationBatchDetailPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string; batchId: string };
-  searchParams?: { updated?: string; date?: string };
+  params: Promise<{ partnerId: string; batchId: string }>;
+  searchParams?: Promise<{ updated?: string; date?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const batch = await getBatch(params.partnerId, params.batchId);
   if (!batch) notFound();
 

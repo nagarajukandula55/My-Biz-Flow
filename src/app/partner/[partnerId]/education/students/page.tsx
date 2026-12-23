@@ -27,7 +27,9 @@ const columns: Column[] = [
   { key: "guardianContact", label: "Guardian Contact", type: "phone" },
 ];
 
-export default async function EducationStudentsPage({ params }: { params: { partnerId: string } }) {
+export default async function EducationStudentsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const students = await listStudents(params.partnerId);
   const rows: Row[] = students.map((s) => ({
     id: s.id,

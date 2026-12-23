@@ -8,7 +8,9 @@ import { StatusActions } from "../StatusActions";
 
 registerPage({ id: "interior-design.detail", moduleSlug: "interior-design", title: "Interior Design — Project / BOQ Detail", path: "/partner/[partnerId]/interior-design/[recordId]", kind: "detail", superAdminOnly: false, customizableRegions: [], explanation: "Project, site, room, BOQ, approval and billing summary.", sourceFile: "src/app/partner/[partnerId]/interior-design/[recordId]/page.tsx" });
 
-export default async function InteriorDesignDetailPage({ params }: { params: { partnerId: string; recordId: string } }) {
+export default async function InteriorDesignDetailPage({ params: requestParams }: { params: Promise<{ partnerId: string; recordId: string }> }) {
+  const params = await requestParams;
+
   const record = await getBusinessRecord(params.partnerId, "interior-design", params.recordId); if (!record) notFound();
   const boqLines = Array.isArray(record.boqLines) ? record.boqLines as Array<any> : [];
   const estimatedCost = boqLines.reduce((s, l) => s + Number(l.quantity ?? 0) * (1 + Number(l.wastagePercent ?? 0) / 100) * Number(l.purchaseRate ?? 0), 0);

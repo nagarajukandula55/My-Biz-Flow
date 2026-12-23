@@ -44,10 +44,12 @@ const STATUS_VARIANT: Record<string, StatusVariant> = {
 };
 
 export default async function RentalAssetDetailPage({
-  params,
+  params: requestParams,
 }: {
-  params: { partnerId: string; recordId: string };
+  params: Promise<{ partnerId: string; recordId: string }>;
 }) {
+  const params = await requestParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const mod = await getModule("rentals");
   const asset = await getAsset(params.partnerId, params.recordId);

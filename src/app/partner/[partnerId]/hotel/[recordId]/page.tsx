@@ -12,7 +12,9 @@ import { hotelLifecycleAction,hotelFolioAction,rescheduleHotelAction,splitHotelA
 import { registerPage } from "@/lib/designer/registry";
 registerPage({id:"hotel.detail",moduleSlug:"hotel",title:"Hotel stay and folio",path:"/partner/[partnerId]/hotel/[recordId]",kind:"detail",superAdminOnly:false,customizableRegions:[{key:"field-grid",label:"Guest stay details"},{key:"table",label:"Folio entries"}],explanation:"Manage linked group rooms and two-payer folios. Allocate room charges before the first financial entry; record payer-specific extras, external payments and refunds with duplicate-reference protection. Checkout requires every payer balance settled and marks the room dirty.",sourceFile:"src/app/partner/[partnerId]/hotel/[recordId]/page.tsx"});
 export const dynamic="force-dynamic";
-export default async function HotelStayPage({params}:{params:{partnerId:string;recordId:string}}) {
+export default async function HotelStayPage({params: requestParams}:{params:Promise<{partnerId:string;recordId:string}>}) {
+  const params = await requestParams;
+
   const [stay, partner]=await Promise.all([getHotelStay(params.partnerId,params.recordId),getPartner(params.partnerId)]);
   const balance=hotelBalance(stay),open=["Confirmed","Checked in"].includes(stay.status),canIssueGst=Boolean(partner?.gstin?.trim());
   const moveRooms = open ? (await listHotelRooms(params.partnerId)).filter(room=>room.id!==stay.roomId && room.status!=="Out of service" && room.capacity>=stay.guests) : [];

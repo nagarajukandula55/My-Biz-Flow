@@ -52,7 +52,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function AnalyticsPage({ params }: { params: { partnerId: string } }) {
+export default async function AnalyticsPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const session = await requirePartnerSessionForPage(params.partnerId);
   if (session.kind === "staff") redirect(`/partner/${params.partnerId}/telecalling/queue`);
   const visibleModules = await getVisibleModuleSlugs(params.partnerId);

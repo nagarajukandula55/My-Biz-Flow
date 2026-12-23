@@ -13,6 +13,8 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/clinic/page.tsx",
 });
 
-export default function ClinicIndexPage({ params }: { params: { partnerId: string } }) {
+export default async function ClinicIndexPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   redirect(`/partner/${params.partnerId}/clinic/appointments`);
 }

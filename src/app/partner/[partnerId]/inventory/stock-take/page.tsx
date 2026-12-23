@@ -29,12 +29,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function StockTakePage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams: { page?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const columns = await applyCustomizations("inventory.stock-take.list", stockTakeColumns);
   const page = Math.max(1, Number(searchParams.page) || 1);
   const [allRows, { rows, total, totalPages, pageSize }] = await Promise.all([

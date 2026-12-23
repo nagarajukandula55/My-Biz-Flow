@@ -18,7 +18,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function NewChartOfAccountPage({ params }: { params: { partnerId: string } }) {
+export default async function NewChartOfAccountPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const accounts = await listChartOfAccounts(params.partnerId);
 
   const fields: FormFieldDef[] = [

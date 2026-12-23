@@ -22,7 +22,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/billing/payments/new/page.tsx",
 });
 
-export default async function NewBillingPaymentPage({ params }: { params: { partnerId: string } }) {
+export default async function NewBillingPaymentPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const [invoices, contacts] = await Promise.all([
     listBusinessRecords(params.partnerId, "billing"),
     listBusinessRecords(params.partnerId, "billing-contacts"),

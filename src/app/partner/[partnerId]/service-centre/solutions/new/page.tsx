@@ -21,7 +21,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/service-centre/solutions/new/page.tsx",
 });
 
-export default async function NewSolutionPage({ params }: { params: { partnerId: string } }) {
+export default async function NewSolutionPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const fields = await applyCustomizations("service-centre.solutions.create", solutionsFormFields);
 
   return (

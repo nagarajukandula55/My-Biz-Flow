@@ -23,7 +23,9 @@ const fields: FormFieldDef[] = [
   { key: "guardianContact", label: "Guardian Contact", type: "phone", required: false },
 ];
 
-export default async function NewEducationStudentPage({ params }: { params: { partnerId: string } }) {
+export default async function NewEducationStudentPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   return (
     <AppShell topbarTitle="New Student">
       <div>

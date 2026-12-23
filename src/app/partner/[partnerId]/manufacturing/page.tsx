@@ -23,7 +23,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function ManufacturingPage({ params }: { params: { partnerId: string } }) {
+export default async function ManufacturingPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("manufacturing");
   const columns = await applyCustomizations("manufacturing.list", productionOrderColumns);
   const orders = await listProductionOrders(params.partnerId);

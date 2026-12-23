@@ -16,7 +16,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/wholesale-b2b/new/page.tsx",
 });
 
-export default async function NewWholesaleB2bPage({ params }: { params: { partnerId: string } }) {
+export default async function NewWholesaleB2bPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("wholesale-b2b");
   const [customers, priceTiers, products] = await Promise.all([
     listWholesaleCustomers(params.partnerId),

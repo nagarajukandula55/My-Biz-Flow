@@ -24,7 +24,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function LeadDetailPage({ params }: { params: { partnerId: string; id: string } }) {
+export default async function LeadDetailPage({ params: requestParams }: { params: Promise<{ partnerId: string; id: string }> }) {
+  const params = await requestParams;
+
   const viewer = await requireTelecallingLeadRead(params.partnerId, params.id);
   const lead = await getLead(params.id, params.partnerId);
   if (!lead) notFound();

@@ -22,7 +22,9 @@ const fields: FormFieldDef[] = [
   { key: "isActive", label: "Active", type: "boolean", required: false },
 ];
 
-export default async function NewWorkCenterPage({ params }: { params: { partnerId: string } }) {
+export default async function NewWorkCenterPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "manufacturing.work-centers.create", "Work Centers");
   if (tierGate) return <AppShell topbarTitle="New Work Center">{tierGate}</AppShell>;
   return (

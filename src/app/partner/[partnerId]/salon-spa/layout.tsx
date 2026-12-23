@@ -6,7 +6,9 @@ import type { Metadata, Viewport } from "next";
  * a real app icon that opens straight into this partner's Salon & Spa in
  * standalone mode.
  */
-export async function generateMetadata({ params }: { params: { partnerId: string } }): Promise<Metadata> {
+export async function generateMetadata({ params: requestParams }: { params: Promise<{ partnerId: string }> }): Promise<Metadata> {
+  const params = await requestParams;
+
   return {
     manifest: `/partner/${params.partnerId}/salon-spa/manifest.webmanifest`,
     appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Salon & Spa" },

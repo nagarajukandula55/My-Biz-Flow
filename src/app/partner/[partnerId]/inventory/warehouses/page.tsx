@@ -25,7 +25,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function WarehousesPage({ params }: { params: { partnerId: string } }) {
+export default async function WarehousesPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const columns = await applyCustomizations("inventory.warehouses.list", warehouseColumns);
   const rows = await listBusinessRecords(params.partnerId, "inventory-warehouses");
 

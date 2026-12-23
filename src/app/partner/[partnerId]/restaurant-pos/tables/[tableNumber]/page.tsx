@@ -22,10 +22,12 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function TableOrderPage({
-  params,
+  params: requestParams,
 }: {
-  params: { partnerId: string; tableNumber: string };
+  params: Promise<{ partnerId: string; tableNumber: string }>;
 }) {
+  const params = await requestParams;
+
   const [mod, order, menuItems, settings, partner] = await Promise.all([
     getModule("restaurant-pos"),
     findOpenOrderForTable(params.partnerId, params.tableNumber),

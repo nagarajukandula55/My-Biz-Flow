@@ -6,7 +6,9 @@ import { createInteriorSiteUpdateAction } from "../controls/actions";
 
 registerPage({ id: "interior-design.site-updates", moduleSlug: "interior-design", title: "Site Updates", path: "/partner/[partnerId]/interior-design/site-updates", kind: "list", superAdminOnly: false, customizableRegions: [], explanation: "Dated project progress, blockers and decisions for Interior Design sites.", sourceFile: "src/app/partner/[partnerId]/interior-design/site-updates/page.tsx" });
 
-export default async function InteriorSiteUpdatesPage({ params }: { params: { partnerId: string } }) {
+export default async function InteriorSiteUpdatesPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const session = await requirePartnerSessionForPage(params.partnerId);
   if (session.kind === "staff") return <AppShell topbarTitle="Site Updates"><div className="mbf-page p-6">Owner access is required.</div></AppShell>;
   const [projects, updates] = await Promise.all([listBusinessRecords(params.partnerId, "interior-design"), listBusinessRecords(params.partnerId, "interior-site-update")]);

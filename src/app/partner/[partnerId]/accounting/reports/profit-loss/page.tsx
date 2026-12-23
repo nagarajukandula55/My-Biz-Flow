@@ -19,12 +19,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function ProfitLossPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams?: { from?: string; to?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams?: Promise<{ from?: string; to?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const tierGate = await renderTierGate(params.partnerId, "accounting.reports.profit-loss", "Profit & Loss");
   if (tierGate) return <AppShell topbarTitle="Profit & Loss">{tierGate}</AppShell>;
 

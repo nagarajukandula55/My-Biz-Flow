@@ -22,7 +22,9 @@ registerPage({
   sourceFile: "src/app/partner/[partnerId]/billing/quotations/new/page.tsx",
 });
 
-export default async function NewQuotationPage({ params }: { params: { partnerId: string } }) {
+export default async function NewQuotationPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const tierGate = await renderTierGate(params.partnerId, "billing.quotations.create", "Quotations");
   if (tierGate) return <AppShell topbarTitle={"New Quotation"}>{tierGate}</AppShell>;
 

@@ -18,7 +18,9 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function BomListPage({ params }: { params: { partnerId: string } }) {
+export default async function BomListPage({ params: requestParams }: { params: Promise<{ partnerId: string }> }) {
+  const params = await requestParams;
+
   const boms = await listBoms(params.partnerId);
   const rows = boms.map((b) => ({
     id: b.id,

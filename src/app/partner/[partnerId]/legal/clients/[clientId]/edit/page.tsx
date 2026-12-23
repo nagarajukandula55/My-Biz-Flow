@@ -25,7 +25,9 @@ const clientFormFields: FormFieldDef[] = [
   { key: "address", label: "Address", type: "textarea", required: false },
 ];
 
-export default async function EditLegalClientPage({ params }: { params: { partnerId: string; clientId: string } }) {
+export default async function EditLegalClientPage({ params: requestParams }: { params: Promise<{ partnerId: string; clientId: string }> }) {
+  const params = await requestParams;
+
   const mod = await getModule("legal");
   const client = await getLegalClient(params.partnerId, params.clientId);
   if (!client) notFound();

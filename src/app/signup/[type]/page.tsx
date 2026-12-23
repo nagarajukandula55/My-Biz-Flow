@@ -30,12 +30,15 @@ registerPage({
 });
 
 export default async function SignupTypePage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { type: string };
-  searchParams: { error?: string; ref?: string; planId?: string; dealerInvite?: string };
+  params: Promise<{ type: string }>;
+  searchParams: Promise<{ error?: string; ref?: string; planId?: string; dealerInvite?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   // Field Force is a single operator marketplace, not a Partner-registration
   // product. Providers and customers join directly from /solutions/field-force.
   if (params.type === "field-force") redirect("/solutions/field-force");

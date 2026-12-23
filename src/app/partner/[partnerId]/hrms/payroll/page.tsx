@@ -24,7 +24,10 @@ registerPage({
 
 export const dynamic = "force-dynamic";
 
-export default async function PayrollPage({ params, searchParams }: { params: { partnerId: string }; searchParams: { page?: string } }) {
+export default async function PayrollPage({ params: requestParams, searchParams: requestSearchParams }: { params: Promise<{ partnerId: string }>; searchParams: Promise<{ page?: string }> }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   await requirePartnerSessionForPage(params.partnerId);
   const tierGate = await renderTierGate(params.partnerId, "hrms.payroll.list", "Payroll");
   if (tierGate) return <AppShell topbarTitle="Payroll — HRMS / Payroll">{tierGate}</AppShell>;

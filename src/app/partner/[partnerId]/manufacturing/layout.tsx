@@ -6,7 +6,9 @@ import type { Metadata, Viewport } from "next";
  * real app icon that opens straight into this partner's Manufacturing in
  * standalone mode.
  */
-export async function generateMetadata({ params }: { params: { partnerId: string } }): Promise<Metadata> {
+export async function generateMetadata({ params: requestParams }: { params: Promise<{ partnerId: string }> }): Promise<Metadata> {
+  const params = await requestParams;
+
   return {
     manifest: `/partner/${params.partnerId}/manufacturing/manifest.webmanifest`,
     appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Manufacturing" },

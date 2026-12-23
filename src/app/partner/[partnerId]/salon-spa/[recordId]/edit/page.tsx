@@ -26,12 +26,15 @@ registerPage({
 });
 
 export default async function EditSalonSpaPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string; recordId: string };
-  searchParams: { conflict?: string };
+  params: Promise<{ partnerId: string; recordId: string }>;
+  searchParams: Promise<{ conflict?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const mod = await getModule("salon-spa");
   const appointment = await getSalonAppointment(params.partnerId, params.recordId);
   if (!appointment) notFound();

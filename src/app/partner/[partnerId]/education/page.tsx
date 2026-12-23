@@ -28,12 +28,15 @@ registerPage({
 export const dynamic = "force-dynamic";
 
 export default async function EducationPage({
-  params,
-  searchParams,
+  params: requestParams,
+  searchParams: requestSearchParams,
 }: {
-  params: { partnerId: string };
-  searchParams: { page?: string };
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
+  const params = await requestParams;
+  const searchParams = await requestSearchParams;
+
   const mod = await getModule("education");
   const columns = await applyCustomizations("education.list", educationColumns);
   const page = Math.max(1, Number(searchParams.page) || 1);
