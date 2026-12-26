@@ -6103,7 +6103,7 @@
     "kind": "form",
     "superAdminOnly": false,
     "customizableRegions": [],
-    "explanation": "Partner-owned integration catalog. Each business can connect its own tax, banking, payments, shipping, logistics, communication and productivity providers. Credentials are never shown in this catalog and providers remain disabled until a secure connection workflow is enabled.",
+    "explanation": "Partner-owned integration catalog. AN Logistics service requests are available when the platform connection is configured.",
     "sourceFile": "src/app/partner/[partnerId]/settings/integrations/page.tsx"
   },
   {
