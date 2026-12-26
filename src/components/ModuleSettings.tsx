@@ -40,6 +40,7 @@ export async function ModuleSettings({ partnerId, modules }: { partnerId: string
   if (!partner) notFound();
   const profiles = getWorkspaceProfiles(modules);
   return <AppShell topbarTitle="Settings">
+    <Link className="btn-outline" href={"/partner/" + partnerId + "/settings/telegram-login"}>Telegram login</Link>
     <SettingsPageClient partnerId={partnerId} visibleModuleSlugs={modules} moduleStatuses={Object.fromEntries(modules.map(slug => [slug, "active" as const]))} serializedInventoryEnabled={partner.serializedInventoryEnabled}
       businessDetails={{ businessName: partner.businessName, address: partner.addressLine, gstin: partner.gstin ?? "", timezone: partner.timezone, currency: partner.currency, logoDataUrl: partner.logoDataUrl, showLogoOnDocuments: partner.showLogoOnDocuments }} />
     <section className="mt-8">

@@ -31,6 +31,7 @@ export default async function ModuleNotifications({ params: requestParams }: { p
   const personal = !settings.chatId ? buildTelegramConnectLink(params.partnerId, "personal") : null;
   const group = !settings.groupChatId ? buildTelegramConnectLink(params.partnerId, "group") : null;
   return <AppShell topbarTitle="Telegram notifications">
+    <Link className="btn-outline" href={"/partner/" + params.partnerId + "/settings/telegram-login"}>Set up Telegram login</Link>
     <h1 className="font-display text-2xl font-bold text-text">Telegram notifications</h1>
     <p className="mt-2 text-sm text-text-muted">Choose where notifications go and which active modules appear in your daily, weekly and monthly summaries.</p>
     <section className="card mt-6 p-4">

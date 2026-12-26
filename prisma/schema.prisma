@@ -237,6 +237,8 @@ model PartnerType {
 /// shown to the partner. businessId is fixed to "BIZ002" (this business's
 /// central-api id) until real cross-business support exists.
 model Partner {
+  /// Verified Telegram owner login identity, separate from notification chats.
+  telegramLoginUserId String? @unique
   id                  String  @id
   internalKey         String  @unique
   businessId          String  @default("BIZ002")

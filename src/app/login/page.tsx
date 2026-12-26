@@ -36,8 +36,9 @@ const GOOGLE_ERROR_MESSAGES: Record<string, string> = {
 };
 
 const TELEGRAM_ERROR_MESSAGES: Record<string, string> = {
+  telegram_auth_failed: "Telegram sign-in failed. Please try again or use your password.",
   telegram_not_connected:
-    "This Telegram account isn't connected to any business yet — log in with your phone/id and password first, then connect Telegram from your settings page.",
+    "Sign in with your password, then link Telegram login in Settings → Telegram login.",
 };
 
 export default async function LoginPage({

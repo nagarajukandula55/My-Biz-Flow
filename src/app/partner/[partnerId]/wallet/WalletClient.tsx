@@ -10,12 +10,18 @@ export function WalletClient({
   balance,
   transactions,
   withdrawalsEnabled,
+  children,
+  statementPagination,
+  statementExpanded,
 }: {
   partnerId: string;
   wallet: { status: "ACTIVE" | "FROZEN" | "CLOSED"; withdrawable: boolean; frozenReason: string | null } | null;
   balance: WalletBalance;
   transactions: WalletTransaction[];
   withdrawalsEnabled: boolean;
+  children?: React.ReactNode;
+  statementPagination?: React.ReactNode;
+  statementExpanded?: boolean;
 }) {
   return (
     <WalletPanel
@@ -23,7 +29,10 @@ export function WalletClient({
       balance={balance}
       transactions={transactions}
       withdrawalsEnabled={withdrawalsEnabled}
+      collapsibleStatement
+      statementPagination={statementPagination}
+      statementExpanded={statementExpanded}
       onWithdraw={(amount) => withdrawPartnerWalletAction(partnerId, amount)}
-    />
+    >{children}</WalletPanel>
   );
 }

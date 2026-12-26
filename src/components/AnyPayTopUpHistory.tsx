@@ -7,9 +7,11 @@ const labels: Record<string, string> = {
   CONFIRMED: "Wallet credited", REJECTED: "Not verified", EXPIRED: "Link expired",
 };
 
-export function AnyPayTopUpHistory({ topUps }: { topUps: WalletStatement["topUps"] }) {
-  return <section className="space-y-3 rounded-lg border border-border bg-bg-raised p-5">
-    <h2 className="font-display text-lg font-bold text-text">ANy Pay top-up requests</h2>
+export function AnyPayTopUpHistory({ topUps, pagination, expanded = false }: {
+  topUps: WalletStatement["topUps"]; pagination?: React.ReactNode; expanded?: boolean;
+}) {
+  return <details open={expanded || undefined} className="space-y-3 rounded-lg border border-border bg-bg-raised p-5">
+    <summary className="cursor-pointer font-display text-lg font-bold text-text">ANy Pay top-up transactions</summary>
     <p className="text-sm text-text-muted">Requests appear here before credit. A payment report requires bank verification. Check an existing request before paying again.</p>
     {!topUps ? <p role="alert" className="text-sm text-danger">Top-up history is unavailable. Refresh or contact support before paying again.</p> :
       !topUps.length ? <p className="text-sm text-text-muted">No top-up requests found.</p> :
@@ -18,6 +20,7 @@ export function AnyPayTopUpHistory({ topUps }: { topUps: WalletStatement["topUps
         <p className="break-all text-xs text-text-muted">{t.reference} · {dateFormat.format(new Date(t.createdAt))} IST</p>
         {t.checkoutUrl && <a className="text-sm text-accent underline" href={t.checkoutUrl}>View existing request</a>}
       </li>)}</ul>}
-    <a className="text-sm text-accent underline" href="?refresh=1">Refresh status</a>
-  </section>;
+    {pagination}
+    <a className="text-sm text-accent underline" href="">Refresh status</a>
+  </details>;
 }

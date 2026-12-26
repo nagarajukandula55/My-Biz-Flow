@@ -118,7 +118,8 @@ export function Sidebar({
 
   function isActive(relative: string) {
     const href = hrefFor(relative);
-    return pathname === href || pathname === `${href}/`;
+    return pathname === href || pathname === `${href}/` ||
+      (relative === "logistics-service" && pathname.startsWith(`${href}/`));
   }
 
   /** True when `sub` or any of its nested subItems is the current page. */

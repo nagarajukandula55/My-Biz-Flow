@@ -34,6 +34,10 @@ export function WalletPanel({
   transactions,
   onWithdraw,
   withdrawalsEnabled = true,
+  children,
+  statementPagination,
+  collapsibleStatement = false,
+  statementExpanded = false,
 }: {
   wallet: { status: "ACTIVE" | "FROZEN" | "CLOSED"; withdrawable: boolean; frozenReason: string | null } | null;
   balance: WalletBalance;
@@ -41,6 +45,10 @@ export function WalletPanel({
   onWithdraw: (amount: number) => Promise<{ ok: boolean; error?: string }>;
   /** Phase flag (FEATURE_WALLET_WITHDRAWAL) — balances still accrue and show when this is off, only the request form is hidden. */
   withdrawalsEnabled?: boolean;
+  children?: React.ReactNode;
+  statementPagination?: React.ReactNode;
+  collapsibleStatement?: boolean;
+  statementExpanded?: boolean;
 }) {
   const [amount, setAmount] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -97,6 +105,7 @@ export function WalletPanel({
         </div>
       </div>
 
+      {children}
       {withdrawable && withdrawalsEnabled && (
         <form onSubmit={handleSubmit} className="rounded-lg border border-border bg-bg-raised p-4">
           <h3 className="mb-2 font-display text-sm font-bold text-text">Request withdrawal</h3>
@@ -127,8 +136,21 @@ export function WalletPanel({
         <p className="text-sm text-text-muted">Withdrawals aren't open yet — your balance keeps accruing until then.</p>
       )}
 
-      <div>
+      {collapsibleStatement ? <details open={statementExpanded || undefined} className="rounded-lg border border-border bg-bg-raised p-4">
+        <summary className="cursor-pointer font-semibold">Wallet transactions</summary>
+        <TransactionTable transactions={transactions} />
+        {statementPagination}
+      </details> : <div>
         <h3 className="mb-2 font-display text-sm font-bold text-text">Statement</h3>
+        <TransactionTable transactions={transactions} />
+        {statementPagination}
+      </div>}
+    </div>
+  );
+}
+
+function TransactionTable({ transactions }: { transactions: WalletTransaction[] }) {
+  return <>
         {transactions.length === 0 ? (
           <p className="text-sm text-text-muted">No transactions yet.</p>
         ) : (
@@ -163,7 +185,5 @@ export function WalletPanel({
             </table>
           </div>
         )}
-      </div>
-    </div>
-  );
+  </>;
 }

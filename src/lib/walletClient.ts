@@ -21,6 +21,7 @@ export type WalletTransaction = {
 };
 export type WalletTopUpRequest = { id: string; reference: string; amount: string; status: string; createdAt: string; checkoutUrl: string | null };
 export type WalletStatement = {
+  pagination?: { transactionPage: number; topUpPage: number; pageSize: number; transactionCount: number; topUpCount: number };
   unavailable?: boolean;
   wallet: { id: string; status: "ACTIVE" | "FROZEN" | "CLOSED"; withdrawable: boolean; frozenReason: string | null } | null;
   balance: WalletBalance;
@@ -36,7 +37,8 @@ const EMPTY_STATEMENT: WalletStatement = {
 };
 
 /** Reads an owner's wallet balance + statement. Never throws — returns an empty/zero wallet if unconfigured or on error. */
-export async function getWalletStatement(ownerType: WalletOwnerType, ownerId: string): Promise<WalletStatement> {
+export async function getWalletStatement(ownerType: WalletOwnerType, ownerId: string,
+  pages?: { transactionPage: number; topUpPage: number }): Promise<WalletStatement> {
   let url: string | undefined;
   let key: string;
   try {
@@ -49,6 +51,11 @@ export async function getWalletStatement(ownerType: WalletOwnerType, ownerId: st
 
   try {
     const params = new URLSearchParams({ ownerType, ownerId });
+    if (pages) {
+      params.set("pageSize", "10");
+      params.set("transactionPage", String(pages.transactionPage));
+      params.set("topUpPage", String(pages.topUpPage));
+    }
     const res = await fetch(`${url}?${params.toString()}`, {
       headers: { Authorization: `Bearer ${key}` },
       cache: "no-store",
@@ -62,6 +69,7 @@ export async function getWalletStatement(ownerType: WalletOwnerType, ownerId: st
     const rawBalance = data.balance ?? {};
     const rawWallet = data.wallet;
     return {
+      pagination: data.pagination,
       wallet: rawWallet
         ? {
             id: String(rawWallet.id),

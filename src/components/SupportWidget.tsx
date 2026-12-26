@@ -129,15 +129,20 @@ export function SupportWidget({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Telegram carries reply notifications, so ANu never polls. Opening the
-  // widget performs one deliberate read; sending a message refreshes after the
-  // write. This avoids all idle and abandoned-tab serverless invocations.
+  // Refresh on opening or returning to the tab. Keep idle tabs free of
+  // periodic requests. The refresh button also fetches new Telegram replies.
   useEffect(() => {
     if (!open) return;
-
     void refresh();
+    const onVisible = () => { if (document.visibilityState === "visible") void refresh(); };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, partnerId]);
 
   // Opening the widget (or the thread growing while it's already open,
   // e.g. a reply arrives mid-conversation) marks everything as seen —
@@ -186,9 +191,12 @@ export function SupportWidget({
               <h2 className="font-display text-sm font-bold text-text">ANu</h2>
               <p className="text-[11px] text-text-muted">Your My Biz Flow assistant · usually replies within a few minutes</p>
             </div>
+            <div className="flex items-center gap-2">
+            <button type="button" onClick={() => void refresh()} className="text-xs text-accent underline">Refresh</button>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="text-text-muted hover:text-text">
               <X className="h-4 w-4" />
             </button>
+            </div>
           </div>
 
           {/* Only changes which language an AUTO-REPLY answers in — the

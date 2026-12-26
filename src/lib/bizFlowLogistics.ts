@@ -1,8 +1,16 @@
-export type BizLocation = { code: string; name: string; address: string; city: string; pincode: string; pickupEnabled: boolean; deliveryEnabled: boolean; contactName?: string | null; contactPhone?: string | null };
+export type BizLocation = { locationId?: string; code: string; name: string; address: string; city: string; pincode: string; state?: string | null; pickupEnabled: boolean; deliveryEnabled: boolean; contactName?: string | null; contactPhone?: string | null };
 export type BizOverview = {
   status: "NOT_CONFIGURED" | "PENDING" | "ACTIVE" | "DISABLED";
+  logisticsId?: string | null;
+  billing?: { name: string | null; address: string | null; state: string | null; email: string | null; gstin: string | null; phone: string | null } | null;
+  shipments?: { id: string; awb: string; bookedAt: string; status: string; destination: string; weightKg: number | null;
+    lengthCm: number | null; breadthCm: number | null; heightCm: number | null;
+    events: { status: string; eventAt: string; note: string | null }[]; documents: { id: string; name: string }[] }[];
   locations?: BizLocation[];
-  requests?: { id: string; status: string; createdAt: string; awb: string | null; tracking: string | null; documents: { id: string; name: string }[] }[];
+  requests?: { id: string; status: string; createdAt: string; awb: string | null; tracking: string | null; documents: { id: string; name: string }[];
+    packedItems?: { name: string; quantity: number }[] | null; declaredValuePaisa?: number | null; insuranceRequired?: boolean | null;
+    bookingMeta?: { pickupContactName: string; pickupContactPhone: string; deliveryContactName: string; deliveryContactPhone: string; pickupDate: string; invoiceNumber: string; ewayBill: string } | null;
+    insurancePremiumPaisa?: number | null; approvedAmountPaisa?: number | null; approvedInsurancePaisa?: number | null; approvedExtrasPaisa?: number | null }[];
   invoices?: { id: string; number: string; status: string; totalPaisa: number; dueAt: string | null }[];
   rate?: { taxBasisPoints: number | null; paymentDays: number | null } | null;
   pricing?: {
@@ -21,24 +29,35 @@ function config() {
   if (!key || key.length < 32) throw new Error("AN Logistics integration is not configured.");
   return { key, origin };
 }
-export async function bizFlowFetch(path: string, partnerId: string, body?: Record<string, unknown>, previewPincode?: string) {
+export async function bizFlowFetch(path: string, partnerId: string, body?: Record<string, unknown>, previewPincode?: string, previewState?: string, awb?: string) {
   const { key, origin } = config();
   if (!/^[A-Za-z0-9_-]{1,80}$/.test(partnerId)) throw new Error("Invalid partner ID.");
   const url = new URL("/api/integrations/my-biz-flow/" + path, origin);
   if (!body) url.searchParams.set("partnerRef", partnerId);
   if (!body && previewPincode && /^[1-9]\d{5}$/.test(previewPincode)) url.searchParams.set("previewPincode", previewPincode);
+  if (!body && previewState && previewState.length <= 100) url.searchParams.set("previewState", previewState);
+  if (!body && awb && /^[A-Z0-9_-]{3,80}$/.test(awb)) url.searchParams.set("awb", awb);
   const res = await fetch(url, { method: body ? "POST" : "GET", headers: { "x-biz-flow-key": key, ...(body ? { "Content-Type": "application/json" } : {}) },
     ...(body ? { body: JSON.stringify({ ...body, partnerRef: partnerId }) } : {}), cache: "no-store", signal: AbortSignal.timeout(15000), redirect: "error" });
   if (!res.ok) throw new Error(res.status === 409 ? "Service state changed or request conflicted. Refresh and retry." : res.status === 400 ? "Check the information entered." : "AN Logistics is unavailable. Contact support.");
   return res;
 }
-export async function bizOverview(partnerId: string, previewPincode?: string): Promise<BizOverview> {
-  return (await bizFlowFetch("overview", partnerId, undefined, previewPincode)).json() as Promise<BizOverview>;
+export async function bizOverview(partnerId: string, previewPincode?: string, previewState?: string, awb?: string): Promise<BizOverview> {
+  return (await bizFlowFetch("overview", partnerId, undefined, previewPincode, previewState, awb)).json() as Promise<BizOverview>;
 }
 export type BizInvoice = {
+  paymentDays?: number;
+  invoiceDetails?: { sacCode: string; placeOfSupply: string; sellerState: string; buyerState: string; reverseCharge: boolean; amountInWords?: string;
+    billingPeriod?: string | null; shipments?: { awb: string; bookedDate: string; destination: string }[];
+    signatory: string; irn: string | null; signedQr: string | null; cgst: number; sgst: number; igst: number;
+    taxRows: { rate: number; taxable: number; cgst: number; sgst: number; igst: number; cgstRate: number; sgstRate: number; igstRate: number }[] } | null;
+  accountingCheckoutUrl?: string | null;
   number: string; status: string; issuedAt: string | null; dueAt: string | null;
-  billTo: { name?: string; address?: string; gstin?: string | null };
-  seller: { name?: string; address?: string; gstin?: string | null };
+  paymentInstructions?: { beneficiary: string; bankName: string; accountNumber: string; ifsc: string; upiId: string | null } | null;
+  paymentClaimRef?: string | null; paymentClaimMethod?: string | null; paymentRef?: string | null;
+  billTo: { name?: string; address?: string; gstin?: string | null; email?: string | null; phone?: string | null };
+  seller: { name?: string; legalName?: string; address?: string; gstin?: string | null; email?: string | null; phone?: string | null;
+    bankDetails?: { bankName: string; accountHolderName: string | null; accountNumber: string; ifsc: string | null } | null };
   subtotalPaisa: number; taxPaisa: number; totalPaisa: number;
-  lines: { awb: string; chargeableKg: number; stepKg: number; pricePerStepPaisa: number; taxBasisPoints: number; amountPaisa: number; taxPaisa: number; pricingNote?: string | null }[];
+  lines: { awb: string; chargeableKg: number; stepKg: number; pricePerStepPaisa: number; taxBasisPoints: number; amountPaisa: number; taxPaisa: number; pricingNote?: string | null; insurancePaisa?: number | null; extrasPaisa?: number | null; deliveryAddress?: string | null }[];
 };

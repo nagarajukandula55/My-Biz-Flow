@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "@/components/NoPrefetchLink";
 import { AppShell } from "@/components/AppShell";
 import { registerPage } from "@/lib/designer/registry";
 import { getVisibleModuleSlugs } from "@/lib/designer/entitlements";
@@ -57,6 +58,7 @@ export default async function SettingsPage({ params: requestParams }: { params: 
   const showServiceCentre = visibleModuleSlugs.includes("service-centre");
   return (
     <AppShell topbarTitle="Settings">
+      <Link className="btn-outline" href={"/partner/" + params.partnerId + "/settings/telegram-login"}>Telegram login</Link>
       <SettingsPageClient
         visibleModuleSlugs={visibleModuleSlugs}
         moduleStatuses={moduleStatuses}

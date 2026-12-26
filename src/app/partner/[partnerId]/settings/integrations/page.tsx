@@ -28,7 +28,7 @@ export default async function PartnerIntegrationsPage({ params: requestParams }:
       <div className="flex items-start justify-between gap-3"><h2 className="font-display text-base font-bold text-text">{integration.name}</h2>
         <StatusChip label={integration.id === "an-logistics" ? "Service setup" : "Not connected"} variant="warning"/></div>
       <p className="mt-3 text-sm text-text-muted">{integration.description}</p>
-      {integration.id === "an-logistics" ? <Link href={`/partner/${params.partnerId}/settings/an-logistics`} className="btn-outline mt-4 block w-full text-center">Manage AN Logistics</Link> :
+      {integration.id === "an-logistics" ? <Link href={`/partner/${params.partnerId}/settings/an-logistics`} className="btn-outline mt-4 block w-full text-center">Configure AN Logistics</Link> :
         <button type="button" disabled className="btn-outline mt-4 w-full cursor-not-allowed opacity-60">Setup connection coming next</button>}
     </section>)}</div>
   </div></AppShell>;
