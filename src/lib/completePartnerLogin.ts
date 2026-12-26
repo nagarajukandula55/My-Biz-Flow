@@ -34,6 +34,13 @@ export async function completePartnerLogin(
     return { ok: false };
   }
 
+  try {
+    await prisma.partner.update({ where: { id: partner.id }, data: { lastLoginAt: new Date() }, select: { id: true } });
+  } catch {
+    console.error("[partner-login] Login update failed.");
+    return { ok: false };
+  }
+
   (await cookies()).set(PARTNER_SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -42,10 +49,13 @@ export async function completePartnerLogin(
     maxAge: PARTNER_SESSION_MAX_AGE_SECONDS,
   });
 
-  await prisma.partner.update({ where: { id: partner.id }, data: { lastLoginAt: new Date() } });
-
   if (partner.mustChangePassword) {
     return { ok: true, redirectPath: "/change-password" };
   }
-  return { ok: true, redirectPath: await getPartnerHomePath(partner) };
+  try {
+    return { ok: true, redirectPath: await getPartnerHomePath(partner) };
+  } catch {
+    console.error("[partner-login] Home lookup failed.");
+    return { ok: true, redirectPath: `/partner/${encodeURIComponent(partner.id)}/dashboard` };
+  }
 }

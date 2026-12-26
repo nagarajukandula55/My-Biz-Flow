@@ -7,7 +7,8 @@ import {
   PARTNER_SESSION_MAX_AGE_SECONDS,
   createPartnerSessionToken,
 } from "@/lib/partnerSession";
-import { findPartnerByLoginIdentifier, verifyPartnerPassword } from "@/lib/partnerData";
+import { findPartnerByLoginIdentifier } from "@/lib/partnerData";
+import { findLoginAccount, verifyLoginPassword } from "@/lib/partnerLoginAccount";
 import { getPartnerHomePath } from "@/lib/partnerHome";
 import { prisma } from "@/lib/prisma";
 import { requestLoginOtp, verifyLoginOtp } from "@/lib/whatsappOtp";
@@ -49,9 +50,20 @@ export async function signInAsPartner(formData: FormData) {
   const identifier = String(formData.get("identifier") ?? "").trim();
   const password = String(formData.get("password") ?? "");
 
-  const partner = await findPartnerByLoginIdentifier(identifier);
-  if (!partner || !(await guardedPasswordAttempt("partner", partner.id, async () =>
-    await verifyPartnerPassword(partner.id, password) ? partner : null))) {
+  let partner: Awaited<ReturnType<typeof findLoginAccount>>;
+  let verified = false;
+  try {
+    partner = await findLoginAccount(identifier);
+    if (partner) {
+      const candidate = partner;
+      verified = Boolean(await guardedPasswordAttempt("partner", candidate.id, async () =>
+        await verifyLoginPassword(candidate.id, password) ? candidate : null));
+    }
+  } catch (error) {
+    console.error("[partner-login] Account lookup failed", error instanceof Error ? error.name : "unknown");
+    redirect("/login?error=server_misconfigured");
+  }
+  if (!partner || !verified) {
     redirect("/login?error=invalid_credentials");
   }
 
@@ -68,6 +80,12 @@ export async function signInAsPartner(formData: FormData) {
   } catch {
     redirect("/login?error=server_misconfigured");
   }
+  try {
+    await prisma.partner.update({ where: { id: partner.id }, data: { lastLoginAt: new Date() }, select: { id: true } });
+  } catch (error) {
+    console.error("[partner-login] Login update failed", error instanceof Error ? error.name : "unknown");
+    redirect("/login?error=server_misconfigured");
+  }
   (await cookies()).set(PARTNER_SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -76,13 +94,14 @@ export async function signInAsPartner(formData: FormData) {
     maxAge: PARTNER_SESSION_MAX_AGE_SECONDS,
   });
 
-  await prisma.partner.update({ where: { id: partner.id }, data: { lastLoginAt: new Date() } });
-
   if (partner.mustChangePassword) {
     redirect("/change-password");
   }
 
-  redirect(await getPartnerHomePath(partner));
+  let home = "/partner/" + encodeURIComponent(partner.id) + "/dashboard";
+  try { home = await getPartnerHomePath(partner); }
+  catch (error) { console.error("[partner-login] Home lookup failed", error instanceof Error ? error.name : "unknown"); }
+  redirect(home);
 }
 
 /** Lightweight unified login dispatcher. Role-specific sessions remain isolated. */
@@ -173,7 +192,7 @@ export async function verifyPartnerWhatsAppOtpAction(phone: string, code: string
     maxAge: PARTNER_SESSION_MAX_AGE_SECONDS,
   });
 
-  await prisma.partner.update({ where: { id: partner.id }, data: { lastLoginAt: new Date() } });
+  await prisma.partner.update({ where: { id: partner.id }, data: { lastLoginAt: new Date() }, select: { id: true } });
 
   if (partner.mustChangePassword) redirect("/change-password");
   redirect(await getPartnerHomePath(partner));

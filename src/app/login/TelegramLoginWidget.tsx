@@ -37,6 +37,7 @@ export function TelegramLoginWidget({ botId, mode = "login" }: { botId: string; 
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (window.Telegram?.Login) {
@@ -46,13 +47,23 @@ export function TelegramLoginWidget({ botId, mode = "login" }: { botId: string; 
     const script = document.createElement("script");
     script.src = "https://telegram.org/js/telegram-widget.js?22";
     script.async = true;
-    script.onload = () => setReady(Boolean(window.Telegram?.Login));
-    script.onerror = () => setMessage("Telegram could not load. Check your connection and try again.");
-    document.body.appendChild(script);
-    return () => {
+    const failed = () => {
+      setReady(false);
+      setMessage("Telegram could not load. Retry or sign in with your password.");
       script.remove();
     };
-  }, []);
+    const timeout = window.setTimeout(failed, 12000);
+    script.onload = () => {
+      window.clearTimeout(timeout);
+      if (window.Telegram?.Login) { setReady(true); setMessage(""); } else failed();
+    };
+    script.onerror = () => { window.clearTimeout(timeout); failed(); };
+    document.body.appendChild(script);
+    return () => {
+      window.clearTimeout(timeout);
+      script.remove();
+    };
+  }, [attempt]);
 
   function handleClick() {
     if (!window.Telegram?.Login) return;
@@ -96,6 +107,7 @@ export function TelegramLoginWidget({ botId, mode = "login" }: { botId: string; 
           d="M181.9 71.5c-1.9-1.6-4.9-1.8-8.7-.4-4.1 1.5-96.4 40.5-105.1 44.2-4.9 2-9.7 4.3-9.7 8.4 0 2.9 1.7 4.7 6.4 6.4 4.9 1.8 17.2 5.5 24.4 7.5 7 2 14.9 4.3 19.1 5.5 3.8 1.1 7.8-.1 10.3-2.5 4.4-4.2 31.1-30.8 33.4-33.1 1.1-1.1 2.5-.2 1.1 1-2.2 2.2-27.8 26.5-31.5 30.4-3.3 3.4-5.9 6.6-2.2 10 5.1 4.7 25.8 18.7 29.4 21.2 2.9 2 5.9 3.4 8.6 3.4 3 0 4.4-1.4 5.3-4.4 1.2-4 12.9-64.2 17.4-88.4 1.4-7.6-.5-10.5-2.1-11.2z"
         />
       </svg>
-    </button>{message && <p role="status" className="mt-2 text-sm">{message}</p>}</div>
+    </button>{message && <p role="status" className="mt-2 text-sm">{message}</p>}
+    {message && !ready && <button type="button" className="text-sm underline" onClick={() => { setMessage(""); setAttempt(n => n + 1); }}>Retry Telegram</button>}</div>
   );
 }

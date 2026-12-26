@@ -1,5 +1,22 @@
 # Telegram login and ANu
 
+## Redirect login
+
+For login without the external widget script, open the bot in BotFather's
+Login Widget settings. Register the website origin and exact callback URL,
+for example `https://www.mybizflow.in` and
+`https://www.mybizflow.in/api/auth/telegram/callback`.
+Set `TELEGRAM_OIDC_CLIENT_ID` and `TELEGRAM_OIDC_CLIENT_SECRET` to the
+values shown there, and set `NEXT_PUBLIC_SITE_URL` to the same origin.
+These credentials are separate from the bot token. Redeploy after setting
+them. The redirect flow uses PKCE, state, nonce and signed ID-token validation.
+The legacy widget remains available when only the bot token is configured.
+
+Apply the Telegram identity migration before linking accounts. Password
+login uses an explicit account selection and does not require the new
+identity column to read a partner. If a login still fails, inspect the
+server's `[partner-login]` log and database connectivity.
+
 Set `TELEGRAM_BOT_TOKEN` in the server environment. In @BotFather, use
 `/setdomain` for the same bot and the exact public login hostname. Telegram
 documents this requirement for the legacy widget used here.

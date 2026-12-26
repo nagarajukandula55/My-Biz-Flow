@@ -7,6 +7,7 @@ import { env, googleOAuthConfigured, telegramLoginConfigured, whatsappOtpLoginCo
 import { TelegramLoginWidget } from "./TelegramLoginWidget";
 import { WhatsAppOtpLoginForm } from "./WhatsAppOtpLoginForm";
 import { UnifiedLoginForm } from "./UnifiedLoginForm";
+import { telegramOidcConfigured } from "@/lib/telegramOidc";
 
 // Defense-in-depth alongside robots.ts's existing Disallow — see the
 // identical note on src/app/signup/page.tsx's metadata export.
@@ -50,6 +51,7 @@ export default async function LoginPage({
 
   const showGoogle = googleOAuthConfigured();
   const showTelegram = telegramLoginConfigured();
+  const telegramOidc = telegramOidcConfigured();
   const showWhatsAppOtp = whatsappOtpLoginConfigured();
   const telegramBotId = env.telegramLoginBotId();
   const googleError = searchParams.error ? GOOGLE_ERROR_MESSAGES[searchParams.error] : undefined;
@@ -126,7 +128,7 @@ export default async function LoginPage({
 
         <UnifiedLoginForm action={signInFromUnifiedLogin} otpForm={showWhatsAppOtp ? <WhatsAppOtpLoginForm /> : undefined} initialRole={searchParams.role === "customer" || searchParams.role === "provider" ? searchParams.role : "business"} />
 
-        {(showGoogle || (showTelegram && telegramBotId)) && (
+        {(showGoogle || telegramOidc || (showTelegram && telegramBotId)) && (
           <div className="mt-6 flex flex-col gap-3">
             <div className="flex items-center gap-3">
               <div className="h-px flex-1 bg-border" />
@@ -157,7 +159,12 @@ export default async function LoginPage({
                 </a>
               )}
 
-              {showTelegram && telegramBotId && <TelegramLoginWidget botId={telegramBotId} />}
+              {telegramOidc ? (
+                <a href="/api/auth/telegram/start" title="Sign in with Telegram" aria-label="Sign in with Telegram"
+                  className="flex h-11 items-center justify-center rounded-full border border-border bg-bg px-4 text-sm font-semibold text-text">
+                  Telegram
+                </a>
+              ) : showTelegram && telegramBotId ? <TelegramLoginWidget botId={telegramBotId} /> : null}
             </div>
           </div>
         )}
