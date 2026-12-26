@@ -12,7 +12,7 @@ export default async function AnLogisticsPage({ params }: { params: Promise<{ pa
   const partner = await getPartner(partnerId);
   if (!partner || partner.status !== "Active") return <AppShell topbarTitle="AN Logistics"><p>Active partner account required.</p></AppShell>;
   let overview;
-  try { overview = await bizOverview(partnerId); }
+  try { overview = await bizOverview(partnerId, partner.pincode); }
   catch { return <AppShell topbarTitle="AN Logistics"><div className="p-4"><h1 className="font-bold">AN Logistics</h1><p>Service connection is unavailable. Contact your My Biz Flow administrator to configure the integration.</p><Link href={`/partner/${partnerId}/settings/integrations`}>Back to integrations</Link></div></AppShell>; }
   return <AppShell topbarTitle="AN Logistics"><Link href={`/partner/${partnerId}/settings/integrations`} className="btn-outline m-4">Back to integrations</Link>
     <BizFlowLogistics partnerId={partnerId} profile={{ businessName: partner.businessName, businessEmail: partner.businessEmail, businessContact: partner.businessContact, addressLine: partner.addressLine, city: partner.city, pincode: partner.pincode, gstin: partner.gstin }} overview={overview}/></AppShell>;

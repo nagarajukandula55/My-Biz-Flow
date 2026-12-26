@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { bizFlowAction } from "@/lib/bizFlowLogisticsActions";
 import type { BizLocation, BizOverview } from "@/lib/bizFlowLogistics";
+import { BizFlowRateCards } from "@/components/BizFlowRateCards";
 
 const input = "mt-1 w-full rounded-md border border-border bg-bg p-2 text-sm text-text";
 function Field({ name, label, value = "", type = "text", required = true, pattern }: { name: string; label: string; value?: string; type?: string; required?: boolean; pattern?: string }) {
@@ -60,10 +61,11 @@ export function BizFlowLogistics({ partnerId, profile, overview }: { partnerId: 
         <label className="block text-sm"><input type="checkbox" name="consent" value="yes" required/> Share these details with AN Logistics for service review.</label>
       </ActionForm>}
     </section>
+    {overview.pricing && <BizFlowRateCards pricing={overview.pricing}/>}
     {overview.status === "ACTIVE" && <>
       {overview.rate && <section className={section}><h2 className="font-semibold">Agreed billing terms</h2>
-        <p className="text-sm">₹{(overview.rate.pricePerStepPaisa / 100).toFixed(2)} per {overview.rate.stepKg} kg · Volumetric divisor {overview.rate.divisor} · Tax {overview.rate.taxBasisPoints / 100}% · Payment terms {overview.rate.paymentDays} days</p>
-        <p className="text-sm text-text-muted">Chargeable weight uses the larger of actual and volumetric weight, rounded up to the configured increment.</p></section>}
+        <p className="text-sm">Tax {overview.rate.taxBasisPoints == null ? "Pending" : overview.rate.taxBasisPoints / 100 + "%"} · Payment terms {overview.rate.paymentDays ?? "Pending"} days</p>
+        <p className="text-sm text-text-muted">Chargeable weight uses the larger of actual and volumetric weight with a 5,000 cm³/kg divisor.</p></section>}
       <section className={section}><h2 className="font-semibold">Saved locations</h2>
         {locations.map(l => <p key={l.code} className="text-sm">{l.code} · {l.name} · {l.address}, {l.city} {l.pincode} · {l.pickupEnabled ? "Pickup " : ""}{l.deliveryEnabled ? "Delivery" : ""}</p>)}
         <details><summary className="cursor-pointer">Add or update a location</summary><ActionForm partnerId={partnerId} operation="location" label="Save location">

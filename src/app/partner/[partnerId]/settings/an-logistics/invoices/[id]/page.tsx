@@ -21,6 +21,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ partne
       {invoice.lines.map(l => <tr key={l.awb} className="border-t"><td>{l.awb}</td><td>{l.chargeableKg}</td><td>{money(l.pricePerStepPaisa)}</td><td>{l.stepKg}</td><td>{money(l.amountPaisa)}</td><td>{money(l.taxPaisa)} ({l.taxBasisPoints / 100}%)</td></tr>)}
     </tbody></table></div>
     <div className="text-right"><p>Subtotal ₹{money(invoice.subtotalPaisa)}</p><p>Tax ₹{money(invoice.taxPaisa)}</p><strong>Total ₹{money(invoice.totalPaisa)}</strong></div>
+    {invoice.lines.filter(l => l.pricingNote).map(l => <p key={l.awb}>{l.awb} · {l.pricingNote}</p>)}
     <a className="text-accent underline print:hidden" href={`/partner/${partnerId}/settings/an-logistics`}>Back to AN Logistics</a>
   </main>;
 }
