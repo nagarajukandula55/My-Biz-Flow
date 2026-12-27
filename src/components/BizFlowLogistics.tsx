@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import Link from "@/components/NoPrefetchLink";
 import { bizFlowAction } from "@/lib/bizFlowLogisticsActions";
 import type { BizLocation, BizOverview } from "@/lib/bizFlowLogistics";
-import { BizFlowRateCards } from "@/components/BizFlowRateCards";
 import { ShipmentContentsFields } from "@/components/ShipmentContentsFields";
 import { DtdcShippingGuide } from "@/components/DtdcShippingGuide";
 import { PackageMeasurementsFields } from "@/components/PackageMeasurementsFields";
@@ -51,7 +50,7 @@ function ActionForm({ partnerId, operation, children, label, pricing, tax }: { p
   }}>
     <div key={formVersion} className="space-y-3">{children}</div>
     {operation === "booking" && pricing && <ShipmentEstimate pricing={pricing} taxBasisPoints={tax ?? null} fields={estimateFields}/>}
-    <button className="btn-primary" disabled={pending}>{pending ? "Sending…" : label}</button>
+    <button type="submit" className="btn-accent" disabled={pending}>{pending ? "Sending…" : label}</button>
     {message && <p role="status" className={ok ? "text-sm text-success" : "text-sm text-danger"}>{message}</p>}
   </form>;
 }
@@ -60,17 +59,22 @@ export function BizFlowLogistics({ partnerId, profile, overview, mode, searchedA
   const section = "rounded-md border border-border bg-bg-raised p-4 space-y-3";
   const locations: BizLocation[] = overview.locations ?? [];
   return <div className="mx-auto max-w-4xl space-y-4 p-4">
-    <header><h1 className="font-display text-xl font-bold">{mode === "settings" ? "AN Logistics settings" : "AN Logistics"}</h1>
-      <p className="text-sm text-text-muted">{mode === "settings" ? "Configure your account and saved pickup and delivery locations." : "Request shipments and view tracking, documents, rates and invoices."}</p></header>
+    <header className="space-y-3"><h1 className="font-display text-xl font-bold">{mode === "settings" ? "AN Logistics settings" : "AN Logistics"}</h1>
+      <p className="text-sm text-text-muted">{mode === "settings" ? "Configure your account and saved pickup and delivery locations." : "Request shipments and view tracking, documents and invoices."}</p>
+      {mode === "service" && overview.status === "ACTIVE" && <nav aria-label="Logistics actions" className="flex flex-wrap gap-2">
+        <a className="btn-accent" href="#request-booking">Request a booking</a>
+        <a className="btn-outline" href="#shipments">Tracking &amp; documents</a>
+        <a className="btn-outline" href="#invoices">Invoices</a>
+      </nav>}
+    </header>
     {((mode === "settings" && overview.status === "NOT_CONFIGURED") || mode === "service") && <div className="space-y-3">
-      <DtdcShippingGuide/>
-      <section className={section}><h3 className="font-semibold">How billing works</h3>
-        <p className="text-sm">Freight uses the MLB selling rate for the pickup zone, destination lane, service and chargeable weight. Chargeable weight is the greater of packed weight and L × B × H in cm divided by 5,000 for Express/Air or 4,750 for Surface.</p>
+      <details className={section}><summary className="cursor-pointer font-semibold">How shipping charges work</summary>
+        <p className="text-sm">Freight depends on the pickup and delivery locations, service and chargeable weight. Chargeable weight is the greater of packed weight and L × B × H in cm divided by 5,000 for Express/Air or 4,750 for Surface.</p>
         <p className="text-sm">Express uses weight slabs and additional 500 g units. Cargo uses per-kg slabs, rounded up to whole kg with the applicable minimum. Freight rates exclude GST. Optional insurance costs 2.5% of declared value. Applicable GST is shown separately on approved charges. Remote-area, return or other charges may apply after confirmation. Carrier remeasurement may change the charge.</p>
         <p className="text-sm">Invoices are prepared for delivered shipments in the selected billing period. Your account’s payment terms are shown after activation.</p>
-      </section>
+      </details>
     </div>}
-    <section className={section}><h2 className="font-semibold">Service status · {overview.status.replaceAll("_", " ")}</h2>
+    <section className={section}><h2 className="font-semibold">Service status · {{ NOT_CONFIGURED: "Not set up", PENDING: "Awaiting approval", ACTIVE: "Active", DISABLED: "Disabled" }[overview.status]}</h2>
       {overview.logisticsId && <p className="text-sm">Logistics ID · {overview.logisticsId}</p>}
       {overview.status === "ACTIVE" && overview.billing && <div className="text-sm"><h3 className="font-semibold">Billing details from AN Logistics</h3>
         <p>{overview.billing.name}</p><p>{overview.billing.address} · {overview.billing.state}</p>
@@ -78,7 +82,7 @@ export function BizFlowLogistics({ partnerId, profile, overview, mode, searchedA
       {overview.status === "PENDING" && <p>AN Logistics is reviewing your request and commercial terms.</p>}
       {overview.status === "DISABLED" && <p>Contact AN Logistics to restore access.</p>}
       {overview.status === "NOT_CONFIGURED" && mode === "service" && <div><p>Set up your business and locations to request activation.</p>
-        <Link className="btn-primary mt-2 inline-block" href={`/partner/${partnerId}/settings/an-logistics`}>Set up AN Logistics</Link></div>}
+        <Link className="btn-accent mt-2" href={`/partner/${partnerId}/settings/an-logistics`}>Set up AN Logistics</Link></div>}
       {overview.status === "NOT_CONFIGURED" && mode === "settings" && <ActionForm partnerId={partnerId} operation="activate" label="Request activation">
         <Field name="logisticsId" label="Existing AN Logistics ID (only if already registered)" required={false} pattern="ANL[0-9]{4,8}"/>
         <p className="text-sm">Leave the ID blank for a new registration. Existing IDs are linked only after AN Logistics verifies ownership.</p>
@@ -95,7 +99,6 @@ export function BizFlowLogistics({ partnerId, profile, overview, mode, searchedA
         <label className="block text-sm"><input type="checkbox" name="consent" value="yes" required/> Share these details with AN Logistics for service review.</label>
       </ActionForm>}
     </section>
-    {mode === "service" && overview.pricing && <BizFlowRateCards pricing={overview.pricing}/>}
     {overview.status === "ACTIVE" && mode === "settings" && <section className={section}><h2 className="font-semibold">Saved locations</h2>
       {locations.map(l => <p key={l.code} className="text-sm">{l.locationId && `${l.locationId} · `}{l.code} · {l.name} · {l.address}, {l.city} {l.pincode} · {l.pickupEnabled ? "Pickup " : ""}{l.deliveryEnabled ? "Delivery" : ""}</p>)}
       <details><summary className="cursor-pointer">Add or update a location</summary><ActionForm partnerId={partnerId} operation="location" label="Save location">
@@ -107,7 +110,7 @@ export function BizFlowLogistics({ partnerId, profile, overview, mode, searchedA
       {overview.rate && <section className={section}><h2 className="font-semibold">Agreed billing terms</h2>
         <p className="text-sm">Tax {overview.rate.taxBasisPoints == null ? "Pending" : overview.rate.taxBasisPoints / 100 + "%"} · Payment terms {overview.rate.paymentDays ?? "Pending"} days</p>
         <p className="text-sm text-text-muted">Chargeable weight uses the larger of actual and volumetric weight.</p></section>}
-      <section className={section}><h2 className="font-semibold">Request a booking</h2><ActionForm partnerId={partnerId} operation="booking" label="Send booking request" pricing={overview.pricing} tax={overview.rate?.taxBasisPoints}>
+      <section id="request-booking" className={section}><h2 className="font-semibold">Request a booking</h2><ActionForm partnerId={partnerId} operation="booking" label="Send booking request" pricing={overview.pricing} tax={overview.rate?.taxBasisPoints}>
         <ShipmentRouteFields locations={locations}/>
         <p className="text-sm text-text-muted">Submit one non-COD package per request. Contact AN Logistics for COD, multi-piece shipments or special handling.</p>
         <PackageMeasurementsFields/>
@@ -124,7 +127,7 @@ export function BizFlowLogistics({ partnerId, profile, overview, mode, searchedA
           {r.approvedAmountPaisa != null && <p>Approved freight ₹{((r.approvedAmountPaisa - (r.approvedInsurancePaisa ?? 0) - (r.approvedExtrasPaisa ?? 0)) / 100).toFixed(2)} · Insurance ₹{((r.approvedInsurancePaisa ?? 0) / 100).toFixed(2)} · Additional charges ₹{((r.approvedExtrasPaisa ?? 0) / 100).toFixed(2)} · Total before tax ₹{(r.approvedAmountPaisa / 100).toFixed(2)}</p>}
           {r.documents.map(d => <a key={d.id} className="block text-accent underline" href={`/api/partner/${encodeURIComponent(partnerId)}/an-logistics/documents/${encodeURIComponent(d.id)}`}>{d.name}</a>)}</div>)}
       </section>
-      <section className={section}><h2 className="font-semibold">Shipments, tracking and documents</h2>
+      <section id="shipments" className={section}><h2 className="font-semibold">Shipments, tracking and documents</h2>
         <form className="flex gap-2" action={`/partner/${encodeURIComponent(partnerId)}/logistics-service`}><input className={input} name="awb" defaultValue={searchedAwb} placeholder="Search exact AWB" pattern="[A-Za-z0-9_-]{3,80}"/><button className="btn-outline">Search</button>
           {searchedAwb && <Link href={`/partner/${partnerId}/logistics-service`} className="btn-outline">Clear</Link>}</form>
         {!overview.shipments?.length && <p className="text-sm">No imported shipments yet.</p>}
@@ -138,7 +141,7 @@ export function BizFlowLogistics({ partnerId, profile, overview, mode, searchedA
             href={`/api/partner/${encodeURIComponent(partnerId)}/an-logistics/documents/${encodeURIComponent(d.id)}`}>{d.name}</a>) : <p>No documents shared yet.</p>}
         </details>)}
       </section>
-      <section className={section}><h2 className="font-semibold">Invoices</h2>{!overview.invoices?.length && <p className="text-sm">No issued invoices.</p>}
+      <section id="invoices" className={section}><h2 className="font-semibold">Invoices</h2>{!overview.invoices?.length && <p className="text-sm">No issued invoices.</p>}
         {overview.invoices?.map(i => <p key={i.id} className="text-sm"><a className="text-accent underline" href={`/partner/${encodeURIComponent(partnerId)}/logistics-service/invoices/${encodeURIComponent(i.id)}`}>{i.number}</a> · {i.status} · ₹{(i.totalPaisa / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })}{i.dueAt && ` · Due ${i.dueAt.slice(0,10)}`}</p>)}
       </section>
     </>}
