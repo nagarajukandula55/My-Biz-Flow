@@ -10,7 +10,7 @@ export type BizOverview = {
   requests?: { id: string; status: string; createdAt: string; awb: string | null; tracking: string | null; documents: { id: string; name: string }[];
     packedItems?: { name: string; quantity: number }[] | null; declaredValuePaisa?: number | null; insuranceRequired?: boolean | null;
     bookingMeta?: { pickupContactName: string; pickupContactPhone: string; deliveryContactName: string; deliveryContactPhone: string; pickupDate: string; invoiceNumber: string; ewayBill: string } | null;
-    insurancePremiumPaisa?: number | null; approvedAmountPaisa?: number | null; approvedInsurancePaisa?: number | null; approvedExtrasPaisa?: number | null }[];
+    insurancePremiumPaisa?: number | null; approvedAmountPaisa?: number | null; approvedInsurancePaisa?: number | null; approvedExtrasPaisa?: number | null; approvedTaxBasisPoints?: number | null }[];
   invoices?: { id: string; number: string; status: string; totalPaisa: number; dueAt: string | null }[];
   rate?: { taxBasisPoints: number | null; paymentDays: number | null } | null;
   pricing?: {

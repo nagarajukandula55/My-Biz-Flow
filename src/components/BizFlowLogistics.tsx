@@ -9,6 +9,7 @@ import { DtdcShippingGuide } from "@/components/DtdcShippingGuide";
 import { PackageMeasurementsFields } from "@/components/PackageMeasurementsFields";
 import { ShipmentRouteFields } from "@/components/ShipmentRouteFields";
 import { ShipmentEstimate } from "@/components/ShipmentEstimate";
+import { ApprovedShipmentCharges } from "@/components/ApprovedShipmentCharges";
 
 const input = "mt-1 w-full rounded-md border border-border bg-bg p-2 text-sm text-text";
 function Field({ name, label, value = "", type = "text", required = true, pattern }: { name: string; label: string; value?: string; type?: string; required?: boolean; pattern?: string }) {
@@ -124,7 +125,8 @@ export function BizFlowLogistics({ partnerId, profile, overview, mode, searchedA
           {r.declaredValuePaisa != null && <p>Declared value ₹{(r.declaredValuePaisa / 100).toFixed(2)} · Insurance {r.insuranceRequired ? `₹${((r.insurancePremiumPaisa ?? 0) / 100).toFixed(2)}` : "No"}</p>}
           {r.packedItems?.map((item, i) => <p key={i}>{item.name} × {item.quantity}</p>)}
           {r.bookingMeta && <p>Pickup date {r.bookingMeta.pickupDate} · Recipient {r.bookingMeta.deliveryContactName}</p>}
-          {r.approvedAmountPaisa != null && <p>Approved freight ₹{((r.approvedAmountPaisa - (r.approvedInsurancePaisa ?? 0) - (r.approvedExtrasPaisa ?? 0)) / 100).toFixed(2)} · Insurance ₹{((r.approvedInsurancePaisa ?? 0) / 100).toFixed(2)} · Additional charges ₹{((r.approvedExtrasPaisa ?? 0) / 100).toFixed(2)} · Total before tax ₹{(r.approvedAmountPaisa / 100).toFixed(2)}</p>}
+          {r.approvedAmountPaisa != null && <ApprovedShipmentCharges amount={r.approvedAmountPaisa} insurance={r.approvedInsurancePaisa ?? 0}
+            extras={r.approvedExtrasPaisa ?? 0} taxBasisPoints={r.approvedTaxBasisPoints}/>}
           {r.documents.map(d => <a key={d.id} className="block text-accent underline" href={`/api/partner/${encodeURIComponent(partnerId)}/an-logistics/documents/${encodeURIComponent(d.id)}`}>{d.name}</a>)}</div>)}
       </section>
       <section id="shipments" className={section}><h2 className="font-semibold">Shipments, tracking and documents</h2>
