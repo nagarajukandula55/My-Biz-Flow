@@ -18,15 +18,23 @@ export type BizOverview = {
     cards: { zone: string; services: { service: string; source: string; rows: { lane: string; minWeightKg: number; maxWeightKg: number; weightBasis: string; sellRate: number }[] }[] }[];
   };
 };
+export class LogisticsConnectionError extends Error {
+  constructor(public readonly reason: "missing_url" | "invalid_url" | "missing_key" | "network" | "unauthorized" | "upstream", public readonly status?: number) {
+    super(status === 409 ? "Service state changed or request conflicted. Refresh and retry." : status === 400 ? "Check the information entered." : "AN Logistics connection is unavailable.");
+    this.name = "LogisticsConnectionError";
+  }
+}
+
 function config() {
   const key = process.env.AN_LOGISTICS_INTEGRATION_KEY;
+  if (!process.env.AN_LOGISTICS_URL) throw new LogisticsConnectionError("missing_url");
   let origin: string;
   try {
     const url = new URL(process.env.AN_LOGISTICS_URL || "");
     if (url.protocol !== "https:" || url.username || url.password || url.pathname !== "/" || url.search || url.hash) throw new Error();
     origin = url.origin;
-  } catch { throw new Error("AN Logistics integration is not configured."); }
-  if (!key || key.length < 32) throw new Error("AN Logistics integration is not configured.");
+  } catch { throw new LogisticsConnectionError("invalid_url"); }
+  if (!key || key.length < 32) throw new LogisticsConnectionError("missing_key");
   return { key, origin };
 }
 export async function bizFlowFetch(path: string, partnerId: string, body?: Record<string, unknown>, previewPincode?: string, previewState?: string, awb?: string) {
@@ -37,9 +45,13 @@ export async function bizFlowFetch(path: string, partnerId: string, body?: Recor
   if (!body && previewPincode && /^[1-9]\d{5}$/.test(previewPincode)) url.searchParams.set("previewPincode", previewPincode);
   if (!body && previewState && previewState.length <= 100) url.searchParams.set("previewState", previewState);
   if (!body && awb && /^[A-Z0-9_-]{3,80}$/.test(awb)) url.searchParams.set("awb", awb);
-  const res = await fetch(url, { method: body ? "POST" : "GET", headers: { "x-biz-flow-key": key, ...(body ? { "Content-Type": "application/json" } : {}) },
-    ...(body ? { body: JSON.stringify({ ...body, partnerRef: partnerId }) } : {}), cache: "no-store", signal: AbortSignal.timeout(15000), redirect: "error" });
-  if (!res.ok) throw new Error(res.status === 409 ? "Service state changed or request conflicted. Refresh and retry." : res.status === 400 ? "Check the information entered." : "AN Logistics is unavailable. Contact support.");
+  let res: Response;
+  try {
+    res = await fetch(url, { method: body ? "POST" : "GET", headers: { "x-biz-flow-key": key, ...(body ? { "Content-Type": "application/json" } : {}) },
+      ...(body ? { body: JSON.stringify({ ...body, partnerRef: partnerId }) } : {}), cache: "no-store", signal: AbortSignal.timeout(15000), redirect: "error" });
+  } catch { throw new LogisticsConnectionError("network"); }
+  if (res.status === 401 || res.status === 403) throw new LogisticsConnectionError("unauthorized", res.status);
+  if (!res.ok) throw new LogisticsConnectionError("upstream", res.status);
   return res;
 }
 export async function bizOverview(partnerId: string, previewPincode?: string, previewState?: string, awb?: string): Promise<BizOverview> {
