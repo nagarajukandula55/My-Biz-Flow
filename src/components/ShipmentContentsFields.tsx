@@ -6,8 +6,6 @@ export function ShipmentContentsFields() {
   const [value, setValue] = useState("");
   const [insurance, setInsurance] = useState("");
   const input = "mt-1 w-full rounded-md border border-border bg-bg p-2 text-sm text-text";
-  const validValue = /^\d{1,8}(?:\.\d{1,2})?$/.test(value) && Number(value) > 0 && Number(value) <= 10000000;
-  const premium = validValue ? Math.round(Math.round(Number(value) * 100) / 40) / 100 : 0;
   return <fieldset className="space-y-3 rounded-md border border-border p-3"><legend className="px-1 font-semibold">Shipment contents and insurance</legend>
     <input type="hidden" name="packedItems" value={JSON.stringify(items)}/>
     {items.map((item, index) => <div key={index} className="flex items-end gap-2">
@@ -22,6 +20,6 @@ export function ShipmentContentsFields() {
     <label className="block text-sm">Insurance required?<select className={input} name="insuranceRequired" required value={insurance} onChange={e => setInsurance(e.target.value)}>
       <option value="">Select yes or no</option><option value="yes">Yes, 2.5% of declared value</option><option value="no">No insurance</option>
     </select></label>
-    <p className="text-sm text-text-muted">Insurance premium {insurance === "yes" && validValue ? `₹${premium.toFixed(2)}` : insurance === "no" ? "₹0.00" : "will be calculated from the declared value."}</p>
+    <p className="text-sm text-text-muted">If selected, insurance is charged at 2.5% of declared value and shown in the confirmed charges.</p>
   </fieldset>;
 }

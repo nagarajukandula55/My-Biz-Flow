@@ -25,8 +25,8 @@ function LocationFields({ prefix, label, code, address = "", city = "", state = 
     <Field name={prefix + "Contact"} label="Contact name (optional)" required={false}/><Field name={prefix + "Phone"} label="Contact phone (optional)" type="tel" required={false}/>
   </fieldset>;
 }
-function ActionForm({ partnerId, operation, children, label, pricing, tax }: { partnerId: string; operation: "activate" | "location" | "booking"; children: React.ReactNode; label: string;
-  pricing?: BizOverview["pricing"]; tax?: number | null }) {
+function ActionForm({ partnerId, operation, children, label, pricing }: { partnerId: string; operation: "activate" | "location" | "booking"; children: React.ReactNode; label: string;
+  pricing?: BizOverview["pricing"] }) {
   const router = useRouter(), [pending, setPending] = useState(false), [message, setMessage] = useState(""), [ok, setOk] = useState(false);
   const [formVersion, setFormVersion] = useState(0);
   const [estimateFields, setEstimateFields] = useState<Record<string, string>>({});
@@ -50,7 +50,7 @@ function ActionForm({ partnerId, operation, children, label, pricing, tax }: { p
     finally { setPending(false); }
   }}>
     <div key={formVersion} className="space-y-3">{children}</div>
-    {operation === "booking" && pricing && <ShipmentEstimate pricing={pricing} taxBasisPoints={tax ?? null} fields={estimateFields}/>}
+    {operation === "booking" && pricing && <ShipmentEstimate pricing={pricing} fields={estimateFields}/>}
     <button type="submit" className="btn-accent" disabled={pending}>{pending ? "Sending…" : label}</button>
     {message && <p role="status" className={ok ? "text-sm text-success" : "text-sm text-danger"}>{message}</p>}
   </form>;
@@ -109,9 +109,9 @@ export function BizFlowLogistics({ partnerId, profile, overview, mode, searchedA
       </ActionForm></details></section>}
     {overview.status === "ACTIVE" && mode === "service" && <>
       {overview.rate && <section className={section}><h2 className="font-semibold">Agreed billing terms</h2>
-        <p className="text-sm">Tax {overview.rate.taxBasisPoints == null ? "Pending" : overview.rate.taxBasisPoints / 100 + "%"} · Payment terms {overview.rate.paymentDays ?? "Pending"} days</p>
+        <p className="text-sm">Payment terms {overview.rate.paymentDays ?? "Pending"} days</p>
         <p className="text-sm text-text-muted">Chargeable weight uses the larger of actual and volumetric weight.</p></section>}
-      <section id="request-booking" className={section}><h2 className="font-semibold">Request a booking</h2><ActionForm partnerId={partnerId} operation="booking" label="Send booking request" pricing={overview.pricing} tax={overview.rate?.taxBasisPoints}>
+      <section id="request-booking" className={section}><h2 className="font-semibold">Request a booking</h2><ActionForm partnerId={partnerId} operation="booking" label="Send booking request" pricing={overview.pricing}>
         <ShipmentRouteFields locations={locations}/>
         <p className="text-sm text-text-muted">Submit one non-COD package per request. Contact AN Logistics for COD, multi-piece shipments or special handling.</p>
         <PackageMeasurementsFields/>
