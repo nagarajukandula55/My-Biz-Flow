@@ -1,0 +1,36 @@
+name: Repair Telegram login schema only
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-telegram-schema-repair
+  cancel-in-progress: false
+
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Apply only the reviewed Telegram column and index
+        env:
+          DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+          DATABASE_URL_UNPOOLED: ${{ secrets.MIGRATION_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DATABASE_URL:-}" ]; then
+            echo "MIGRATION_DATABASE_URL is not configured." >&2
+            exit 1
+          fi
+          npx prisma db execute --schema prisma/schema.prisma --file prisma/migrations/20261229000000_telegram_login_identity/migration.sql
