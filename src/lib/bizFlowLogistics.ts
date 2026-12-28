@@ -2,6 +2,7 @@ export type BizLocation = { locationId?: string; code: string; name: string; add
 export type BizOverview = {
   status: "NOT_CONFIGURED" | "PENDING" | "ACTIVE" | "DISABLED";
   logisticsId?: string | null;
+  telegramLinked?: boolean;
   billing?: { name: string | null; address: string | null; state: string | null; email: string | null; gstin: string | null; phone: string | null } | null;
   shipments?: { id: string; awb: string; bookedAt: string; status: string; destination: string; weightKg: number | null;
     lengthCm: number | null; breadthCm: number | null; heightCm: number | null;

@@ -4,6 +4,19 @@ import { bizFlowFetch, type BizLocation } from "@/lib/bizFlowLogistics";
 import { revalidatePath } from "next/cache";
 import { getPartner } from "@/lib/partnerData";
 
+export async function createBizFlowTelegramLink(partnerId: string, kind: "personal" | "group") {
+  await requireSessionPartnerId(partnerId);
+  if ((await getPartner(partnerId))?.status !== "Active" || !["personal", "group"].includes(kind))
+    return { ok: false, message: "An active partner account is required." };
+  try {
+    const response = await bizFlowFetch("telegram-link", partnerId, { kind });
+    const data = await response.json() as { url?: string };
+    if (!data.url || !/^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\?(start|startgroup)=managed_[A-Za-z0-9_-]{32}$/.test(data.url))
+      throw new Error("Telegram link is unavailable.");
+    return { ok: true, url: data.url, message: "Open the link in Telegram to connect." };
+  } catch { return { ok: false, message: "Telegram is unavailable. Contact AN Logistics." }; }
+}
+
 function value(form: FormData, key: string) { return String(form.get(key) || "").trim(); }
 function location(form: FormData, prefix: string, pickupEnabled: boolean, deliveryEnabled: boolean): BizLocation {
   return { code: value(form, prefix + "Code"), name: value(form, prefix + "Name"), address: value(form, prefix + "Address"),

@@ -10,6 +10,7 @@ import { PackageMeasurementsFields } from "@/components/PackageMeasurementsField
 import { ShipmentRouteFields } from "@/components/ShipmentRouteFields";
 import { BizFlowMlbRates } from "@/components/BizFlowMlbRates";
 import { ApprovedShipmentCharges } from "@/components/ApprovedShipmentCharges";
+import { BizFlowTelegramConnection } from "@/components/BizFlowTelegramConnection";
 
 const input = "mt-1 w-full rounded-md border border-border bg-bg p-2 text-sm text-text";
 function Field({ name, label, value = "", type = "text", required = true, pattern }: { name: string; label: string; value?: string; type?: string; required?: boolean; pattern?: string }) {
@@ -104,6 +105,7 @@ export function BizFlowLogistics({ partnerId, profile, overview, mode, searchedA
         <p className="text-sm text-text-muted">An existing code updates that saved location.</p>
       </ActionForm></details></section>}
     {overview.status === "ACTIVE" && mode === "service" && <>
+      <BizFlowTelegramConnection partnerId={partnerId} linked={Boolean(overview.telegramLinked)}/>
       {overview.rate && <section className={section}><h2 className="font-semibold">Agreed billing terms</h2>
         <p className="text-sm">Payment terms {overview.rate.paymentDays ?? "Pending"} days</p>
         <p className="text-sm text-text-muted">Chargeable weight uses the larger of actual and volumetric weight.</p></section>}
