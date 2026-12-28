@@ -1,19 +1,22 @@
 export type BizLocation = { locationId?: string; code: string; name: string; address: string; city: string; pincode: string; state?: string | null; pickupEnabled: boolean; deliveryEnabled: boolean; telegramLinked?: boolean; contactName?: string | null; contactPhone?: string | null };
+export type ShipmentBox = { weightKg: number; lengthCm: number; breadthCm: number; heightCm: number };
 export type BizOverview = {
   status: "NOT_CONFIGURED" | "PENDING" | "ACTIVE" | "DISABLED";
   logisticsId?: string | null;
+  agreements?: { id: string; title: string; status: string; embeddedClient?: boolean }[];
   telegramLinked?: boolean;
   billing?: { name: string | null; address: string | null; state: string | null; email: string | null; gstin: string | null; phone: string | null } | null;
   shipments?: { id: string; awb: string; bookedAt: string; status: string; destination: string; weightKg: number | null;
-    lengthCm: number | null; breadthCm: number | null; heightCm: number | null;
+    lengthCm: number | null; breadthCm: number | null; heightCm: number | null; boxes?: ShipmentBox[] | null;
     events: { status: string; eventAt: string; note: string | null }[]; documents: { id: string; name: string }[] }[];
   locations?: BizLocation[];
   requests?: { id: string; status: string; createdAt: string; awb: string | null; tracking: string | null; documents: { id: string; name: string }[];
-    packedItems?: { name: string; quantity: number }[] | null; declaredValuePaisa?: number | null; insuranceRequired?: boolean | null;
+    payment?: { id: string; status: string; checkoutUrl: string | null } | null;
+    boxes?: ShipmentBox[] | null; packedItems?: { name: string; quantity: number }[] | null; declaredValuePaisa?: number | null; insuranceRequired?: boolean | null;
     bookingMeta?: { pickupContactName: string; pickupContactPhone: string; deliveryContactName: string; deliveryContactPhone: string; pickupDate: string; invoiceNumber: string; ewayBill: string } | null;
     insurancePremiumPaisa?: number | null; approvedAmountPaisa?: number | null; approvedInsurancePaisa?: number | null; approvedExtrasPaisa?: number | null; approvedTaxBasisPoints?: number | null }[];
   invoices?: { id: string; number: string; status: string; totalPaisa: number; dueAt: string | null }[];
-  rate?: { taxBasisPoints: number | null; paymentDays: number | null } | null;
+  rate?: { taxBasisPoints: number | null; paymentDays: number | null; billingCycle?: "PER_SHIPMENT" | "FORTNIGHTLY" | "MONTHLY" } | null;
   pricing?: {
     pickups: { code: string; pincode: string; state: string | null; zone: string | null }[];
     cards: { zone: string; services: { service: string; source: string; rows: { lane: string; minWeightKg: number; maxWeightKg: number; weightBasis: string; sellRate: number }[] }[] }[];

@@ -53,11 +53,15 @@ export async function bizFlowAction(partnerId: string, operation: "activate" | "
       if (!/^\d{1,8}(?:\.\d{1,2})?$/.test(declared) || !["yes", "no"].includes(insurance)) throw new Error("Enter the declared value and confirm insurance.");
       let packedItems: unknown;
       try { packedItems = JSON.parse(value(form, "packedItems")); } catch { throw new Error("Enter the packed items."); }
+      let boxes: { weightKg: number; lengthCm: number; breadthCm: number; heightCm: number }[];
+      try { boxes = JSON.parse(value(form, "boxes")); } catch { throw new Error("Enter measurements for every box."); }
+      if (!Array.isArray(boxes) || !boxes.length) throw new Error("Enter measurements for every box.");
       await bizFlowFetch("booking", partnerId, { externalRef: value(form, "externalRef"), pickupCode: value(form, "pickupCode"),
-        deliveryCode: value(form, "deliveryCode"), details: value(form, "details"), weightKg: Number(value(form, "weightKg")),
+        deliveryCode: value(form, "deliveryCode"), details: value(form, "details"), boxes,
+        weightKg: boxes[0].weightKg, lengthCm: boxes[0].lengthCm, breadthCm: boxes[0].breadthCm, heightCm: boxes[0].heightCm,
         packedItems, declaredValuePaisa: Math.round(Number(declared) * 100), insuranceRequired: insurance === "yes", restrictedGoodsClear: true,
         bookingMeta: Object.fromEntries(["pickupContactName", "pickupContactPhone", "deliveryContactName", "deliveryContactPhone", "pickupDate", "invoiceNumber", "ewayBill"].map(key => [key, value(form, key)])),
-        lengthCm: Number(value(form, "lengthCm")), breadthCm: Number(value(form, "breadthCm")), heightCm: Number(value(form, "heightCm")) });
+        });
     } else throw new Error("Invalid operation.");
     revalidatePath(`/partner/${partnerId}/settings/an-logistics`);
     revalidatePath(`/partner/${partnerId}/logistics-service`);

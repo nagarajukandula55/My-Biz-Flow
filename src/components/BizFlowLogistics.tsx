@@ -6,7 +6,7 @@ import { bizFlowAction } from "@/lib/bizFlowLogisticsActions";
 import type { BizLocation, BizOverview } from "@/lib/bizFlowLogistics";
 import { ShipmentContentsFields } from "@/components/ShipmentContentsFields";
 import { DtdcShippingGuide } from "@/components/DtdcShippingGuide";
-import { PackageMeasurementsFields } from "@/components/PackageMeasurementsFields";
+import { ShipmentBoxesFields } from "@/components/ShipmentBoxesFields";
 import { ShipmentRouteFields } from "@/components/ShipmentRouteFields";
 import { BizFlowMlbRates } from "@/components/BizFlowMlbRates";
 import { ApprovedShipmentCharges } from "@/components/ApprovedShipmentCharges";
@@ -68,7 +68,7 @@ export function BizFlowLogistics({ partnerId, profile, overview, mode, searchedA
       <details className={section}><summary className="cursor-pointer font-semibold">How shipping charges work</summary>
         <p className="text-sm">Freight depends on the pickup and delivery locations, service and chargeable weight. Chargeable weight is the greater of packed weight and L × B × H in cm divided by 5,000 for Express/Air or 4,750 for Surface.</p>
         <p className="text-sm">Express uses weight slabs and additional 500 g units. Cargo uses per-kg slabs, rounded up to whole kg with the applicable minimum. Freight rates exclude GST. Optional insurance costs 2.5% of declared value. Applicable GST is shown separately on approved charges. Remote-area, return or other charges may apply after confirmation. Carrier remeasurement may change the charge.</p>
-        <p className="text-sm">Invoices are prepared for delivered shipments in the selected billing period. Your account’s payment terms are shown after activation.</p>
+        <p className="text-sm">Instant accounts pay each approved consignment before booking. Periodic accounts receive invoices for delivered shipments in their billing period.</p>
       </details>
     </div>}
     <section className={section}><h2 className="font-semibold">Service status · {{ NOT_CONFIGURED: "Not set up", PENDING: "Awaiting approval", ACTIVE: "Active", DISABLED: "Disabled" }[overview.status]}</h2>
@@ -105,6 +105,11 @@ export function BizFlowLogistics({ partnerId, profile, overview, mode, searchedA
         <p className="text-sm text-text-muted">An existing code updates that saved location.</p>
       </ActionForm></details></section>}
     {overview.status === "ACTIVE" && mode === "service" && <>
+      {!!overview.agreements?.length && <section className={section}><h2 className="font-semibold">Agreements</h2>
+        {overview.agreements.map(a => <p key={a.id} className="text-sm">{a.title} · {a.status === "SIGNED" ? "Signed" : "Awaiting signing"}
+          {a.status === "SENT" && <span className="ml-3">{a.embeddedClient ? "Use the AN Logistics portal to sign." : "Use the Zoho Sign email invitation."}</span>}
+          {a.status === "SIGNED" && <a className="ml-3 text-accent underline" href={`/api/partner/${partnerId}/an-logistics/agreements/${a.id}`}>Download signed PDF</a>}</p>)}
+      </section>}
       <section className={section}><h2 className="font-semibold">Telegram connections</h2>
         <p className="text-sm">The main chat covers the account. Location chats cover shipments involving that location.</p>
         <BizFlowTelegramConnection partnerId={partnerId} linked={Boolean(overview.telegramLinked)}/>
@@ -112,12 +117,13 @@ export function BizFlowLogistics({ partnerId, profile, overview, mode, searchedA
           linked={Boolean(l.telegramLinked)} title={`${l.locationId} · ${l.name}`}/>)}
       </section>
       {overview.rate && <section className={section}><h2 className="font-semibold">Agreed billing terms</h2>
-        <p className="text-sm">Payment terms {overview.rate.paymentDays ?? "Pending"} days</p>
+        <p className="text-sm">{overview.rate.billingCycle === "PER_SHIPMENT" ? "Instant per consignment · payment required before booking" :
+          `${overview.rate.billingCycle === "FORTNIGHTLY" ? "Fortnightly" : "Monthly"} · payment terms ${overview.rate.paymentDays ?? "Pending"} days`}</p>
         <p className="text-sm text-text-muted">Chargeable weight uses the larger of actual and volumetric weight.</p></section>}
       <section id="request-booking" className={section}><h2 className="font-semibold">Request a booking</h2><ActionForm partnerId={partnerId} operation="booking" label="Send booking request">
         <ShipmentRouteFields locations={locations}/>
-        <p className="text-sm text-text-muted">Submit one non-COD package per request. Contact AN Logistics for COD, multi-piece shipments or special handling.</p>
-        <PackageMeasurementsFields/>
+        <p className="text-sm text-text-muted">Submit one non-COD shipment per request. Contact AN Logistics for COD or special handling.</p>
+        <ShipmentBoxesFields/>
         <ShipmentContentsFields/>
         <label className="block text-sm">Shipment details<textarea className={input} name="details" minLength={10} maxLength={5000} required placeholder="Contents, package count and pickup instructions"/></label>
         <DtdcShippingGuide declaration/>
@@ -125,6 +131,9 @@ export function BizFlowLogistics({ partnerId, profile, overview, mode, searchedA
       <section className={section}><h2 className="font-semibold">Booking requests</h2>
         {!overview.requests?.length && <p className="text-sm">No booking requests yet.</p>}
         {overview.requests?.map(r => <div key={r.id} className="border-t border-border py-2 text-sm"><p>{r.status} · {r.awb ?? "AWB pending"} {r.tracking && `· ${r.tracking}`}</p>
+          {r.payment && <div>{r.payment.status === "PAID" ? <p>Payment verified</p> : <p>Payment required before booking</p>}
+            <Link className="text-accent underline" href={`/partner/${partnerId}/logistics-service/invoices/${r.payment.id}`}>View invoice{r.payment.status === "ISSUED" ? " and pay" : ""}</Link></div>}
+            {r.boxes?.map((b, i) => <p key={i}>Box {i + 1} · {b.weightKg} kg · {b.lengthCm} × {b.breadthCm} × {b.heightCm} cm</p>)}
           {r.declaredValuePaisa != null && <p>Declared value ₹{(r.declaredValuePaisa / 100).toFixed(2)} · Insurance {r.insuranceRequired ? `₹${((r.insurancePremiumPaisa ?? 0) / 100).toFixed(2)}` : "No"}</p>}
           {r.packedItems?.map((item, i) => <p key={i}>{item.name} × {item.quantity}</p>)}
           {r.bookingMeta && <p>Pickup date {r.bookingMeta.pickupDate} · Recipient {r.bookingMeta.deliveryContactName}</p>}
@@ -139,7 +148,8 @@ export function BizFlowLogistics({ partnerId, profile, overview, mode, searchedA
         {overview.shipments?.map(s => <details key={s.id} id={`shipment-${s.id}`} open={!!searchedAwb} className="border-t border-border py-3 text-sm">
           <summary className="cursor-pointer font-semibold">{s.awb} · {s.status.replaceAll("_", " ")}</summary>
           <p>Booked {s.bookedAt.slice(0, 10)} · {s.destination}</p>
-          {s.weightKg != null && <p>Weight {s.weightKg} kg · {s.lengthCm} × {s.breadthCm} × {s.heightCm} cm</p>}
+            {s.boxes?.length ? s.boxes.map((b, i) => <p key={i}>Box {i + 1} · {b.weightKg} kg · {b.lengthCm} × {b.breadthCm} × {b.heightCm} cm</p>) :
+              s.weightKg != null && <p>Weight {s.weightKg} kg · {s.lengthCm} × {s.breadthCm} × {s.heightCm} cm</p>}
           <h3 className="mt-2 font-semibold">Tracking history</h3>{s.events.length ? s.events.map((e, i) => <p key={`${e.eventAt}-${e.status}-${i}`}>
             {new Date(e.eventAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} · {e.status.replaceAll("_", " ")}{e.note && ` · ${e.note}`}</p>) : <p>Awaiting tracking updates.</p>}
           <h3 className="mt-2 font-semibold">Documents</h3>{s.documents.length ? s.documents.map(d => <a key={d.id} className="block text-accent underline"
