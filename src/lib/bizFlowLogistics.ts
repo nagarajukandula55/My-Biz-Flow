@@ -1,4 +1,4 @@
-export type BizLocation = { locationId?: string; code: string; name: string; address: string; city: string; pincode: string; state?: string | null; pickupEnabled: boolean; deliveryEnabled: boolean; contactName?: string | null; contactPhone?: string | null };
+export type BizLocation = { locationId?: string; code: string; name: string; address: string; city: string; pincode: string; state?: string | null; pickupEnabled: boolean; deliveryEnabled: boolean; telegramLinked?: boolean; contactName?: string | null; contactPhone?: string | null };
 export type BizOverview = {
   status: "NOT_CONFIGURED" | "PENDING" | "ACTIVE" | "DISABLED";
   logisticsId?: string | null;
@@ -59,6 +59,7 @@ export async function bizOverview(partnerId: string, previewPincode?: string, pr
   return (await bizFlowFetch("overview", partnerId, undefined, previewPincode, previewState, awb)).json() as Promise<BizOverview>;
 }
 export type BizInvoice = {
+  hasPdf?: boolean;
   paymentDays?: number;
   invoiceDetails?: { sacCode: string; placeOfSupply: string; sellerState: string; buyerState: string; reverseCharge: boolean; amountInWords?: string;
     billingPeriod?: string | null; shipments?: { awb: string; bookedDate: string; destination: string }[];

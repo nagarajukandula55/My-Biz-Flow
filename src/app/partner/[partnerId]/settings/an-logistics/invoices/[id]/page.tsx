@@ -18,6 +18,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ partne
   try { invoice = await (await bizFlowFetch("invoice/" + encodeURIComponent(id), partnerId)).json() as BizInvoice; }
   catch { notFound(); }
   return <main className="mx-auto max-w-4xl space-y-4 p-4">
+    {invoice.hasPdf && <a className="btn-outline print:hidden" href={`/api/partner/${partnerId}/an-logistics/invoice-pdf/${id}`}>Download invoice PDF</a>}
     <LogisticsInvoiceDocument printControl={<PrintBizInvoice/>} data={{
       number: invoice.number, status: invoice.status, issued: date(invoice.issuedAt), due: date(invoice.dueAt), paymentDays: invoice.paymentDays,
       billingPeriod: invoice.invoiceDetails?.billingPeriod ?? undefined,

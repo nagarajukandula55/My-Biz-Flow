@@ -105,7 +105,12 @@ export function BizFlowLogistics({ partnerId, profile, overview, mode, searchedA
         <p className="text-sm text-text-muted">An existing code updates that saved location.</p>
       </ActionForm></details></section>}
     {overview.status === "ACTIVE" && mode === "service" && <>
-      <BizFlowTelegramConnection partnerId={partnerId} linked={Boolean(overview.telegramLinked)}/>
+      <section className={section}><h2 className="font-semibold">Telegram connections</h2>
+        <p className="text-sm">The main chat covers the account. Location chats cover shipments involving that location.</p>
+        <BizFlowTelegramConnection partnerId={partnerId} linked={Boolean(overview.telegramLinked)}/>
+        {locations.filter(l => l.locationId).map(l => <BizFlowTelegramConnection key={l.locationId} partnerId={partnerId} locationId={l.locationId}
+          linked={Boolean(l.telegramLinked)} title={`${l.locationId} · ${l.name}`}/>)}
+      </section>
       {overview.rate && <section className={section}><h2 className="font-semibold">Agreed billing terms</h2>
         <p className="text-sm">Payment terms {overview.rate.paymentDays ?? "Pending"} days</p>
         <p className="text-sm text-text-muted">Chargeable weight uses the larger of actual and volumetric weight.</p></section>}

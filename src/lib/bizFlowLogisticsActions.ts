@@ -4,17 +4,26 @@ import { bizFlowFetch, type BizLocation } from "@/lib/bizFlowLogistics";
 import { revalidatePath } from "next/cache";
 import { getPartner } from "@/lib/partnerData";
 
-export async function createBizFlowTelegramLink(partnerId: string, kind: "personal" | "group") {
+export async function createBizFlowTelegramLink(partnerId: string, kind: "personal" | "group", locationId?: string) {
   await requireSessionPartnerId(partnerId);
   if ((await getPartner(partnerId))?.status !== "Active" || !["personal", "group"].includes(kind))
     return { ok: false, message: "An active partner account is required." };
   try {
-    const response = await bizFlowFetch("telegram-link", partnerId, { kind });
+    const response = await bizFlowFetch("telegram-link", partnerId, { kind, ...(locationId ? { locationId } : {}) });
     const data = await response.json() as { url?: string };
-    if (!data.url || !/^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\?(start|startgroup)=managed_[A-Za-z0-9_-]{32}$/.test(data.url))
+    if (!data.url || !/^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\?(start|startgroup)=managed(?:loc)?_[A-Za-z0-9_-]{32}$/.test(data.url))
       throw new Error("Telegram link is unavailable.");
     return { ok: true, url: data.url, message: "Open the link in Telegram to connect." };
   } catch { return { ok: false, message: "Telegram is unavailable. Contact AN Logistics." }; }
+}
+export async function disconnectBizFlowTelegram(partnerId: string, locationId?: string) {
+  await requireSessionPartnerId(partnerId);
+  if ((await getPartner(partnerId))?.status !== "Active") return { ok: false, message: "Active partner account required." };
+  try {
+    await bizFlowFetch("telegram-disconnect", partnerId, locationId ? { locationId } : {});
+    revalidatePath(`/partner/${partnerId}/logistics-service`);
+    return { ok: true, message: "Telegram chat disconnected." };
+  } catch { return { ok: false, message: "Could not disconnect Telegram." }; }
 }
 
 function value(form: FormData, key: string) { return String(form.get(key) || "").trim(); }
