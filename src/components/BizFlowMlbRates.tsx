@@ -38,5 +38,6 @@ export function BizFlowMlbRates({ pricing, locations }: { pricing: NonNullable<B
         </tr>)}</tbody></table> : <p className="text-sm">No rates are available for this selection.</p>}
     </> : <p className="text-sm">Rates for this pickup region are awaiting confirmation from AN Logistics.</p>}
     <p className="text-sm text-text-muted">Applicable GST, selected insurance and approved additional charges are included later in the confirmed charges.</p>
+    <p className="text-sm font-medium">For actual pricing or a better business-specific offer, contact AN Logistics with your business details, pickup locations, expected shipment volume and requirements.</p>
   </section>;
 }
